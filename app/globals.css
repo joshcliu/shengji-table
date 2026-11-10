@@ -1620,3 +1620,84 @@ input::placeholder {
   font-size: 12px;
   padding: 9px;
 }
+
+/* The running score stays between the four played hands. */
+.table-connection {
+  justify-content: flex-start;
+  margin: 0 0 16px;
+  font-size: 10px;
+}
+.table-score {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 110px;
+  text-align: center;
+  pointer-events: none;
+  color: #f3edd7;
+}
+.table-score > span {
+  display: block;
+  font-size: 7px;
+  letter-spacing: 1.1px;
+  color: #c4d2bd;
+}
+.table-score strong {
+  display: block;
+  margin: 4px 0 3px;
+  font-family: Georgia, serif;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.table-score strong small {
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  color: #b8c9ae;
+}
+.table-score > .attacking-team {
+  letter-spacing: 0.5px;
+  font-size: 9px;
+  color: #d4c486;
+}
+.table-play-note {
+  min-height: 20px;
+  padding-top: 9px;
+  text-align: center;
+  color: #758368;
+  font-size: 11px;
+}
+.table-play-note + .hand-panel {
+  margin-top: 10px;
+}
+.trick-zone .trick-play.east,
+.trick-zone .trick-play.west {
+  max-width: calc(50% - 60px);
+}
+@media (max-width: 760px) {
+  .table-connection {
+    margin-bottom: 7px;
+  }
+  .table-score {
+    width: 84px;
+  }
+  .table-score > span {
+    font-size: 6px;
+    letter-spacing: 0.65px;
+  }
+  .table-score strong {
+    font-size: 28px;
+  }
+  .table-score strong small {
+    font-size: 10px;
+  }
+  .table-score > .attacking-team {
+    font-size: 8px;
+  }
+  .trick-zone .trick-play.east,
+  .trick-zone .trick-play.west {
+    max-width: calc(50% - 48px);
+  }
+}

@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   Check,
   ChevronDown,
-  Copy,
   Download,
   Flag,
   HelpCircle,
@@ -221,7 +220,6 @@ export default function Home() {
     [busy, setBusy] = useState(false),
     [rules, setRules] = useState(false),
     [resetPrompt, setResetPrompt] = useState(false),
-    [copied, setCopied] = useState(false),
     [connected, setConnected] = useState(true),
     [showHistory, setShowHistory] = useState(false),
     [autoplay, setAutoplay] = useState(false);
@@ -363,15 +361,6 @@ export default function Home() {
       clearInterval(timer);
     };
   }, [request, accept, act, autoplay]);
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(`${location.origin}/`);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setError("Copy the table link from your address bar.");
-    }
-  }
   async function download() {
     try {
       const v = await request<{
@@ -470,17 +459,12 @@ export default function Home() {
             </section>
           ) : (
             <>
-              <section className="room-panel">
-                <span className="label">ONE SHARED TABLE</span>
-                <button className="secondary" onClick={copy}>
-                  {copied ? <Check size={16} /> : <Copy size={16} />}
-                  {copied ? "Link copied" : "Copy table link"}
-                </button>
-                <div className={`connection ${connected ? "" : "offline"}`}>
-                  <span className="live-dot" />
-                  {connected ? "Table connected" : "Reconnecting…"}
-                </div>
-              </section>
+              <div
+                className={`connection table-connection ${connected ? "" : "offline"}`}
+              >
+                <span className="live-dot" />
+                {connected ? "Table connected" : "Reconnecting…"}
+              </div>
               {you < 0 && (
                 <section className="entry-panel">
                   <label htmlFor="join-name">Your name</label>
@@ -538,27 +522,6 @@ export default function Home() {
                   </div>
                 ))}
               </section>
-              {g && (
-                <section className="round-panel">
-                  <div>
-                    <span className="label">ATTACKING POINTS</span>
-                    <strong>
-                      {g.result?.points ?? g.points[1 - (g.dealer % 2)]}
-                      <small> / 80</small>
-                    </strong>
-                  </div>
-                  <div className="score-track">
-                    <span
-                      style={{
-                        width: `${Math.min(100, ((g.result?.points ?? g.points[1 - (g.dealer % 2)]) / 80) * 100)}%`,
-                      }}
-                    />
-                  </div>
-                  <p>
-                    {TEAM[1 - (g.dealer % 2)]} needs 80 points to take over.
-                  </p>
-                </section>
-              )}
               <div className="sidebar-actions">
                 {room.canExport && (
                   <button className="text-button" onClick={download}>
@@ -860,6 +823,20 @@ export default function Home() {
               </div>
             ) : (
               <div className="trick-zone">
+                <div
+                  className="table-score"
+                  role="status"
+                  aria-label={`${TEAM[1 - (g.dealer % 2)]} attacking points: ${g.points[1 - (g.dealer % 2)]} out of 80`}
+                >
+                  <span>ATTACKING POINTS</span>
+                  <strong>
+                    {g.points[1 - (g.dealer % 2)]}
+                    <small> / 80</small>
+                  </strong>
+                  <span className="attacking-team">
+                    {TEAM[1 - (g.dealer % 2)]}
+                  </span>
+                </div>
                 {displayed.map((p) => (
                   <div
                     className={`trick-play ${POS[(p.seat - anchor + 4) % 4]}`}
@@ -869,19 +846,6 @@ export default function Home() {
                     <small>{room.seats[p.seat]?.name}</small>
                   </div>
                 ))}
-                {!displayed.length && (
-                  <div className="trick-empty">
-                    {myTurn
-                      ? "Lead the first trick."
-                      : "The dealer leads the first trick."}
-                  </div>
-                )}
-                {!g.trick.length && g.tricks.length > 0 && (
-                  <div className="trick-result">
-                    {room.seats[g.tricks.at(-1)!.winner]?.name} takes{" "}
-                    {g.tricks.at(-1)!.points} points
-                  </div>
-                )}
               </div>
             )}
             <div className="table-caption">
@@ -893,6 +857,17 @@ export default function Home() {
               <span>{g ? "LEVEL " + rankName(g.trump.rank) : "庄 · 升级"}</span>
             </div>
           </div>
+          {g?.phase === "play" && (
+            <div className="table-play-note">
+              {!displayed.length
+                ? myTurn
+                  ? "Lead the first trick."
+                  : "The dealer leads the first trick."
+                : !g.trick.length && g.tricks.length > 0
+                  ? `${room!.seats[g.tricks.at(-1)!.winner]?.name} takes ${g.tricks.at(-1)!.points} points`
+                  : ""}
+            </div>
+          )}
           <section className="hand-panel">
             <div className="hand-heading">
               <div>
