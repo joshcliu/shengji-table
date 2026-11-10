@@ -1,0 +1,16 @@
+# Shengji Table rules, version 1
+
+This is a full-deck four-player Shengji variant. It includes declaration, a hidden eight-card bottom, singles, pairs, tractors, mixed top-card throws, trick points, dealer rotation, and level progression. Partners occupy alternating seats. Play advances anticlockwise.
+
+The rule profile is explicit because Shengji has regional variations. Its foundation is [Pagat's four-player Tractor rules](https://www.pagat.com/kt5/tractor.html), with the house choices below. The implementation was written for this project; no third-party game engine source was copied.
+
+- Two standard decks plus two small and two big jokers: 108 distinct physical cards, 200 points. Players receive 25 cards; eight remain in the bottom.
+- All cards are dealt at once. Players declare or pass in turn, rather than racing during an animated deal. A single level card < a matching level pair < small-joker pair < big-joker pair. Equal-strength overcalls and immediately strengthening your own active bid are disallowed. Three passes after a declaration close bidding. Four passes without a declaration select trump from the bottom, even on the first hand; seat zero is the initial dealer in that case.
+- The first hand's winning bidder becomes dealer. Later declarations select trump but do not transfer the dealer. The dealer takes the bottom, buries any eight cards, and leads.
+- The effective trump suit includes all level cards and jokers, also for no-trump declarations. Off-suit level cards tie; only identical faces form pairs. Tractors require consecutive distinct strengths and skip the level rank in ordinary suits. Equal off-suit level pairs cannot be adjacent.
+- This profile uses **pair-priority following**. Followers must supply the led effective suit and required pairs as far as possible. They need not supply consecutive pairs when following a tractor. Only a same-length consecutive tractor can beat a tractor. This follows the pair-priority formulation in the cited two-deck rules; a stricter tractor-priority profile is a future selectable variant.
+- A top-card throw consists of a single effective suit and is checked as singles and pairs against every other hand, including partner. If a component can be beaten in suit, the move is reduced to its weakest beatable component, preferring a single before a pair. The attempted cards remain publicly exposed in the event history. There is no throw penalty and no forced challenger action.
+- Ties go to the first play. Off-suit cards cannot win unless they form an all-trump response with the required shape. Mixed throws are overtrumped by a matching number of pairs; highest pair breaks ties when pairs were led, otherwise highest single.
+- Fives score 5; tens and kings score 10. Attackers need 80. Winning the final trick earns the attackers bottom points multiplied by **2 × number of cards led**. Defenders gain 3 levels for a shutout, 2 for 5–35, and 1 for 40–75. Attackers take the deal at 80, gaining one level per additional 40 points. Defending wins move dealer to partner; attacking wins move dealer to the next seat. First team past Ace wins.
+
+Not included: finding-friends partnerships, three-deck rules, chaodi/bottom stealing, protected ranks, the jack hook, or configurable regional variants. These do not alter the implemented four-player match flow.

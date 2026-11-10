@@ -1,0 +1,621 @@
+/** Deterministic four-player, two-deck Shengji rules. See RULES.md for the chosen house rules. */
+export type Suit = "S" | "H" | "D" | "C";
+export type Trump = { suit: Suit | null; rank: number };
+export type Play = { seat: number; cards: number[] };
+export type Trick = { plays: Play[]; winner: number; points: number };
+export type Bid = {
+  seat: number;
+  cards: number[];
+  strength: number;
+  suit: Suit | null;
+};
+export type Event = {
+  type: string;
+  seat?: number;
+  cards?: number[];
+  at: number;
+  detail?: string;
+};
+export type Game = {
+  rulesVersion: string;
+  phase: "bidding" | "bury" | "play" | "complete";
+  round: number;
+  dealer: number;
+  turn: number;
+  levels: number[];
+  trump: Trump;
+  hands: number[][];
+  initialHands: number[][];
+  kitty: number[];
+  originalKitty: number[];
+  exposedKitty: number[];
+  bid: Bid | null;
+  passes: number;
+  trick: Play[];
+  tricks: Trick[];
+  points: number[];
+  events: Event[];
+  nextAt: number;
+  result: null | {
+    attackers: number;
+    points: number;
+    winner: number;
+    advance: number;
+    kittyBonus: number;
+    nextDealer: number;
+    matchWinner: number | null;
+  };
+};
+export const SUITS: Suit[] = ["S", "H", "D", "C"];
+export const SYMBOL: Record<Suit, string> = {
+  S: "♠",
+  H: "♥",
+  D: "♦",
+  C: "♣",
+};
+export const RULES_VERSION = "shengji-table-1";
+export function face(card: number) {
+  return Math.floor(card / 2);
+}
+export function rank(card: number) {
+  return face(card) >= 52 ? 15 + face(card) - 52 : (face(card) % 13) + 2;
+}
+export function suit(card: number): Suit | null {
+  return face(card) >= 52 ? null : SUITS[Math.floor(face(card) / 13)];
+}
+export function rankName(r: number) {
+  return (
+    (
+      { 11: "J", 12: "Q", 13: "K", 14: "A", 15: "小王", 16: "大王" } as Record<
+        number,
+        string
+      >
+    )[r] || String(r)
+  );
+}
+export function cardName(card: number) {
+  return suit(card)
+    ? `${rankName(rank(card))}${SYMBOL[suit(card)!]}`
+    : rankName(rank(card));
+}
+export function points(cards: number[]) {
+  return cards.reduce(
+    (n, c) => n + (rank(c) === 5 ? 5 : [10, 13].includes(rank(c)) ? 10 : 0),
+    0,
+  );
+}
+export function effectiveSuit(c: number, t: Trump): string {
+  return suit(c) === null || rank(c) === t.rank || suit(c) === t.suit
+    ? "T"
+    : suit(c)!;
+}
+// Consecutive integer strengths omit the level rank. Equal off-suit level cards are NOT consecutive.
+export function strength(c: number, t: Trump) {
+  if (rank(c) >= 15) return (t.suit ? 14 : 1) + rank(c) - 15;
+  if (rank(c) === t.rank) return t.suit ? (suit(c) === t.suit ? 13 : 12) : 0;
+  return rank(c) - 2 - (rank(c) > t.rank ? 1 : 0);
+}
+export function sorted(cards: number[], t: Trump) {
+  return [...cards].sort((a, b) => {
+    const as = effectiveSuit(a, t),
+      bs = effectiveSuit(b, t);
+    return (
+      (as === "T" ? 4 : SUITS.indexOf(as as Suit)) -
+        (bs === "T" ? 4 : SUITS.indexOf(bs as Suit)) ||
+      strength(a, t) - strength(b, t) ||
+      a - b
+    );
+  });
+}
+export function pairs(cards: number[]): number[][] {
+  const groups = new Map<number, number[]>();
+  for (const c of cards)
+    groups.set(face(c), [...(groups.get(face(c)) || []), c]);
+  return [...groups.values()].filter((g) => g.length === 2);
+}
+export function isTractor(cards: number[], t: Trump) {
+  if (
+    cards.length < 4 ||
+    cards.length % 2 ||
+    new Set(cards.map((c) => effectiveSuit(c, t))).size !== 1
+  )
+    return false;
+  const pp = pairs(cards);
+  if (pp.length * 2 !== cards.length) return false;
+  const ss = pp.map((p) => strength(p[0], t)).sort((a, b) => a - b);
+  return ss.every((s, i) => i === 0 || s === ss[i - 1] + 1);
+}
+export function shape(
+  cards: number[],
+  t: Trump,
+): "single" | "pair" | "tractor" | "throw" {
+  if (cards.length === 1) return "single";
+  if (cards.length === 2 && face(cards[0]) === face(cards[1])) return "pair";
+  if (isTractor(cards, t)) return "tractor";
+  return "throw";
+}
+function requireThat(ok: unknown, message: string): asserts ok {
+  if (!ok) throw new Error(message);
+}
+function owned(hand: number[], cards: number[]) {
+  requireThat(
+    Array.isArray(cards) &&
+      cards.length > 0 &&
+      cards.every((c) => Number.isInteger(c) && hand.includes(c)) &&
+      new Set(cards).size === cards.length,
+    "Choose cards from your hand, each only once.",
+  );
+}
+export function validateFollow(
+  hand: number[],
+  selected: number[],
+  lead: number[],
+  t: Trump,
+) {
+  owned(hand, selected);
+  requireThat(
+    selected.length === lead.length,
+    `Play ${lead.length} card${lead.length === 1 ? "" : "s"}.`,
+  );
+  const led = effectiveSuit(lead[0], t),
+    available = hand.filter((c) => effectiveSuit(c, t) === led),
+    follow = selected.filter((c) => effectiveSuit(c, t) === led);
+  requireThat(
+    follow.length === Math.min(lead.length, available.length),
+    "Follow the led suit as far as your hand allows. Level cards and jokers belong to trump.",
+  );
+  const required = Math.min(
+    pairs(lead).length,
+    pairs(available).length,
+    Math.floor(lead.length / 2),
+  );
+  requireThat(
+    pairs(follow).length >= required,
+    `You must follow with ${required} pair${required === 1 ? "" : "s"} in the led suit.`,
+  );
+}
+function qualifies(cards: number[], lead: number[], t: Trump) {
+  if (new Set(cards.map((c) => effectiveSuit(c, t))).size !== 1) return false;
+  if (
+    effectiveSuit(cards[0], t) !== effectiveSuit(lead[0], t) &&
+    effectiveSuit(cards[0], t) !== "T"
+  )
+    return false;
+  const s = shape(lead, t);
+  if (s === "pair") return shape(cards, t) === "pair";
+  if (s === "tractor") return isTractor(cards, t);
+  if (s === "throw") return pairs(cards).length >= pairs(lead).length;
+  return true;
+}
+function high(cards: number[], lead: number[], t: Trump) {
+  const pp = pairs(cards);
+  return Math.max(
+    ...(pairs(lead).length
+      ? pp.map((p) => strength(p[0], t))
+      : cards.map((c) => strength(c, t))),
+  );
+}
+export function winner(plays: Play[], t: Trump) {
+  const lead = plays[0].cards;
+  let best = plays[0];
+  for (const p of plays.slice(1)) {
+    if (!qualifies(p.cards, lead, t)) continue;
+    const ps = effectiveSuit(p.cards[0], t),
+      bs = effectiveSuit(best.cards[0], t);
+    if (
+      (ps === "T" && bs !== "T") ||
+      (ps === bs && high(p.cards, lead, t) > high(best.cards, lead, t))
+    )
+      best = p;
+  }
+  return best.seat;
+}
+export function bidOptions(
+  hand: number[],
+  t: Trump,
+  previous: Bid | null,
+  seat: number,
+): number[][] {
+  if (previous?.seat === seat) return [];
+  const out: number[][] = [];
+  for (const c of hand) {
+    if (rank(c) === t.rank && (previous?.strength || 0) < 1) out.push([c]);
+  }
+  for (const p of pairs(hand)) {
+    const s =
+      rank(p[0]) === t.rank
+        ? 2
+        : rank(p[0]) === 15
+          ? 3
+          : rank(p[0]) === 16
+            ? 4
+            : 0;
+    if (s > (previous?.strength || 0)) out.push(p);
+  }
+  return out;
+}
+export function newGame(
+  deck: number[],
+  dealer = 0,
+  levels = [2, 2],
+  round = 1,
+  now = Date.now(),
+): Game {
+  requireThat(
+    deck.length === 108 &&
+      new Set(deck).size === 108 &&
+      deck.every((c) => Number.isInteger(c) && c >= 0 && c < 108),
+    "A game requires the complete 108-card deck.",
+  );
+  const hands: number[][] = [[], [], [], []];
+  for (let i = 0; i < 100; i++) hands[(dealer + i) % 4].push(deck[i]);
+  return {
+    rulesVersion: RULES_VERSION,
+    phase: "bidding",
+    round,
+    dealer,
+    turn: dealer,
+    levels: [...levels],
+    trump: { suit: null, rank: levels[dealer % 2] },
+    hands,
+    initialHands: structuredClone(hands),
+    kitty: deck.slice(100),
+    originalKitty: deck.slice(100),
+    exposedKitty: [],
+    bid: null,
+    passes: 0,
+    trick: [],
+    tricks: [],
+    points: [0, 0],
+    events: [{ type: "deal", at: now }],
+    nextAt: now + 800,
+    result: null,
+  };
+}
+function log(
+  g: Game,
+  type: string,
+  seat: number | undefined,
+  cards: number[] | undefined,
+  now: number,
+  detail?: string,
+) {
+  g.events.push({ type, seat, cards, at: now, detail });
+}
+function finishBidding(g: Game, now: number) {
+  if (g.bid) {
+    g.trump.suit = g.bid.suit;
+    if (g.round === 1) g.dealer = g.bid.seat;
+  } else {
+    const level = g.kitty.findIndex((c) => rank(c) === g.trump.rank);
+    const chosen =
+      level >= 0
+        ? g.kitty[level]
+        : [...g.kitty]
+            .filter((c) => suit(c) !== null)
+            .sort((a, b) => rank(b) - rank(a))[0];
+    g.trump.suit = suit(chosen);
+    g.exposedKitty = level >= 0 ? g.kitty.slice(0, level + 1) : [...g.kitty];
+    log(
+      g,
+      "fallback-trump",
+      undefined,
+      g.exposedKitty,
+      now,
+      "No declaration: trump selected from the bottom.",
+    );
+  }
+  g.hands[g.dealer].push(...g.kitty);
+  g.phase = "bury";
+  g.turn = g.dealer;
+  g.nextAt = now + 1000;
+  log(g, "pick-up-bottom", g.dealer, undefined, now);
+}
+export type GameAction = {
+  type: "bid" | "pass" | "bury" | "play";
+  cards?: number[];
+};
+export function applyAction(
+  g: Game,
+  seat: number,
+  action: GameAction,
+  now = Date.now(),
+) {
+  requireThat(g.phase !== "complete", "This round has finished.");
+  requireThat(g.turn === seat, "Wait for your turn.");
+  const cards = action.cards || [];
+  if (g.phase === "bidding") {
+    requireThat(
+      action.type === "bid" || action.type === "pass",
+      "Declare trump or pass.",
+    );
+    if (action.type === "bid") {
+      owned(g.hands[seat], cards);
+      const option = bidOptions(g.hands[seat], g.trump, g.bid, seat).find(
+        (p) => p.length === cards.length && p.every((c) => cards.includes(c)),
+      );
+      requireThat(
+        option,
+        "This declaration cannot overcall the current bid. Use a level card, level pair, or matching joker pair.",
+      );
+      g.bid = {
+        seat,
+        cards: [...cards],
+        suit: rank(cards[0]) >= 15 ? null : suit(cards[0]),
+        strength:
+          cards.length === 1
+            ? 1
+            : rank(cards[0]) === 15
+              ? 3
+              : rank(cards[0]) === 16
+                ? 4
+                : 2,
+      };
+      g.trump.suit = g.bid.suit;
+      g.passes = 0;
+      log(g, "bid", seat, [...cards], now);
+    } else {
+      g.passes++;
+      log(g, "pass", seat, undefined, now);
+    }
+    g.turn = (seat + 1) % 4;
+    if (g.passes >= (g.bid ? 3 : 4)) finishBidding(g, now);
+  } else if (g.phase === "bury") {
+    requireThat(action.type === "bury", "Select eight cards for the bottom.");
+    owned(g.hands[seat], cards);
+    requireThat(cards.length === 8, "Bury exactly eight cards.");
+    g.kitty = [...cards];
+    g.hands[seat] = g.hands[seat].filter((c) => !cards.includes(c));
+    g.phase = "play";
+    g.turn = g.dealer;
+    log(g, "bury", seat, [...cards], now);
+  } else {
+    requireThat(action.type === "play", "Choose a play.");
+    owned(g.hands[seat], cards);
+    let actual = [...cards];
+    if (g.trick.length)
+      validateFollow(g.hands[seat], actual, g.trick[0].cards, g.trump);
+    else {
+      requireThat(
+        new Set(actual.map((c) => effectiveSuit(c, g.trump))).size === 1,
+        "A lead must be entirely one effective suit.",
+      );
+      if (shape(actual, g.trump) === "throw") {
+        const pp = pairs(actual),
+          paired = new Set(pp.flat()),
+          units = [
+            ...pp,
+            ...actual.filter((c) => !paired.has(c)).map((c) => [c]),
+          ];
+        const beatable = units.filter((unit) =>
+          g.hands.some(
+            (hand, s) =>
+              s !== seat &&
+              (unit.length === 2 ? pairs(hand).map((p) => p[0]) : hand).some(
+                (c) =>
+                  effectiveSuit(c, g.trump) ===
+                    effectiveSuit(unit[0], g.trump) &&
+                  strength(c, g.trump) > strength(unit[0], g.trump),
+              ),
+          ),
+        );
+        if (beatable.length) {
+          actual = beatable.sort(
+            (a, b) =>
+              a.length - b.length ||
+              strength(a[0], g.trump) - strength(b[0], g.trump),
+          )[0];
+          log(
+            g,
+            "failed-throw",
+            seat,
+            [...cards],
+            now,
+            "Throw reduced to its weakest beatable component.",
+          );
+        }
+      }
+    }
+    g.hands[seat] = g.hands[seat].filter((c) => !actual.includes(c));
+    g.trick.push({ seat, cards: actual });
+    log(g, "play", seat, actual, now);
+    if (g.trick.length === 4) {
+      const won = winner(g.trick, g.trump),
+        pts = points(g.trick.flatMap((p) => p.cards));
+      g.points[won % 2] += pts;
+      g.tricks.push({ plays: g.trick, winner: won, points: pts });
+      g.trick = [];
+      g.turn = won;
+      log(g, "trick", won, undefined, now, `${pts} points`);
+      if (g.hands.every((h) => h.length === 0)) finishGame(g, won, now);
+    } else g.turn = (seat + 1) % 4;
+  }
+  g.nextAt = now + (g.phase === "play" && g.trick.length === 0 ? 1700 : 850);
+  return g;
+}
+function finishGame(g: Game, lastWinner: number, now: number) {
+  const attackers = 1 - (g.dealer % 2);
+  const kittyBonus =
+    lastWinner % 2 === attackers
+      ? points(g.kitty) *
+        2 *
+        g.tricks[g.tricks.length - 1].plays[0].cards.length
+      : 0;
+  const total = g.points[attackers] + kittyBonus,
+    won = total >= 80 ? attackers : 1 - attackers;
+  const advance =
+    total === 0
+      ? 3
+      : total < 40
+        ? 2
+        : total < 80
+          ? 1
+          : Math.floor((total - 80) / 40);
+  const nextDealer = (g.dealer + (total >= 80 ? 1 : 2)) % 4;
+  g.levels[won] += advance;
+  g.result = {
+    attackers,
+    points: total,
+    winner: won,
+    advance,
+    kittyBonus,
+    nextDealer,
+    matchWinner: g.levels[won] > 14 ? won : null,
+  };
+  g.phase = "complete";
+  log(
+    g,
+    "complete",
+    undefined,
+    undefined,
+    now,
+    `${total} attacking points; team ${won} advances ${advance}.`,
+  );
+}
+function allRuns(pp: number[][], t: Trump) {
+  const out: number[][] = [];
+  const grow = (path: number[][]) => {
+    if (path.length >= 2) out.push(path.flat());
+    const last = path[path.length - 1];
+    for (const p of pp)
+      if (strength(p[0], t) === strength(last[0], t) + 1) grow([...path, p]);
+  };
+  for (const p of pp) grow([p]);
+  return out;
+}
+/** Legal candidates from a player's hand and public trick only; never reads other players' cards. */
+export function candidatePlays(
+  hand: number[],
+  trick: Play[],
+  t: Trump,
+): number[][] {
+  if (!trick.length) {
+    const out = hand.map((c) => [c]);
+    for (const s of [...SUITS, "T"]) {
+      const p = pairs(hand.filter((c) => effectiveSuit(c, t) === s));
+      out.push(...p, ...allRuns(p, t));
+    }
+    return out;
+  }
+  const lead = trick[0].cards,
+    n = lead.length,
+    ls = effectiveSuit(lead[0], t),
+    follow = sorted(
+      hand.filter((c) => effectiveSuit(c, t) === ls),
+      t,
+    ),
+    others = sorted(
+      hand.filter((c) => effectiveSuit(c, t) !== ls),
+      t,
+    );
+  const out: number[][] = [];
+  const add = (c: number[]) => {
+    try {
+      validateFollow(hand, c, lead, t);
+      if (
+        !out.some((p) => p.length === c.length && p.every((x) => c.includes(x)))
+      )
+        out.push(c);
+    } catch {
+      /* Invalid candidate omitted. */
+    }
+  };
+  // Construct low/high/point-preserving follows without enumerating C(25,12).
+  for (const mode of [0, 1, 2, 3]) {
+    const order = (cards: number[]) =>
+      [...cards].sort((a, b) =>
+        mode === 0
+          ? strength(a, t) - strength(b, t)
+          : mode === 1
+            ? strength(b, t) - strength(a, t)
+            : mode === 2
+              ? points([a]) - points([b]) || strength(a, t) - strength(b, t)
+              : points([b]) - points([a]) || strength(b, t) - strength(a, t),
+      );
+    if (follow.length < n) {
+      add([...follow, ...order(others).slice(0, n - follow.length)]);
+      continue;
+    }
+    const need = Math.min(pairs(lead).length, pairs(follow).length),
+      pp = pairs(order(follow)).slice(0, need).flat();
+    add([
+      ...pp,
+      ...order(follow)
+        .filter((c) => !pp.includes(c))
+        .slice(0, n - pp.length),
+    ]);
+  }
+  if (n === 1) for (const c of follow.length ? follow : hand) add([c]);
+  if (n === 2) for (const p of pairs(follow.length ? follow : hand)) add(p);
+  if (shape(lead, t) === "tractor")
+    for (const s of [ls, "T"])
+      for (const run of allRuns(
+        pairs(hand.filter((c) => effectiveSuit(c, t) === s)),
+        t,
+      ))
+        if (run.length === n) add(run);
+  return out;
+}
+export function botAction(
+  g: Pick<Game, "phase" | "trump" | "bid" | "trick">,
+  hand: number[],
+  seat: number,
+  style: "random" | "heuristic" = "heuristic",
+  random = Math.random,
+): GameAction {
+  if (g.phase === "bidding") {
+    const opts = bidOptions(hand, g.trump, g.bid, seat);
+    const best = opts.sort(
+      (a, b) =>
+        hand.filter((c) => suit(c) === suit(b[0])).length -
+          hand.filter((c) => suit(c) === suit(a[0])).length ||
+        b.length - a.length,
+    )[0];
+    return best ? { type: "bid", cards: best } : { type: "pass" };
+  }
+  if (g.phase === "bury")
+    return {
+      type: "bury",
+      cards: [...hand]
+        .sort(
+          (a, b) =>
+            Number(effectiveSuit(a, g.trump) === "T") -
+              Number(effectiveSuit(b, g.trump) === "T") ||
+            points([a]) - points([b]) ||
+            strength(a, g.trump) - strength(b, g.trump),
+        )
+        .slice(0, 8),
+    };
+  const opts = candidatePlays(hand, g.trick, g.trump);
+  requireThat(opts.length, "No legal bot action found.");
+  if (style === "random")
+    return { type: "play", cards: opts[Math.floor(random() * opts.length)] };
+  const partnerWinning =
+    g.trick.length > 0 && winner(g.trick, g.trump) % 2 === seat % 2;
+  const cost = (cards: number[]) =>
+    cards.reduce(
+      (n, c) =>
+        n + strength(c, g.trump) + (effectiveSuit(c, g.trump) === "T" ? 18 : 0),
+      0,
+    );
+  opts.sort((a, b) => {
+    if (!g.trick.length) return b.length - a.length || cost(a) - cost(b);
+    const aw =
+        winner([...g.trick, { seat, cards: a }], g.trump) % 2 === seat % 2,
+      bw = winner([...g.trick, { seat, cards: b }], g.trump) % 2 === seat % 2;
+    return (
+      Number(bw) - Number(aw) ||
+      (partnerWinning ? points(b) - points(a) : points(a) - points(b)) ||
+      cost(a) - cost(b)
+    );
+  });
+  return { type: "play", cards: opts[0] };
+}
+export function shuffledDeck(random = Math.random) {
+  const deck = Array.from({ length: 108 }, (_, i) => i);
+  for (let i = 107; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}

@@ -1,0 +1,210 @@
+import {
+  applyAction,
+  bidOptions,
+  botAction,
+  candidatePlays,
+  newGame,
+  shuffledDeck,
+  sorted,
+  type Game,
+  type GameAction,
+} from "./engine.ts";
+export type Seat = {
+  name: string;
+  kind: "human" | "heuristic" | "random";
+  key: string | null;
+};
+export type Room = {
+  code: string;
+  hostKey: string;
+  seats: (Seat | null)[];
+  game: Game | null;
+  previous: Game | null;
+  createdAt: number;
+};
+export type RoomAction = {
+  type: string;
+  name?: string;
+  seat?: number;
+  style?: string;
+  cards?: number[];
+};
+export function cleanName(name: unknown) {
+  if (typeof name !== "string" || !name.trim())
+    throw new Error("Enter your name.");
+  return name.trim().slice(0, 24);
+}
+export function seatFor(room: Room, key: string) {
+  return room.seats.findIndex((s) => s?.key === key && key.length > 0);
+}
+export function createRoom(code: string, name: string, key: string): Room {
+  return {
+    code,
+    hostKey: key,
+    seats: [{ name: cleanName(name), kind: "human", key }, null, null, null],
+    game: null,
+    previous: null,
+    createdAt: Date.now(),
+  };
+}
+export function updateRoom(
+  room: Room,
+  key: string,
+  action: RoomAction,
+  now = Date.now(),
+) {
+  const seat = seatFor(room, key),
+    host = key === room.hostKey;
+  if (action.type === "join") {
+    if (seat >= 0) return;
+    if (room.game && room.game.phase !== "complete")
+      throw new Error("This round is in progress. Join after it finishes.");
+    const at = action.seat ?? room.seats.findIndex((s) => s === null);
+    if (!Number.isInteger(at) || at > 3 || (at >= 0 && room.seats[at] !== null))
+      throw new Error("That seat is unavailable.");
+    if (at < 0) throw new Error("All seats are taken.");
+    room.seats[at] = { name: cleanName(action.name), kind: "human", key };
+    if (!room.hostKey) room.hostKey = key;
+    return;
+  }
+  if (seat < 0) throw new Error("Join this table before playing.");
+  if (action.type === "bot" || action.type === "remove") {
+    if (!host) throw new Error("Only the host can change seats.");
+    if (room.game && room.game.phase !== "complete")
+      throw new Error("Finish this round before changing seats.");
+    const at = action.seat;
+    if (typeof at !== "number" || !Number.isInteger(at) || at < 0 || at > 3)
+      throw new Error("Invalid seat.");
+    if (room.seats[at!]?.kind === "human")
+      throw new Error("A human is already in that seat.");
+    room.seats[at!] =
+      action.type === "remove"
+        ? null
+        : {
+            name: ["Cedar", "Pine", "Bamboo", "Lotus"][at!],
+            kind: action.style === "random" ? "random" : "heuristic",
+            key: null,
+          };
+    return;
+  }
+  if (action.type === "leave") {
+    if (room.game && room.game.phase !== "complete")
+      throw new Error("Use Autoplay to finish the round before leaving.");
+    room.seats[seat] = null;
+    if (host) {
+      const next = room.seats.find((s) => s?.kind === "human");
+      room.hostKey = next?.key || "";
+    }
+    return;
+  }
+  if (action.type === "start") {
+    if (!host) throw new Error("Only the host can deal.");
+    if (room.game && room.game.phase !== "complete")
+      throw new Error("A round is already in progress.");
+    if (room.seats.some((s) => !s))
+      throw new Error("Fill every seat with a player or bot.");
+    const prior = room.game;
+    if (prior) room.previous = prior;
+    room.game =
+      prior && prior.result && prior.result.matchWinner === null
+        ? newGame(
+            shuffledDeck(),
+            prior.result.nextDealer,
+            prior.levels,
+            prior.round + 1,
+            now,
+          )
+        : newGame(shuffledDeck(), 0, [2, 2], 1, now);
+    return;
+  }
+  const game = room.game;
+  if (!game) throw new Error("The host has not dealt yet.");
+  if (action.type === "tick") {
+    if (game.phase === "complete" || now < game.nextAt) return;
+    const actor = room.seats[game.turn];
+    if (!actor || actor.kind === "human") return;
+    applyAction(
+      game,
+      game.turn,
+      botAction(game, game.hands[game.turn], game.turn, actor.kind),
+      now,
+    );
+    return;
+  }
+  if (action.type === "auto") {
+    if (game.turn !== seat) throw new Error("Wait for your turn.");
+    applyAction(game, seat, botAction(game, game.hands[seat], seat), now);
+    return;
+  }
+  if (!["bid", "pass", "bury", "play"].includes(action.type))
+    throw new Error("Unknown action.");
+  applyAction(game, seat, action as GameAction, now);
+}
+export function viewRoom(room: Room, key: string, version: number) {
+  const seat = seatFor(room, key),
+    g = room.game;
+  return {
+    code: room.code,
+    version,
+    you: seat,
+    host: seat >= 0 && room.hostKey === key,
+    seats: room.seats.map((s) => (s ? { name: s.name, kind: s.kind } : null)),
+    canExport: seat >= 0 && (g?.phase === "complete" || !!room.previous),
+    game: g
+      ? {
+          rulesVersion: g.rulesVersion,
+          phase: g.phase,
+          round: g.round,
+          dealer: g.dealer,
+          turn: g.turn,
+          levels: g.levels,
+          trump: g.trump,
+          bid: g.bid,
+          passes: g.passes,
+          hand: seat >= 0 ? sorted(g.hands[seat], g.trump) : [],
+          handCounts: g.hands.map((h) => h.length),
+          trick: g.trick,
+          tricks: g.tricks,
+          points: g.points,
+          result: g.result,
+          kitty:
+            g.phase === "complete" || (g.phase === "play" && seat === g.dealer)
+              ? g.kitty
+              : [],
+          exposedKitty: g.exposedKitty,
+          events: g.events
+            .filter((e) => !["deal", "bury"].includes(e.type))
+            .slice(-100),
+          bidOptions:
+            seat >= 0 && g.phase === "bidding" && g.turn === seat
+              ? bidOptions(g.hands[seat], g.trump, g.bid, seat)
+              : [],
+          suggested:
+            seat >= 0 && g.phase === "play" && g.turn === seat
+              ? botAction(g, g.hands[seat], seat).cards || []
+              : [],
+          botTurn:
+            g.phase !== "complete" && room.seats[g.turn]?.kind !== "human",
+        }
+      : null,
+  };
+}
+export type RoomView = ReturnType<typeof viewRoom>;
+export function exportRound(room: Room, key: string) {
+  if (seatFor(room, key) < 0)
+    throw new Error("Only seated players can export a completed round.");
+  const game = room.game?.phase === "complete" ? room.game : room.previous;
+  if (!game)
+    throw new Error("Finish a round before exporting its hidden cards.");
+  return {
+    format: "shengji-table-replay",
+    version: 1,
+    room: room.code,
+    players: room.seats.map((s, i) => ({
+      seat: i,
+      name: s?.name,
+      kind: s?.kind,
+    })),
+    game,
+  };
+}
