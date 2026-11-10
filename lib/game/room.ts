@@ -3,7 +3,6 @@ import {
   advanceDeal,
   bidOptions,
   botAction,
-  candidatePlays,
   newGame,
   shuffledDeck,
   sorted,
@@ -31,11 +30,23 @@ export type RoomAction = {
   cards?: number[];
 };
 export const SHARED_TABLE_CODE = "SHARED88";
+export function defaultBot(seat: number, style = "heuristic"): Seat {
+  return {
+    name: ["Cedar", "Pine", "Bamboo", "Lotus"][seat],
+    kind: style === "random" ? "random" : "heuristic",
+    key: null,
+  };
+}
+/** Also fills vacant seats in tables saved before bots became the default. */
+export function fillBotSeats(room: Room) {
+  room.seats = room.seats.map((player, seat) => player ?? defaultBot(seat));
+  return room;
+}
 export function createSharedTable(): Room {
   return {
     code: SHARED_TABLE_CODE,
     hostKey: "",
-    seats: [null, null, null, null],
+    seats: [0, 1, 2, 3].map((seat) => defaultBot(seat)),
     game: null,
     previous: null,
     createdAt: Date.now(),
@@ -53,7 +64,10 @@ export function createRoom(code: string, name: string, key: string): Room {
   return {
     code,
     hostKey: key,
-    seats: [{ name: cleanName(name), kind: "human", key }, null, null, null],
+    seats: [
+      { name: cleanName(name), kind: "human", key },
+      ...[1, 2, 3].map((seat) => defaultBot(seat)),
+    ],
     game: null,
     previous: null,
     createdAt: Date.now(),
@@ -69,13 +83,29 @@ export function updateRoom(
     host = key === room.hostKey;
   if (action.type === "join") {
     if (seat >= 0) return;
-    if (room.game && room.game.phase !== "complete")
-      throw new Error("This round is in progress. Join after it finishes.");
-    const at = action.seat ?? room.seats.findIndex((s) => s === null);
-    if (!Number.isInteger(at) || at > 3 || (at >= 0 && room.seats[at] !== null))
+    const available = room.seats.flatMap((s, i) =>
+      s?.kind !== "human" ? [i] : [],
+    );
+    if (!available.length)
+      throw new Error("All four seats are taken by players.");
+    const at =
+      action.seat ?? available[Math.floor(Math.random() * available.length)];
+    if (
+      !Number.isInteger(at) ||
+      at < 0 ||
+      at > 3 ||
+      room.seats[at]?.kind === "human"
+    )
       throw new Error("That seat is unavailable.");
-    if (at < 0) throw new Error("All seats are taken.");
+    const previous = room.seats[at];
     room.seats[at] = { name: cleanName(action.name), kind: "human", key };
+    if (room.game && room.game.phase !== "complete")
+      room.game.events.push({
+        type: "seat-change",
+        seat: at,
+        at: now,
+        detail: `${room.seats[at]!.name} joined, replacing ${previous?.name ?? "an empty seat"}.`,
+      });
     if (!room.hostKey) room.hostKey = key;
     return;
   }
@@ -89,24 +119,33 @@ export function updateRoom(
       throw new Error("Invalid seat.");
     if (room.seats[at!]?.kind === "human")
       throw new Error("A human is already in that seat.");
-    room.seats[at!] =
-      action.type === "remove"
-        ? null
-        : {
-            name: ["Cedar", "Pine", "Bamboo", "Lotus"][at!],
-            kind: action.style === "random" ? "random" : "heuristic",
-            key: null,
-          };
+    room.seats[at] = defaultBot(
+      at,
+      action.type === "remove" ? "heuristic" : action.style,
+    );
     return;
   }
   if (action.type === "leave") {
+    const name = room.seats[seat]!.name;
+    room.seats[seat] = defaultBot(seat);
     if (room.game && room.game.phase !== "complete")
-      throw new Error("Use Autoplay to finish the round before leaving.");
-    room.seats[seat] = null;
+      room.game.events.push({
+        type: "seat-change",
+        seat,
+        at: now,
+        detail: `${name} left; ${room.seats[seat]!.name} took over as a bot.`,
+      });
     if (host) {
       const next = room.seats.find((s) => s?.kind === "human");
       room.hostKey = next?.key || "";
     }
+    return;
+  }
+  if (action.type === "reset") {
+    if (!host) throw new Error("Only the host can reset the game.");
+    if (room.game?.phase === "complete") room.previous = room.game;
+    room.game = null;
+    fillBotSeats(room);
     return;
   }
   if (action.type === "start") {

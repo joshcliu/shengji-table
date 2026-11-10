@@ -18,27 +18,30 @@ async function call(path, key, body, expected = 200) {
   assert.equal(r.status, expected, JSON.stringify(data));
   return data;
 }
-// First visits converge on one empty table, including simultaneous initialization.
+// Every visitor resolves to the same shared table, with no empty seats.
 const tables = await Promise.all(keys.map((key) => call("/api/table", key)));
 assert(
-  tables.every(
-    (t) => t.code === tables[0].code && t.version === tables[0].version,
-  ),
+  tables.every((t) => t.code === tables[0].code && t.seats.every(Boolean)),
 );
-assert(
-  tables[0].seats.every((seat) => seat === null),
-  "Local shared table must be empty for this test.",
-);
+// Exercise races in an isolated local table, preserving the shared preview.
+let setup = await call("/api/rooms", keys[0], { name: "Setup" }, 201);
+const setupPath = "/api/rooms/" + setup.code;
+assert.equal(setup.seats.filter((s) => s.kind === "heuristic").length, 3);
+setup = await call(setupPath, keys[0], {
+  type: "leave",
+  version: setup.version,
+});
+assert(setup.seats.every((s) => s.kind === "heuristic"));
 const joins = await Promise.all(
   keys.slice(0, 2).map((key, i) =>
-    fetch(base + "/api/table", {
+    fetch(base + setupPath, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Seat-Key": key },
       body: JSON.stringify({
         type: "join",
         name: `Visitor ${i}`,
         seat: i * 2,
-        version: tables[0].version,
+        version: setup.version,
       }),
     }),
   ),
@@ -46,20 +49,20 @@ const joins = await Promise.all(
 assert.deepEqual(joins.map((r) => r.status).sort(), [200, 409]);
 const first = joins.findIndex((r) => r.status === 200),
   second = 1 - first;
-let shared = await call("/api/table", keys[second]);
-shared = await call("/api/table", keys[second], {
+let shared = await call(setupPath, keys[second]);
+shared = await call(setupPath, keys[second], {
   type: "join",
   name: "Second",
   seat: second * 2,
   version: shared.version,
 });
 assert.equal(shared.host, false);
-shared = await call("/api/table", keys[first], {
+shared = await call(setupPath, keys[first], {
   type: "leave",
   version: shared.version,
 });
-assert.equal((await call("/api/table", keys[second])).host, true);
-await call("/api/table", keys[second], {
+assert.equal((await call(setupPath, keys[second])).host, true);
+await call(setupPath, keys[second], {
   type: "leave",
   version: shared.version,
 });
@@ -70,6 +73,7 @@ for (let i = 1; i < 4; i++)
   v = await call(path, keys[i], {
     type: "join",
     name: "API player " + i,
+    seat: i,
     version: v.version,
   });
 await call(path, keys[1], { type: "start", version: v.version }, 400);
@@ -147,6 +151,38 @@ await call(path + "?export=all", "", undefined, 400);
 v = await call(path, keys[0], { type: "start", version: v.version });
 assert.equal(v.game.round, 2);
 assert.equal((await call(path + "?export=all", keys[0])).rounds.length, 1);
+// Leave mid-deal, let a newcomer inherit that exact hand, then reset.
+await delay(1100);
+v = await call(path, keys[0], { type: "tick", version: v.version });
+const oldHand = (await call(path, keys[2])).game.hand;
+v = await call(path, keys[2], { type: "leave", version: v.version });
+assert.equal(v.seats[2].kind, "heuristic");
+assert.deepEqual(v.game.hand, []);
+const newcomer = randomBytes(32).toString("hex");
+v = await call(path, newcomer, {
+  type: "join",
+  name: "Late joiner",
+  version: v.version,
+});
+assert.equal(v.you, 2);
+assert.deepEqual(v.game.hand, oldHand);
+await call(
+  path,
+  randomBytes(32).toString("hex"),
+  { type: "join", name: "Fifth", version: v.version },
+  400,
+);
+await call(path, newcomer, { type: "reset", version: v.version }, 400);
+await call(path, "", { type: "reset", version: v.version }, 400);
+const seatsBeforeReset = v.seats;
+v = await call(path, keys[0], { type: "reset", version: v.version });
+assert.equal(v.game, null);
+assert.deepEqual(v.seats, seatsBeforeReset);
+assert.equal((await call(path + "?export=all", keys[0])).rounds.length, 1);
+v = await call(path, keys[0], { type: "start", version: v.version });
+assert.equal(v.game.round, 1);
+assert.deepEqual(v.game.levels, [2, 2]);
+assert.deepEqual(v.game.handCounts, [0, 0, 0, 0]);
 console.log(
   JSON.stringify({
     ok: true,
@@ -163,6 +199,9 @@ console.log(
       "full round through API",
       "persistent replay archive",
       "next round",
+      "mid-round bot takeover and leave",
+      "four-human limit",
+      "authorized reset with saved archive retained",
     ],
     actions,
   }),

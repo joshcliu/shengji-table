@@ -1589,3 +1589,34 @@ input::placeholder {
     font-size: 9px;
   }
 }
+
+.join-help {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #6f7e68;
+  margin: 10px 0 0;
+}
+.reset-confirmation {
+  padding: 14px;
+  margin: 12px 0;
+  background: #f4e9db;
+  border: 1px solid #dbc4a7;
+  border-radius: 9px;
+}
+.reset-confirmation strong {
+  font-size: 13px;
+}
+.reset-confirmation p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 8px 0 12px;
+}
+.reset-confirmation > div {
+  display: flex;
+  gap: 8px;
+}
+.reset-confirmation button {
+  flex: 1;
+  font-size: 12px;
+  padding: 9px;
+}

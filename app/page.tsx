@@ -188,10 +188,12 @@ function Rules({ close }: { close: () => void }) {
           </dd>
           <dt>Play and reconnect</dt>
           <dd>
-            Everyone with this link arrives at the same table. Fill empty seats
-            with humans or bots. Refreshing on the same browser restores your
-            seat. Autoplay makes a legal move for your own seat; it never
-            reveals another hand.
+            Everyone with this link arrives at the same table. Bots fill every
+            seat until a player joins and takes one over, even during a round.
+            Refreshing on the same browser restores your seat. Autoplay makes a
+            legal move for your own seat; it never reveals another hand. Leaving
+            returns your seat to a bot. The host can reset the game at any time,
+            keeping players and saved completed rounds.
           </dd>
           <dt>Saved games</dt>
           <dd>
@@ -218,6 +220,7 @@ export default function Home() {
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [rules, setRules] = useState(false),
+    [resetPrompt, setResetPrompt] = useState(false),
     [copied, setCopied] = useState(false),
     [connected, setConnected] = useState(true),
     [showHistory, setShowHistory] = useState(false),
@@ -232,7 +235,8 @@ export default function Home() {
     const previous = roomRef.current;
     roomRef.current = v;
     setRoom(v);
-    if (v.you < 0) setAutoplay(false);
+    if (v.you < 0 || !v.game) setAutoplay(false);
+    if (!v.host || !v.game) setResetPrompt(false);
     if (lastVersion.current !== v.version) {
       const wasCalling =
         previous?.game?.phase === "dealing" ||
@@ -492,18 +496,22 @@ export default function Home() {
                     disabled={
                       busy ||
                       !name.trim() ||
-                      (!!g && g.phase !== "complete") ||
-                      room.seats.every(Boolean)
+                      room.seats.every((s) => s?.kind === "human")
                     }
                     onClick={() => act({ type: "join", name })}
                   >
-                    {g && g.phase !== "complete"
-                      ? "Round in progress"
-                      : room.seats.every(Boolean)
-                        ? "Table is full"
-                        : "Take a seat"}{" "}
+                    {room.seats.every((s) => s?.kind === "human")
+                      ? "Table is full"
+                      : "Join game"}{" "}
                     <ArrowRight size={17} />
                   </button>
+                  <p className="join-help">
+                    {room.seats.every((s) => s?.kind === "human")
+                      ? "Four players are seated. You can watch the game."
+                      : g && g.phase !== "complete"
+                        ? "Take over a bot and continue with its current hand."
+                        : "You’ll replace a bot. Friends can join whenever they’re ready."}
+                  </p>
                 </section>
               )}
               <section className="score-panel">
@@ -564,15 +572,50 @@ export default function Home() {
                   <RotateCcw size={16} />
                   {showHistory ? "Hide" : "Show"} trick history
                 </button>
-                {you >= 0 && (!g || g.phase === "complete") && (
+                {you >= 0 && (
                   <button
                     className="text-button"
+                    disabled={busy}
                     onClick={() => act({ type: "leave" })}
                   >
-                    Leave seat
+                    Leave seat · bot takes over
+                  </button>
+                )}
+                {room.host && g && !resetPrompt && (
+                  <button
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() => setResetPrompt(true)}
+                  >
+                    <RotateCcw size={16} /> Reset game
                   </button>
                 )}
               </div>
+              {room.host && g && resetPrompt && (
+                <section className="reset-confirmation" role="alert">
+                  <strong>Reset this game?</strong>
+                  <p>
+                    This ends the current game and returns to Start game at
+                    level 2. Players and saved rounds stay.
+                  </p>
+                  <div>
+                    <button
+                      className="secondary"
+                      disabled={busy}
+                      onClick={() => setResetPrompt(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      className="primary"
+                      disabled={busy}
+                      onClick={() => act({ type: "reset" })}
+                    >
+                      Reset now
+                    </button>
+                  </div>
+                </section>
+              )}
             </>
           )}
           <div className="sidebar-footer">
@@ -663,51 +706,36 @@ export default function Home() {
                   {player && g?.dealer === seat && (
                     <span className="dealer-badge">庄</span>
                   )}
-                  {room &&
-                    you < 0 &&
-                    !player &&
-                    (!g || g.phase === "complete") && (
-                      <div className="seat-controls">
-                        <button
-                          disabled={busy || !name.trim()}
-                          aria-label={`Take seat ${seat + 1}`}
-                          onClick={() => act({ type: "join", name, seat })}
-                        >
-                          Take seat
-                        </button>
-                      </div>
-                    )}
-                  {room?.host && !player && (!g || g.phase === "complete") && (
+                  {room && you < 0 && player?.kind !== "human" && (
                     <div className="seat-controls">
                       <button
-                        onClick={() =>
-                          act({ type: "bot", seat, style: "heuristic" })
-                        }
-                        disabled={busy}
+                        disabled={busy || !name.trim()}
+                        aria-label={`Take seat ${seat + 1}`}
+                        onClick={() => act({ type: "join", name, seat })}
                       >
-                        + Bot
-                      </button>
-                      <button
-                        title="Add a random bot"
-                        onClick={() =>
-                          act({ type: "bot", seat, style: "random" })
-                        }
-                        disabled={busy}
-                      >
-                        <Shuffle size={12} />
+                        Take seat
                       </button>
                     </div>
                   )}
                   {room?.host &&
-                    player?.kind !== "human" &&
                     player &&
+                    player.kind !== "human" &&
                     (!g || g.phase === "complete") && (
                       <button
                         className="remove-bot"
-                        aria-label={`Remove bot from seat ${seat + 1}`}
-                        onClick={() => act({ type: "remove", seat })}
+                        disabled={busy}
+                        aria-label={`Use ${player.kind === "random" ? "heuristic" : "random"} bot in seat ${seat + 1}`}
+                        title={`Use ${player.kind === "random" ? "heuristic" : "random"} bot`}
+                        onClick={() =>
+                          act({
+                            type: "bot",
+                            seat,
+                            style:
+                              player.kind === "random" ? "heuristic" : "random",
+                          })
+                        }
                       >
-                        <X size={12} />
+                        <Shuffle size={12} />
                       </button>
                     )}
                 </div>
@@ -731,11 +759,11 @@ export default function Home() {
             ) : !g ? (
               <div className="table-welcome">
                 <span className="eyebrow">THE TABLE IS YOURS</span>
-                <h2>Room for four.</h2>
+                <h2>Ready to play.</h2>
                 <p>
-                  Share the link with friends,
+                  Bots are ready. Friends can join anytime.
                   <br />
-                  or fill the open seats with bots.
+                  Take a seat and start the game.
                 </p>
                 {room.host ? (
                   <button

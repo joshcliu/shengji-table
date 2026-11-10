@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import {
   createRoom,
   createSharedTable,
+  fillBotSeats,
   SHARED_TABLE_CODE,
   updateRoom,
   viewRoom,
@@ -76,7 +77,10 @@ export async function read(code: string) {
       .first<{ state: string; version: number }>();
   }
   if (!row) throw new Error("Table not found. Check the room code.");
-  return { room: JSON.parse(row.state) as Room, version: row.version };
+  return {
+    room: fillBotSeats(JSON.parse(row.state) as Room),
+    version: row.version,
+  };
 }
 export async function get(request: Request, code: string) {
   const { room, version } = await read(code);

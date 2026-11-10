@@ -18,6 +18,7 @@ import {
 import {
   createRoom,
   createSharedTable,
+  fillBotSeats,
   updateRoom,
   viewRoom,
   exportRound,
@@ -242,7 +243,7 @@ test("bots finish 150 seeded rounds without losing cards, points, or legal turns
 });
 test("room permissions and hidden-card projection", () => {
   const room = createRoom("ABCDEFGH", "Joshua", "host");
-  updateRoom(room, "friend", { type: "join", name: "Jiarui" });
+  updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 1 });
   assert.throws(() => updateRoom(room, "friend", { type: "start" }), /host/);
   updateRoom(room, "host", { type: "bot", seat: 2 });
   updateRoom(room, "host", { type: "bot", seat: 3 });
@@ -292,10 +293,10 @@ test("friends can select an open partner seat without displacing players", () =>
   );
 });
 
-test("shared table starts empty and the first seated player becomes host", () => {
+test("shared table starts with bots and the first seated player becomes host", () => {
   const room = createSharedTable();
   assert.equal(viewRoom(room, "visitor", 0).you, -1);
-  assert.deepEqual(room.seats, [null, null, null, null]);
+  assert(room.seats.every((s) => s.kind === "heuristic" && s.key === null));
   updateRoom(room, "first", { type: "join", name: "Joshua", seat: 0 });
   updateRoom(room, "second", { type: "join", name: "Jiarui", seat: 2 });
   assert.equal(viewRoom(room, "first", 2).host, true);
@@ -323,7 +324,7 @@ test("dealing reveals one card per second and rejects calls using future cards",
   advanceDeal(g, 5100);
   assert(g.hands.every((h) => h.length === 5));
   const room = createSharedTable();
-  updateRoom(room, "host", { type: "join", name: "Host" });
+  updateRoom(room, "host", { type: "join", name: "Host", seat: 0 });
   room.game = g;
   const player = viewRoom(room, "host", 1);
   assert.equal(player.game.hand.length, 5);
@@ -396,4 +397,92 @@ test("simultaneous calls resolve in acceptance order; stronger calls still overc
   assert.equal(g.bid.seat, 1);
   assert.equal(g.bid.strength, 2);
   assert.equal(g.deal.dealt, 2);
+});
+
+test("joining replaces only bots, never humans, and stops at four players", () => {
+  const room = createSharedTable();
+  for (let i = 0; i < 4; i++) {
+    updateRoom(room, `player${i}`, { type: "join", name: `Player ${i}` });
+    assert.equal(room.seats.filter((s) => s.kind === "human").length, i + 1);
+    for (let j = 0; j <= i; j++)
+      assert(viewRoom(room, `player${j}`, 0).you >= 0);
+  }
+  const before = JSON.stringify(room);
+  assert.throws(
+    () => updateRoom(room, "fifth", { type: "join", name: "Fifth" }),
+    /four seats/,
+  );
+  assert.equal(JSON.stringify(room), before);
+  updateRoom(room, "player0", { type: "join", name: "Duplicate" });
+  assert.equal(JSON.stringify(room), before);
+});
+
+test("a player takes over a bot's existing hand, and leaving returns control to a bot", () => {
+  const room = createRoom("ABCDEFGH", "Joshua", "host");
+  updateRoom(room, "host", { type: "start" }, 0);
+  advanceDeal(room.game, 30000);
+  const before = structuredClone(room.game);
+  updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 2 }, 31000);
+  assert.deepEqual(room.game.hands, before.hands);
+  assert.equal(room.game.turn, before.turn);
+  assert.equal(room.game.phase, before.phase);
+  assert.deepEqual(
+    new Set(viewRoom(room, "friend", 2).game.hand),
+    new Set(before.hands[2]),
+  );
+  assert(room.game.events.at(-1).detail.includes("Jiarui"));
+  updateRoom(room, "host", { type: "leave" }, 32000);
+  assert.equal(room.hostKey, "friend");
+  assert.equal(room.seats[0].kind, "heuristic");
+  assert.deepEqual(viewRoom(room, "host", 3).game.hand, []);
+  const phase = room.game.phase;
+  updateRoom(room, "friend", { type: "tick" }, 35000);
+  assert.notEqual(
+    room.game.phase,
+    phase,
+    "the departed dealer is now controlled by a bot",
+  );
+  updateRoom(room, "friend", { type: "leave" }, 36000);
+  assert.equal(room.hostKey, "");
+  assert(room.seats.every((s) => s.kind === "heuristic"));
+  updateRoom(room, "newcomer", { type: "join", name: "New host" }, 37000);
+  assert.equal(room.hostKey, "newcomer");
+});
+
+test("host reset ends an unfinished game, keeps seats and completed history, and starts fresh", () => {
+  const room = createRoom("ABCDEFGH", "Joshua", "host");
+  updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 2 });
+  const completed = newGame(shuffledDeck(rng(4)), 0, [2, 2], 1, 0);
+  completed.phase = "complete";
+  room.previous = completed;
+  updateRoom(room, "host", { type: "start" }, 100);
+  advanceDeal(room.game, 20100);
+  room.game.levels = [8, 6];
+  const seats = structuredClone(room.seats);
+  assert.throws(() => updateRoom(room, "friend", { type: "reset" }), /host/);
+  assert.throws(() => updateRoom(room, "spectator", { type: "reset" }), /Join/);
+  updateRoom(room, "host", { type: "reset" }, 22000);
+  assert.equal(room.game, null);
+  assert.deepEqual(room.seats, seats);
+  assert.equal(room.hostKey, "host");
+  assert.equal(room.previous, completed);
+  assert.equal(viewRoom(room, "host", 3).canExport, true);
+  updateRoom(room, "host", { type: "start" }, 23000);
+  assert.equal(room.game.phase, "dealing");
+  assert.equal(room.game.round, 1);
+  assert.deepEqual(room.game.levels, [2, 2]);
+  assert(room.game.hands.every((h) => !h.length));
+  assert.equal(room.previous, completed);
+});
+
+test("older empty seats become bots without replacing existing players or their game", () => {
+  const room = createRoom("ABCDEFGH", "Joshua", "host");
+  room.seats[1] = null;
+  room.seats[3] = null;
+  const host = room.seats[0];
+  fillBotSeats(room);
+  assert.equal(room.seats[0], host);
+  assert(room.seats.every(Boolean));
+  assert.equal(room.seats[1].kind, "heuristic");
+  assert.equal(room.seats[3].kind, "heuristic");
 });
