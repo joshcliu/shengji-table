@@ -501,11 +501,20 @@ input::placeholder {
   margin-left: 6px;
 }
 .seat.active {
-  border-color: #c9ba6e90;
-  background: #ffffff08;
+  border-color: #eed88b;
+  background: #3f583b;
+  box-shadow:
+    0 0 0 2px #eed88b45,
+    0 4px 16px #11291f55;
 }
 .seat.active .avatar {
-  box-shadow: 0 0 0 3px #d7c47b20;
+  box-shadow: 0 0 0 3px #eed88b50;
+}
+.seat.active.urgent {
+  border-color: #ffba83;
+  box-shadow:
+    0 0 0 2px #ffba8355,
+    0 4px 16px #11291f55;
 }
 .seat-controls {
   display: flex;
@@ -1774,21 +1783,39 @@ input::placeholder {
   flex-wrap: wrap;
   row-gap: 6px;
 }
+.seat-turn {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+.seat-turn-label {
+  color: #f4df9e;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.seat.east .seat-turn,
+.seat.west .seat-turn {
+  justify-content: center;
+}
 .turn-clock {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 8px;
-  border: 1px solid #cbd8c0;
-  border-radius: 6px;
-  background: #f0f4e9;
-  color: #405e3d;
+  gap: 4px;
+  padding: 3px 5px;
+  border: 1px solid #edda9b;
+  border-radius: 5px;
+  background: #f4e3b0;
+  color: #243e2e;
   font-size: 10px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .turn-clock.urgent {
-  background: #fff0dd;
-  border-color: #e1b983;
-  color: #8b531c;
+  background: #ffd5ad;
+  border-color: #ffba83;
+  color: #633315;
 }

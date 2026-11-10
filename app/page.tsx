@@ -697,13 +697,15 @@ export default function Home() {
                 player = room?.seats[seat],
                 active =
                   !!g &&
-                  !isCalling &&
+                  !liveCalling &&
                   g.turn === seat &&
                   g.phase !== "complete";
               return (
                 <div
                   key={seat}
-                  className={`seat ${POS[relative]} ${active ? "active" : ""}`}
+                  className={`seat ${POS[relative]} ${active ? "active" : ""} ${active && g.turnRemaining !== null && g.turnRemaining <= 10 ? "urgent" : ""}`}
+                  role="group"
+                  aria-label={`${player?.name || "Open seat"}${active ? (g.phase === "bury" ? ", burying the bottom" : ", current turn") : ""}`}
                 >
                   <div
                     className={`avatar ${player?.kind === "human" ? "human" : ""}`}
@@ -736,6 +738,31 @@ export default function Home() {
                       )}
                       {seat === you && <span className="you-tag">YOU</span>}
                     </strong>
+                    {active && (
+                      <div className="seat-turn">
+                        <span className="seat-turn-label">
+                          {g.phase === "bury"
+                            ? "Burying"
+                            : g.phase === "bidding"
+                              ? "Calling"
+                              : "To play"}
+                        </span>
+                        {g.turnRemaining !== null && (
+                          <span
+                            className={`turn-clock ${g.turnRemaining <= 10 ? "urgent" : ""}`}
+                            role="timer"
+                            aria-live="off"
+                            aria-label={`${player?.name}: ${g.turnRemaining} seconds until autoplay`}
+                            title="A legal move is played automatically when this timer reaches zero."
+                          >
+                            <Clock3 size={11} aria-hidden="true" />
+                            {g.turnRemaining === 0
+                              ? "Auto…"
+                              : `${Math.floor(g.turnRemaining / 60)}:${String(g.turnRemaining % 60).padStart(2, "0")}`}
+                          </span>
+                        )}
+                      </div>
+                    )}
                     <span>
                       {player
                         ? `${player.kind === "human" ? (room?.leaderSeat === seat ? "Room leader" : "Player") : player.kind === "random" ? "Random bot" : "Heuristic bot"}${g ? " · " + g.handCounts[seat] + " cards" : ""}`
@@ -954,19 +981,6 @@ export default function Home() {
                 {g && (
                   <span className="hand-count">
                     {g.hand.length} cards in hand
-                  </span>
-                )}
-                {g && g.turnRemaining !== null && (
-                  <span
-                    className={`turn-clock ${g.turnRemaining <= 10 ? "urgent" : ""}`}
-                    role="timer"
-                    aria-live="off"
-                    title="A legal move is played automatically when this timer reaches zero."
-                  >
-                    <Clock3 size={13} />
-                    {g.turnRemaining === 0
-                      ? "Autoplaying…"
-                      : `Autoplay in ${Math.floor(g.turnRemaining / 60)}:${String(g.turnRemaining % 60).padStart(2, "0")}`}
                   </span>
                 )}
               </div>
