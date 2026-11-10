@@ -452,7 +452,7 @@ test("a player takes over a bot's existing hand, and leaving returns control to 
   assert.equal(room.hostKey, "newcomer");
 });
 
-test("host reset ends an unfinished game, keeps seats and completed history, and starts fresh", () => {
+test("a non-leader reset ends an unfinished game, keeps seats and completed history, and starts fresh", () => {
   const room = createRoom("ABCDEFGH", "Joshua", "host");
   updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 2 });
   const completed = newGame(shuffledDeck(rng(4)), 0, [2, 2], 1, 0);
@@ -462,9 +462,8 @@ test("host reset ends an unfinished game, keeps seats and completed history, and
   advanceDeal(room.game, 20100);
   room.game.levels = [8, 6];
   const seats = structuredClone(room.seats);
-  assert.throws(() => updateRoom(room, "friend", { type: "reset" }), /leader/);
   assert.throws(() => updateRoom(room, "spectator", { type: "reset" }), /Join/);
-  updateRoom(room, "host", { type: "reset" }, 22000);
+  updateRoom(room, "friend", { type: "reset" }, 22000);
   assert.equal(room.game, null);
   assert.deepEqual(room.seats, seats);
   assert.equal(room.hostKey, "host");
@@ -525,10 +524,7 @@ test("only the current leader can pass leadership, and only to a seated human", 
     () => updateRoom(room, "first-key", { type: "start" }),
     /leader/,
   );
-  assert.throws(
-    () => updateRoom(room, "first-key", { type: "reset" }),
-    /leader/,
-  );
+  updateRoom(room, "first-key", { type: "reset" });
   assert.throws(
     () => updateRoom(room, "first-key", { type: "transfer-leader", seat: 3 }),
     /leader/,
@@ -820,20 +816,20 @@ test("disconnected players are covered during calling and keep private hands", (
   assert(room.seats.every((s) => s.kind === "human"));
 });
 
-test("only the leader can end or immediately restart, and all seats remain reserved", () => {
+test("any seated player can end or immediately restart, and all seats remain reserved", () => {
   const room = timedHumanRoom();
   const seats = JSON.stringify(room.seats);
   const oldId = room.game.events[0].at;
   room.game.levels = [7, 10];
   assert.throws(
-    () => updateRoom(room, "player1", { type: "restart" }, 31000),
-    /room leader/,
+    () => updateRoom(room, "spectator", { type: "restart" }, 31000),
+    /Join/,
   );
   assert.throws(
-    () => updateRoom(room, "player1", { type: "reset" }, 31000),
-    /room leader/,
+    () => updateRoom(room, "spectator", { type: "reset" }, 31000),
+    /Join/,
   );
-  updateRoom(room, "host", { type: "restart" }, 32000);
+  updateRoom(room, "player1", { type: "restart" }, 32000);
   assert.equal(room.game.phase, "dealing");
   assert.notEqual(room.game.events[0].at, oldId);
   assert.deepEqual(room.game.levels, [2, 2]);
@@ -842,9 +838,13 @@ test("only the leader can end or immediately restart, and all seats remain reser
     [0, 0, 0, 0],
   );
   assert.equal(JSON.stringify(room.seats), seats);
-  updateRoom(room, "host", { type: "reset" }, 33000);
+  updateRoom(room, "player2", { type: "reset" }, 33000);
   assert.equal(room.game, null);
   assert.equal(JSON.stringify(room.seats), seats);
+  assert.throws(
+    () => updateRoom(room, "player3", { type: "restart" }, 33500),
+    /leader must start/,
+  );
   updateRoom(room, "host", { type: "start" }, 34000);
   assert.equal(room.game.phase, "dealing");
 });

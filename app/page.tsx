@@ -206,11 +206,11 @@ function Rules({ close }: { close: () => void }) {
             makes a legal move for your own seat; it never reveals another hand.
             Leaving returns your seat to a bot. The first human to join is the
             room leader. Only the leader can start games, and they can pass
-            leadership to another player. The leader can end the current game or
-            restart immediately at level 2, keeping players and saved completed
-            rounds. Each human gets five minutes to bury the bottom and one
-            minute per card play. At expiry, the timer makes one legal move
-            automatically. Each new turn receives its full time allowance.
+            leadership to another player. Any seated player can end the current
+            game or restart immediately at level 2, keeping players and saved
+            completed rounds. Each human gets five minutes to bury the bottom
+            and one minute per card play. At expiry, the timer makes one legal
+            move automatically. Each new turn receives its full time allowance.
           </dd>
           <dt>Saved games</dt>
           <dd>
@@ -263,7 +263,7 @@ export default function Home() {
     roomRef.current = v;
     setRoom(v);
     if (v.you < 0 || !v.game) setAutoplay(false);
-    if (!v.host || !v.game) setResetPrompt(false);
+    if (v.you < 0 || !v.game) setResetPrompt(false);
     if (!v.host) setLeaderTarget("");
     if (lastVersion.current !== v.version) {
       const wasCalling =
@@ -733,7 +733,7 @@ export default function Home() {
                     Leave seat · bot takes over
                   </button>
                 )}
-                {room.host && g && !resetPrompt && (
+                {you >= 0 && g && !resetPrompt && (
                   <button
                     className="game-reset-button"
                     disabled={busy}
@@ -743,7 +743,7 @@ export default function Home() {
                   </button>
                 )}
               </div>
-              {room.host && g && resetPrompt && (
+              {you >= 0 && g && resetPrompt && (
                 <section className="reset-confirmation" role="alert">
                   <strong>End or restart this game?</strong>
                   <p>

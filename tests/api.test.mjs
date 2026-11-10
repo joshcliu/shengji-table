@@ -285,10 +285,9 @@ await call(
   { type: "join", name: "Fifth", version: v.version },
   400,
 );
-await call(path, newcomer, { type: "reset", version: v.version }, 400);
 await call(path, "", { type: "reset", version: v.version }, 400);
 const seatsBeforeReset = v.seats;
-v = await call(path, keys[0], { type: "reset", version: v.version });
+v = await call(path, newcomer, { type: "reset", version: v.version });
 assert.equal(v.game, null);
 assert.deepEqual(
   v.seats.map(({ name, kind }) => ({ name, kind })),
@@ -322,7 +321,7 @@ console.log(
       "next round",
       "mid-round bot takeover and leave",
       "four-human limit",
-      "authorized reset with saved archive retained",
+      "non-leader reset with saved archive retained",
     ],
     actions,
   }),

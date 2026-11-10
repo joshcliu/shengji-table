@@ -219,8 +219,8 @@ export function updateRoom(
     return;
   }
   if (action.type === "reset" || action.type === "restart") {
-    if (!host)
-      throw new Error("Only the room leader can end or restart the game.");
+    if (action.type === "restart" && !room.game)
+      throw new Error("The room leader must start a game first.");
     if (room.game?.phase === "complete") room.previous = room.game;
     fillBotSeats(room);
     room.game =

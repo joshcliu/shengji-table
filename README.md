@@ -72,6 +72,6 @@ Verification: run `npm test` and `npm run typecheck`; to test an actual update l
 
 ## Ending and restarting
 
-The room leader can open **End / restart game** at any point. **End game** returns to the waiting table; **Restart game** immediately deals a new game at level 2. Both keep every human seat, including disconnected seats, and retain completed-round archives. **Leave seat** explicitly releases the seat to a bot; merely losing the connection does not.
+Any seated player can open **End / restart game** while a game exists. Spectators cannot reset the table. **End game** returns to the waiting table; **Restart game** immediately deals a new game at level 2. Both keep every human seat, including disconnected seats, and retain completed-round archives. **Leave seat** explicitly releases the seat to a bot; merely losing the connection does not.
 
 Presence uses the `player_presence` D1 table (migration `0002`). Heartbeats are refreshed by authenticated table polls and throttled to one timestamp write per two seconds. Bot coverage advances while another seated player is connected; when all clients are closed, there is no background game loop. `npm run test:presence` runs a real disconnect/reconnect/restart scenario on a disposable local table.

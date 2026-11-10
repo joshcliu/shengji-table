@@ -99,8 +99,13 @@ try {
     1,
   );
   const seats = v.seats.map((s) => s.name);
-  await call(path, keys[1], { type: "restart", version: v.version }, 400);
-  v = await call(path, keys[0], { type: "restart", version: v.version });
+  await call(
+    path,
+    randomBytes(32).toString("hex"),
+    { type: "restart", version: v.version },
+    400,
+  );
+  v = await call(path, keys[1], { type: "restart", version: v.version });
   assert.equal(v.game.phase, "dealing");
   assert.notEqual(v.game.id, id);
   assert.deepEqual(v.game.levels, [2, 2]);
@@ -108,7 +113,7 @@ try {
     v.seats.map((s) => s.name),
     seats,
   );
-  v = await call(path, keys[0], { type: "reset", version: v.version });
+  v = await call(path, keys[2], { type: "reset", version: v.version });
   assert.equal(v.game, null);
   assert.deepEqual(
     v.seats.map((s) => s.name),
@@ -124,7 +129,7 @@ try {
         "bot buries for absent dealer",
         "same-seat reconnect and fresh turn timer",
         "hidden cards stay private",
-        "leader-only immediate restart and end",
+        "non-leader immediate restart and end",
       ],
     }),
   );
