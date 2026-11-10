@@ -105,6 +105,11 @@ await call(setupPath, keys[second], {
 
 let v = await call("/api/rooms", keys[0], { name: "API host" }, 201);
 const path = "/api/rooms/" + v.code;
+const keepConnected = setInterval(() => {
+  for (const key of keys)
+    fetch(base + path, { headers: { "X-Seat-Key": key } }).catch(() => {});
+}, 4000);
+keepConnected.unref();
 for (let i = 1; i < 4; i++)
   v = await call(path, keys[i], {
     type: "join",

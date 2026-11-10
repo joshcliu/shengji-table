@@ -1,4 +1,9 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+} from "drizzle-orm/sqlite-core";
 export const rooms = sqliteTable("rooms", {
   code: text("code").primaryKey(),
   state: text("state").notNull(),
@@ -12,3 +17,13 @@ export const rounds = sqliteTable("rounds", {
   payload: text("payload").notNull(),
   completedAt: integer("completed_at").notNull(),
 });
+
+export const playerPresence = sqliteTable(
+  "player_presence",
+  {
+    roomCode: text("room_code").notNull(),
+    playerKey: text("player_key").notNull(),
+    lastSeen: integer("last_seen").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.roomCode, table.playerKey] })],
+);

@@ -14,6 +14,7 @@
     "db:generate": "drizzle-kit generate",
     "test": "node --experimental-strip-types --test tests/engine.test.mjs tests/client-updates.test.mjs",
     "test:api": "node tests/api.test.mjs",
+    "test:presence": "node tests/presence-api.test.mjs",
     "typecheck": "tsc --noEmit",
     "db:local": "node scripts/db-local.mjs"
   },

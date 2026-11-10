@@ -6,6 +6,7 @@ import {
   Check,
   ChevronDown,
   Clock3,
+  WifiOff,
   Download,
   Flag,
   HelpCircle,
@@ -199,15 +200,17 @@ function Rules({ close }: { close: () => void }) {
           <dd>
             Everyone with this link arrives at the same table. Bots fill every
             seat until a player joins and takes one over, even during a round.
-            Refreshing on the same browser restores your seat. Autoplay makes a
-            legal move for your own seat; it never reveals another hand. Leaving
-            returns your seat to a bot. The first human to join is the room
-            leader. Only the leader can start games, and they can pass
-            leadership to another player. The leader can reset the game at any
-            time, keeping players and saved completed rounds. Each human gets
-            five minutes to bury the bottom and one minute per card play. At
-            expiry, the timer makes one legal move automatically. Each new turn
-            receives its full time allowance.
+            Refreshing on the same browser restores your seat. After about 15
+            seconds without a connection, a bot covers your turns while your
+            seat stays reserved. Reconnecting gives you control again. Autoplay
+            makes a legal move for your own seat; it never reveals another hand.
+            Leaving returns your seat to a bot. The first human to join is the
+            room leader. Only the leader can start games, and they can pass
+            leadership to another player. The leader can end the current game or
+            restart immediately at level 2, keeping players and saved completed
+            rounds. Each human gets five minutes to bury the bottom and one
+            minute per card play. At expiry, the timer makes one legal move
+            automatically. Each new turn receives its full time allowance.
           </dd>
           <dt>Saved games</dt>
           <dd>
@@ -365,9 +368,16 @@ export default function Home() {
           if (
             (e as Error & { status?: number }).status !== 409 ||
             silent ||
-            ["transfer-leader", "play", "bury", "pass", "auto"].includes(
-              String(body.type),
-            )
+            [
+              "transfer-leader",
+              "play",
+              "bury",
+              "pass",
+              "auto",
+              "reset",
+              "restart",
+              "start",
+            ].includes(String(body.type))
           )
             throw e;
           const latest = await request("/api/table");
@@ -376,6 +386,8 @@ export default function Home() {
         }
         accept(v);
         if (body.cards) setSelected([]);
+        if (body.type === "reset" || body.type === "restart")
+          setResetPrompt(false);
       } catch (e) {
         if (!silent) setError((e as Error).message);
         request("/api/table")
@@ -399,7 +411,8 @@ export default function Home() {
         const v = await request("/api/table");
         if (!active) return;
         accept(v);
-        if (v.game?.needsTick && v.you >= 0) await act({ type: "tick" }, true);
+        if ((v.needsPresenceSync || v.game?.needsTick) && v.you >= 0)
+          await act({ type: "tick" }, true);
         if (
           autoplay &&
           v.you >= 0 &&
@@ -722,20 +735,21 @@ export default function Home() {
                 )}
                 {room.host && g && !resetPrompt && (
                   <button
-                    className="text-button"
+                    className="game-reset-button"
                     disabled={busy}
                     onClick={() => setResetPrompt(true)}
                   >
-                    <RotateCcw size={16} /> Reset game
+                    <RotateCcw size={16} /> End / restart game
                   </button>
                 )}
               </div>
               {room.host && g && resetPrompt && (
                 <section className="reset-confirmation" role="alert">
-                  <strong>Reset this game?</strong>
+                  <strong>End or restart this game?</strong>
                   <p>
-                    This ends the current game and returns to Start game at
-                    level 2. Players and saved rounds stay.
+                    The unfinished hand will be discarded. Everyone keeps their
+                    seat, and saved rounds stay. Restart deals a fresh game at
+                    level 2.
                   </p>
                   <div>
                     <button
@@ -750,7 +764,14 @@ export default function Home() {
                       disabled={busy}
                       onClick={() => act({ type: "reset" })}
                     >
-                      Reset now
+                      End game
+                    </button>
+                    <button
+                      className="primary"
+                      disabled={busy}
+                      onClick={() => act({ type: "restart" })}
+                    >
+                      Restart game
                     </button>
                   </div>
                 </section>
@@ -808,9 +829,9 @@ export default function Home() {
               return (
                 <div
                   key={seat}
-                  className={`seat ${POS[relative]} ${active ? "active" : ""} ${active && g.turnRemaining !== null && g.turnRemaining <= 10 ? "urgent" : ""}`}
+                  className={`seat ${POS[relative]} ${active ? "active" : ""} ${player?.disconnected ? "disconnected" : ""} ${active && g.turnRemaining !== null && g.turnRemaining <= 10 ? "urgent" : ""}`}
                   role="group"
-                  aria-label={`${player?.name || "Open seat"}${active ? (g.phase === "bury" ? ", burying the bottom" : ", current turn") : ""}`}
+                  aria-label={`${player?.name || "Open seat"}${player?.disconnected ? ", disconnected, bot covering" : ""}${active ? (g.phase === "bury" ? ", burying the bottom" : ", current turn") : ""}`}
                 >
                   <div
                     className={`avatar ${player?.kind === "human" ? "human" : ""}`}
@@ -846,11 +867,15 @@ export default function Home() {
                     {active && (
                       <div className="seat-turn">
                         <span className="seat-turn-label">
-                          {g.phase === "bury"
-                            ? "Burying"
-                            : g.phase === "bidding"
-                              ? "Calling"
-                              : "To play"}
+                          {player?.disconnected
+                            ? g.phase === "bury"
+                              ? "Bot burying"
+                              : "Bot playing"
+                            : g.phase === "bury"
+                              ? "Burying"
+                              : g.phase === "bidding"
+                                ? "Calling"
+                                : "To play"}
                         </span>
                         {g.turnRemaining !== null && (
                           <span
@@ -867,6 +892,19 @@ export default function Home() {
                           </span>
                         )}
                       </div>
+                    )}
+                    {player?.disconnected && (
+                      <span
+                        className="seat-offline"
+                        title="Seat reserved. Control returns when this player reconnects."
+                      >
+                        <WifiOff size={11} aria-hidden="true" />
+                        <span>
+                          Disconnected
+                          <br />
+                          <b>Bot covering</b>
+                        </span>
+                      </span>
                     )}
                     <span>
                       {player

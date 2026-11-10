@@ -15,6 +15,7 @@ export type Seat = {
   name: string;
   kind: "human" | "heuristic" | "random";
   key: string | null;
+  botCover?: boolean;
 };
 export type Room = {
   code: string;
@@ -31,6 +32,58 @@ export type RoomAction = {
   style?: string;
   cards?: number[];
 };
+export const DISCONNECT_AFTER_MS = 15_000;
+export type Presence = Record<string, number>;
+export function isDisconnected(
+  player: Seat | null,
+  presence: Presence,
+  now: number,
+) {
+  return (
+    !!player &&
+    player.kind === "human" &&
+    !!player.key &&
+    presence[player.key] !== undefined &&
+    now - presence[player.key] >= DISCONNECT_AFTER_MS
+  );
+}
+function botControlled(player: Seat | null, presence: Presence, now: number) {
+  return (
+    !!player &&
+    (player.kind !== "human" || isDisconnected(player, presence, now))
+  );
+}
+function presenceChanged(room: Room, presence: Presence, now: number) {
+  return room.seats.some(
+    (player) =>
+      player?.kind === "human" &&
+      !!player.botCover !== isDisconnected(player, presence, now),
+  );
+}
+function syncPresence(room: Room, presence: Presence, now: number) {
+  room.seats.forEach((player, seat) => {
+    if (player?.kind !== "human") return;
+    const disconnected = isDisconnected(player, presence, now);
+    if (!!player.botCover === disconnected) return;
+    player.botCover = disconnected;
+    if (room.game && room.game.phase !== "complete") {
+      room.game.events.push({
+        type: disconnected ? "disconnected" : "reconnected",
+        seat,
+        at: now,
+        detail: disconnected
+          ? `${player.name} disconnected; a bot is covering their reserved seat.`
+          : `${player.name} reconnected and resumed their seat.`,
+      });
+      if (
+        !disconnected &&
+        room.game.turn === seat &&
+        turnDeadline(room.game) !== null
+      )
+        room.game.turnExpiresAt = now + turnLimit(room.game);
+    }
+  });
+}
 export const SHARED_TABLE_CODE = "SHARED88";
 export function defaultBot(seat: number, style = "heuristic"): Seat {
   return {
@@ -80,6 +133,7 @@ export function updateRoom(
   key: string,
   action: RoomAction,
   now = Date.now(),
+  presence: Presence = {},
 ) {
   const seat = seatFor(room, key),
     host = key === room.hostKey;
@@ -115,6 +169,7 @@ export function updateRoom(
     return;
   }
   if (seat < 0) throw new Error("Join this table before playing.");
+  syncPresence(room, presence, now);
   if (action.type === "transfer-leader") {
     if (!host) throw new Error("Only the room leader can pass leadership.");
     const target = action.seat;
@@ -163,11 +218,15 @@ export function updateRoom(
     }
     return;
   }
-  if (action.type === "reset") {
-    if (!host) throw new Error("Only the room leader can reset the game.");
+  if (action.type === "reset" || action.type === "restart") {
+    if (!host)
+      throw new Error("Only the room leader can end or restart the game.");
     if (room.game?.phase === "complete") room.previous = room.game;
-    room.game = null;
     fillBotSeats(room);
+    room.game =
+      action.type === "restart"
+        ? newGame(shuffledDeck(), 0, [2, 2], 1, now)
+        : null;
     return;
   }
   if (action.type === "start") {
@@ -191,7 +250,10 @@ export function updateRoom(
     return;
   }
   const game = room.game;
-  if (!game) throw new Error("The room leader has not started the game yet.");
+  if (!game) {
+    if (action.type === "tick") return;
+    throw new Error("The room leader has not started the game yet.");
+  }
   if (action.type === "tick") {
     if (game.phase === "dealing" || game.phase === "calling") {
       advanceDeal(game, now);
@@ -203,8 +265,13 @@ export function updateRoom(
         for (let offset = 0; offset < 4; offset++) {
           const caller = (game.dealer + offset) % 4;
           const player = room.seats[caller];
-          if (!player || player.kind === "human") continue;
-          const move = botAction(game, game.hands[caller], caller, player.kind);
+          if (!player || !botControlled(player, presence, now)) continue;
+          const move = botAction(
+            game,
+            game.hands[caller],
+            caller,
+            player.kind === "human" ? "heuristic" : player.kind,
+          );
           if (move.type === "bid") {
             applyAction(game, caller, move, now);
             break;
@@ -216,7 +283,7 @@ export function updateRoom(
     if (game.phase === "complete" || now < game.nextAt) return;
     const actor = room.seats[game.turn];
     if (!actor) return;
-    if (actor.kind === "human") {
+    if (actor.kind === "human" && !isDisconnected(actor, presence, now)) {
       const deadline = turnDeadline(game);
       if (deadline === null || now < deadline) return;
       game.events.push({
@@ -261,14 +328,20 @@ export function viewRoom(
   key: string,
   version: number,
   now = Date.now(),
+  presence: Presence = {},
 ) {
   const seat = seatFor(room, key),
     g = room.game,
     deadline =
-      g && room.seats[g.turn]?.kind === "human" ? turnDeadline(g) : null;
+      g &&
+      room.seats[g.turn]?.kind === "human" &&
+      !botControlled(room.seats[g.turn], presence, now)
+        ? turnDeadline(g)
+        : null;
   return {
     code: room.code,
     version,
+    needsPresenceSync: presenceChanged(room, presence, now),
     you: seat,
     host: seat >= 0 && room.hostKey === key,
     leaderSeat: seatFor(room, room.hostKey),
@@ -277,6 +350,8 @@ export function viewRoom(
         ? {
             name: s.name,
             kind: s.kind,
+            disconnected: isDisconnected(s, presence, now),
+            botControlled: botControlled(s, presence, now),
             level: Math.min(g?.levels[i % 2] ?? 2, 14),
           }
         : null,
@@ -329,12 +404,15 @@ export function viewRoom(
               ? botAction(g, g.hands[seat], seat).cards || []
               : [],
           botTurn:
-            g.phase !== "complete" && room.seats[g.turn]?.kind !== "human",
+            g.phase !== "complete" &&
+            botControlled(room.seats[g.turn], presence, now),
           needsTick:
             g.phase === "dealing" ||
             g.phase === "calling" ||
             (deadline !== null && now >= deadline) ||
-            (g.phase !== "complete" && room.seats[g.turn]?.kind !== "human"),
+            presenceChanged(room, presence, now) ||
+            (g.phase !== "complete" &&
+              botControlled(room.seats[g.turn], presence, now)),
         }
       : null,
   };

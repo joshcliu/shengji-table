@@ -744,3 +744,107 @@ test("only the dealer can bury; exact manual cards stay hidden and the dealer le
     ),
   );
 });
+
+test("disconnect grace reserves the human seat and lets a bot bury before the five-minute limit", () => {
+  const room = timedHumanRoom(),
+    g = room.game;
+  const presence = {
+    host: 30000,
+    player1: 45000,
+    player2: 45000,
+    player3: 45000,
+  };
+  assert.equal(
+    viewRoom(room, "player1", 0, 44999, presence).seats[0].disconnected,
+    false,
+  );
+  updateRoom(room, "player1", { type: "tick" }, 44999, presence);
+  assert.equal(g.phase, "bury");
+  const offline = viewRoom(room, "player1", 0, 45000, presence);
+  assert.equal(offline.seats[0].disconnected, true);
+  assert.equal(offline.seats[0].kind, "human");
+  assert.equal(offline.game.turnRemaining, null);
+  assert.equal(offline.game.botTurn, true);
+  assert.equal(offline.game.needsTick, true);
+  assert.throws(
+    () =>
+      updateRoom(
+        room,
+        "newcomer",
+        { type: "join", name: "New", seat: 0 },
+        45000,
+        presence,
+      ),
+    /taken|unavailable/,
+  );
+  updateRoom(room, "player1", { type: "tick" }, 45000, presence);
+  assert.equal(g.phase, "play");
+  assert.equal(g.hands[0].length, 25);
+  assert.equal(room.seats[0].key, "host");
+  assert.equal(room.hostKey, "host");
+  assert.equal(g.events.filter((e) => e.type === "disconnected").length, 1);
+  assert.equal(g.events.filter((e) => e.type === "timeout").length, 0);
+  const hand = [...g.hands[0]];
+  presence.host = 46000;
+  updateRoom(room, "host", { type: "tick" }, 46000, presence);
+  assert.equal(room.seats[0].botCover, false);
+  assert.deepEqual(g.hands[0], hand);
+  assert.equal(turnDeadline(g), 46000 + TURN_LIMIT_MS);
+  assert.equal(viewRoom(room, "host", 1, 46000, presence).game.botTurn, false);
+  assert.equal(g.events.filter((e) => e.type === "reconnected").length, 1);
+  updateRoom(room, "host", { type: "tick" }, 46500, presence);
+  assert.equal(
+    turnDeadline(g),
+    46000 + TURN_LIMIT_MS,
+    "normal heartbeats cannot extend the turn",
+  );
+});
+
+test("disconnected players are covered during calling and keep private hands", () => {
+  const room = timedHumanRoom();
+  room.game = newGame(shuffledDeck(rng(5)), 0, [2, 2], 1, 0);
+  advanceDeal(room.game, 25000);
+  const absent = room.game.hands.findIndex(
+    (hand, seat) => bidOptions(hand, room.game.trump, null, seat).length,
+  );
+  assert(absent >= 0);
+  const keys = ["host", "player1", "player2", "player3"];
+  const presence = Object.fromEntries(
+    keys.map((key, seat) => [key, seat === absent ? 0 : 25000]),
+  );
+  updateRoom(room, keys[(absent + 1) % 4], { type: "tick" }, 25000, presence);
+  assert.equal(room.game.bid.seat, absent);
+  const spectator = viewRoom(room, "", 0, 25000, presence);
+  assert.deepEqual(spectator.game.hand, []);
+  assert(!JSON.stringify(spectator).includes('"key"'));
+  assert(room.seats.every((s) => s.kind === "human"));
+});
+
+test("only the leader can end or immediately restart, and all seats remain reserved", () => {
+  const room = timedHumanRoom();
+  const seats = JSON.stringify(room.seats);
+  const oldId = room.game.events[0].at;
+  room.game.levels = [7, 10];
+  assert.throws(
+    () => updateRoom(room, "player1", { type: "restart" }, 31000),
+    /room leader/,
+  );
+  assert.throws(
+    () => updateRoom(room, "player1", { type: "reset" }, 31000),
+    /room leader/,
+  );
+  updateRoom(room, "host", { type: "restart" }, 32000);
+  assert.equal(room.game.phase, "dealing");
+  assert.notEqual(room.game.events[0].at, oldId);
+  assert.deepEqual(room.game.levels, [2, 2]);
+  assert.deepEqual(
+    room.game.hands.map((h) => h.length),
+    [0, 0, 0, 0],
+  );
+  assert.equal(JSON.stringify(room.seats), seats);
+  updateRoom(room, "host", { type: "reset" }, 33000);
+  assert.equal(room.game, null);
+  assert.equal(JSON.stringify(room.seats), seats);
+  updateRoom(room, "host", { type: "start" }, 34000);
+  assert.equal(room.game.phase, "dealing");
+});

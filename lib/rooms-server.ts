@@ -11,10 +11,52 @@ import {
   seatFor,
   type Room,
   type RoomAction,
+  type Presence,
+  isDisconnected,
+  DISCONNECT_AFTER_MS,
 } from "./game/room";
 function db() {
   if (!env.DB) throw new Error("Game database unavailable.");
   return env.DB;
+}
+// Heartbeats live outside the versioned game state so polling never conflicts with a move.
+async function observePresence(
+  room: Room,
+  key: string,
+  now: number,
+): Promise<Presence> {
+  const humanKeys = room.seats.flatMap((s) =>
+    s?.kind === "human" && s.key ? [s.key] : [],
+  );
+  if (!humanKeys.length) return {};
+  const statements = [
+    db()
+      .prepare(
+        `INSERT OR IGNORE INTO player_presence (room_code,player_key,last_seen) VALUES ${humanKeys.map(() => "(?,?,?)").join(",")}`,
+      )
+      .bind(...humanKeys.flatMap((k) => [room.code, k, now])),
+  ];
+  if (humanKeys.includes(key))
+    statements.push(
+      db()
+        .prepare(
+          "UPDATE player_presence SET last_seen=? WHERE room_code=? AND player_key=? AND last_seen<=?",
+        )
+        .bind(now, room.code, key, now - 2000),
+    );
+  statements.push(
+    db()
+      .prepare(
+        `SELECT player_key,last_seen FROM player_presence WHERE room_code=? AND player_key IN (${humanKeys.map(() => "?").join(",")})`,
+      )
+      .bind(room.code, ...humanKeys),
+  );
+  const result = await db().batch<{ player_key: string; last_seen: number }>(
+    statements,
+  );
+  return Object.fromEntries(
+    result.at(-1)!.results.map((row) => [row.player_key, row.last_seen]),
+  );
 }
 export function response(body: unknown, status = 200) {
   return Response.json(body, {
@@ -54,7 +96,9 @@ export async function create(request: Request) {
     )
     .bind(code, JSON.stringify(room), Date.now())
     .run();
-  return response(viewRoom(room, key, 0), 201);
+  const now = Date.now(),
+    presence = await observePresence(room, key, now);
+  return response(viewRoom(room, key, 0, now, presence), 201);
 }
 export async function read(code: string) {
   if (!/^[A-Z2-9]{8}$/.test(code))
@@ -103,7 +147,9 @@ export async function get(request: Request, code: string) {
   }
   if (new URL(request.url).searchParams.get("export") === "1")
     return response(exportRound(room, key));
-  return response(viewRoom(room, key, version));
+  const now = Date.now(),
+    presence = await observePresence(room, key, now);
+  return response(viewRoom(room, key, version, now, presence));
 }
 export async function post(request: Request, code: string) {
   checkOrigin(request);
@@ -112,15 +158,35 @@ export async function post(request: Request, code: string) {
     { room, version } = await read(code);
   if (body.version !== version)
     return response({ error: "Table updated. Please try again." }, 409);
+  const now = Date.now(),
+    presence = await observePresence(room, key, now);
+  const offlineKeys =
+    body.type === "tick"
+      ? room.seats.flatMap((s) =>
+          isDisconnected(s, presence, now) && s?.key ? [s.key] : [],
+        )
+      : [];
   const before = JSON.stringify(room);
-  updateRoom(room, key, body as RoomAction);
+  updateRoom(room, key, body as RoomAction, now, presence);
   const after = JSON.stringify(room);
-  if (before === after) return response(viewRoom(room, key, version));
+  if (before === after)
+    return response(viewRoom(room, key, version, now, presence));
   const update = db()
     .prepare(
-      "UPDATE rooms SET state=?, version=version+1, updated_at=? WHERE code=? AND version=?",
+      "UPDATE rooms SET state=?, version=version+1, updated_at=? WHERE code=? AND version=?" +
+        (offlineKeys.length
+          ? ` AND NOT EXISTS (SELECT 1 FROM player_presence WHERE room_code=? AND player_key IN (${offlineKeys.map(() => "?").join(",")}) AND last_seen>?)`
+          : ""),
     )
-    .bind(after, Date.now(), code, version);
+    .bind(
+      after,
+      now,
+      code,
+      version,
+      ...(offlineKeys.length
+        ? [code, ...offlineKeys, now - DISCONNECT_AFTER_MS]
+        : []),
+    );
   const statements = [update];
   if (
     room.game?.phase === "complete" &&
@@ -144,7 +210,7 @@ export async function post(request: Request, code: string) {
   const [result] = await db().batch(statements);
   if (result.meta.changes !== 1)
     return response({ error: "Table updated. Please try again." }, 409);
-  return response(viewRoom(room, key, version + 1));
+  return response(viewRoom(room, key, version + 1, now, presence));
 }
 export function failure(error: unknown) {
   return response(

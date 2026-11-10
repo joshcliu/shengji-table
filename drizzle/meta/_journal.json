@@ -15,6 +15,13 @@
       "when": 1794343496563,
       "tag": "0001_tan_red_wolf",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1794349961522,
+      "tag": "0002_hard_felicia_hardy",
+      "breakpoints": true
     }
   ]
 }

@@ -1846,3 +1846,43 @@ input::placeholder {
 .update-notice svg {
   flex-shrink: 0;
 }
+
+.seat.disconnected .avatar {
+  background: #617160;
+  color: #d9dfce;
+  border-color: #b5a77b;
+}
+.seat-info > .seat-offline {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #f3ce9a;
+  line-height: 1.35;
+}
+.seat-offline b {
+  font-weight: 500;
+  color: #d7dec9;
+}
+.seat.east .seat-offline,
+.seat.west .seat-offline {
+  justify-content: center;
+}
+.game-reset-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 13px;
+  border: 1px solid #a8b49c;
+  border-radius: 7px;
+  color: #36513e;
+  background: #edf0e5;
+  font-size: 11px;
+  cursor: pointer;
+}
+.game-reset-button:hover {
+  background: #e0e7d5;
+}
+.reset-confirmation > div {
+  flex-wrap: wrap;
+}
