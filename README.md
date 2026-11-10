@@ -63,3 +63,9 @@ The hosted Site is public and supports anonymous play. Share its root URL. Histo
 4. Add a bot-provider interface for Python inference and LLM selection, then compare on matched deals.
 
 AI assistance was used to implement this initial application and tests. Project authors should review the engine and document their use as required by the course. This README is engineering documentation, not a submitted project writeup.
+
+## Automatic site updates
+
+Each production build embeds a unique release ID in both browser code and API response headers. Connected tabs check it during their normal table polling. A stable new release triggers an automatic page reload after any submitted move finishes, using a cache-busting URL. The browser seat key stays in localStorage and the game stays in D1. Selected cards, autoplay, name entry, and trick-history visibility are saved in sessionStorage and restored after reconnect; selections are restored only for the same seat, game, and phase, and only for cards still in the hand. Reload attempts have a 30-second cooldown to prevent rapid loops during a rollout. A sleeping or disconnected tab catches up when polling resumes. Tabs loaded before this feature was introduced need one initial refresh.
+
+Verification: run `npm test` and `npm run typecheck`; to test an actual update locally, build with `SHENGJI_RELEASE_ID=local-update-a`, run the production preview, and select cards in an active game. Build again with `SHENGJI_RELEASE_ID=local-update-b` and restart the production preview, keeping `--live-reload=false`. Leave both browser tabs untouched. Confirm the open tab changes its `data-release` automatically and retains its seat, game, remaining hand, selection, and preferences. Never reset the production table for this check.

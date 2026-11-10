@@ -1,3 +1,4 @@
+import { RELEASE_ID, RELEASE_HEADER } from "./release";
 import { env } from "cloudflare:workers";
 import {
   createRoom,
@@ -18,7 +19,7 @@ function db() {
 export function response(body: unknown, status = 200) {
   return Response.json(body, {
     status,
-    headers: { "Cache-Control": "no-store" },
+    headers: { "Cache-Control": "no-store", [RELEASE_HEADER]: RELEASE_ID },
   });
 }
 export function keyOf(request: Request) {

@@ -284,6 +284,7 @@ export function viewRoom(
     canExport: seat >= 0 && (g?.phase === "complete" || !!room.previous),
     game: g
       ? {
+          id: g.events[0].at,
           rulesVersion: g.rulesVersion,
           phase: g.phase,
           dealt: g.deal?.dealt ?? 25,

@@ -1819,3 +1819,30 @@ input::placeholder {
   border-color: #ffba83;
   color: #633315;
 }
+
+.update-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #18352922;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 24px;
+}
+.update-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 480px;
+  padding: 14px 18px;
+  background: #f8f7ee;
+  color: #264736;
+  border: 1px solid #b7c3a4;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px #17342633;
+  font-size: 13px;
+}
+.update-notice svg {
+  flex-shrink: 0;
+}

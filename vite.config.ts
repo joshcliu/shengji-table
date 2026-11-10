@@ -44,6 +44,11 @@ export default defineConfig(async ({ command }) => {
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
   return {
+    define: {
+      __SHENGJI_RELEASE__: JSON.stringify(
+        process.env.SHENGJI_RELEASE_ID || "development",
+      ),
+    },
     server: {
       ...(managedLinux
         ? { host: "0.0.0.0", allowedHosts: ["terminal.local"] }

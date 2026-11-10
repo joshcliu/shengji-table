@@ -26,6 +26,15 @@ import {
   SYMBOL,
   SUITS,
 } from "@/lib/game/engine";
+import { RELEASE_ID, RELEASE_HEADER } from "@/lib/release";
+import {
+  RESUME_KEY,
+  UPDATE_ATTEMPT_KEY,
+  parseResume,
+  resumeForView,
+  canAutoUpdate,
+  type UpdateResume,
+} from "@/lib/client-updates";
 import type { RoomView } from "@/lib/game/room";
 const POS = ["south", "east", "north", "west"];
 const TEAM = ["Jade", "Amber"];
@@ -229,12 +238,22 @@ export default function Home() {
     [leaderTarget, setLeaderTarget] = useState(""),
     [connected, setConnected] = useState(true),
     [showHistory, setShowHistory] = useState(false),
-    [autoplay, setAutoplay] = useState(false);
+    [autoplay, setAutoplay] = useState(false),
+    [serverRelease, setServerRelease] = useState(""),
+    [updating, setUpdating] = useState(false);
   const key = useRef(""),
     roomRef = useRef<RoomView | null>(null),
     pending = useRef(false),
-    lastVersion = useRef(-1);
+    lastVersion = useRef(-1),
+    reloading = useRef(false),
+    resume = useRef<UpdateResume | null>(null),
+    lastUpdateAttempt = useRef(0),
+    clientState = useRef({ selected, autoplay, name, showHistory });
+  useEffect(() => {
+    clientState.current = { selected, autoplay, name, showHistory };
+  }, [selected, autoplay, name, showHistory]);
   const accept = useCallback((v: RoomView) => {
+    if (reloading.current) return;
     if (roomRef.current?.code === v.code && v.version < lastVersion.current)
       return;
     const previous = roomRef.current;
@@ -259,6 +278,20 @@ export default function Home() {
         setSelected((cards) => cards.filter((c) => v.game?.hand.includes(c)));
       lastVersion.current = v.version;
     }
+    if (resume.current) {
+      const saved = resume.current;
+      resume.current = null;
+      const restored = resumeForView(saved, v);
+      setSelected(restored.selected);
+      setAutoplay(restored.autoplay);
+      setName(saved.name);
+      setShowHistory(saved.showHistory);
+      try {
+        sessionStorage.removeItem(RESUME_KEY);
+      } catch {
+        /* Seat remains in localStorage. */
+      }
+    }
     setConnected(true);
   }, []);
   const request = useCallback(
@@ -273,6 +306,8 @@ export default function Home() {
         cache: "no-store",
       });
       const v = (await r.json()) as T & { error?: string };
+      const release = r.headers.get(RELEASE_HEADER);
+      if (r.ok && release && !reloading.current) setServerRelease(release);
       if (!r.ok)
         throw Object.assign(
           new Error(v.error || "Connection interrupted. Try again."),
@@ -292,6 +327,15 @@ export default function Home() {
         localStorage.setItem("shengji-seat-key", k);
       }
       key.current = k;
+      try {
+        resume.current = parseResume(sessionStorage.getItem(RESUME_KEY));
+        const attemptedAt = Number(sessionStorage.getItem(UPDATE_ATTEMPT_KEY));
+        lastUpdateAttempt.current = Number.isFinite(attemptedAt)
+          ? attemptedAt
+          : 0;
+      } catch {
+        /* Reconnecting still works when session storage is unavailable. */
+      }
       setName(localStorage.getItem("shengji-name") || "");
       history.replaceState(null, "", "/");
       request("/api/table")
@@ -305,7 +349,7 @@ export default function Home() {
   }, [request, accept]);
   const act = useCallback(
     async (body: Record<string, unknown>, silent = false) => {
-      if (pending.current || !roomRef.current) return;
+      if (reloading.current || pending.current || !roomRef.current) return;
       pending.current = true;
       if (!silent) setBusy(true);
       try {
@@ -348,7 +392,8 @@ export default function Home() {
     let active = true;
     let polling = false;
     const timer = setInterval(async () => {
-      if (pending.current || polling || !key.current) return;
+      if (reloading.current || pending.current || polling || !key.current)
+        return;
       polling = true;
       try {
         const v = await request("/api/table");
@@ -375,6 +420,58 @@ export default function Home() {
       clearInterval(timer);
     };
   }, [request, accept, act, autoplay]);
+  useEffect(() => {
+    if (!serverRelease || serverRelease === RELEASE_ID) return;
+    // A stable release response avoids reacting to mixed responses during rollout.
+    const detectedAt = Date.now();
+    let navigation: ReturnType<typeof setTimeout> | undefined;
+    const check = setInterval(() => {
+      const view = roomRef.current;
+      if (
+        !view ||
+        reloading.current ||
+        Date.now() - detectedAt < 1500 ||
+        !canAutoUpdate(
+          serverRelease,
+          RELEASE_ID,
+          pending.current,
+          lastUpdateAttempt.current,
+        )
+      )
+        return;
+      const now = Date.now();
+      try {
+        const state = clientState.current;
+        sessionStorage.setItem(
+          RESUME_KEY,
+          JSON.stringify({
+            ...state,
+            savedAt: now,
+            code: view.code,
+            seat: view.you,
+            gameId: view.game?.id ?? null,
+            phase: view.game?.phase ?? null,
+          } satisfies UpdateResume),
+        );
+        sessionStorage.setItem(UPDATE_ATTEMPT_KEY, String(now));
+      } catch {
+        // Do not interrupt an unfinished selection when it cannot be restored.
+        if (clientState.current.selected.length || clientState.current.autoplay)
+          return;
+      }
+      reloading.current = true;
+      setUpdating(true);
+      navigation = setTimeout(() => {
+        const url = new URL(window.location.href);
+        url.searchParams.set("release", serverRelease);
+        window.location.replace(url.href);
+      }, 200);
+    }, 250);
+    return () => {
+      clearInterval(check);
+      if (navigation) clearTimeout(navigation);
+    };
+  }, [serverRelease]);
   async function download() {
     try {
       const v = await request<{
@@ -445,7 +542,15 @@ export default function Home() {
     : [];
   const totalTaken = g?.points.reduce((a, b) => a + b, 0) || 0;
   return (
-    <main className="app-shell">
+    <main className="app-shell" data-release={RELEASE_ID}>
+      {updating && (
+        <div className="update-overlay">
+          <div className="update-notice" role="status">
+            <LoaderCircle className="spin" size={18} />
+            Updating… Your seat and game will reconnect automatically.
+          </div>
+        </div>
+      )}
       <header className="topbar">
         <div className="brand">
           <span className="brand-mark">升</span>
