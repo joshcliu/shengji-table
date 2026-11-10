@@ -244,7 +244,7 @@ test("bots finish 150 seeded rounds without losing cards, points, or legal turns
 test("room permissions and hidden-card projection", () => {
   const room = createRoom("ABCDEFGH", "Joshua", "host");
   updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 1 });
-  assert.throws(() => updateRoom(room, "friend", { type: "start" }), /host/);
+  assert.throws(() => updateRoom(room, "friend", { type: "start" }), /leader/);
   updateRoom(room, "host", { type: "bot", seat: 2 });
   updateRoom(room, "host", { type: "bot", seat: 3 });
   updateRoom(room, "host", { type: "start" }, 0);
@@ -459,7 +459,7 @@ test("host reset ends an unfinished game, keeps seats and completed history, and
   advanceDeal(room.game, 20100);
   room.game.levels = [8, 6];
   const seats = structuredClone(room.seats);
-  assert.throws(() => updateRoom(room, "friend", { type: "reset" }), /host/);
+  assert.throws(() => updateRoom(room, "friend", { type: "reset" }), /leader/);
   assert.throws(() => updateRoom(room, "spectator", { type: "reset" }), /Join/);
   updateRoom(room, "host", { type: "reset" }, 22000);
   assert.equal(room.game, null);
@@ -485,4 +485,77 @@ test("older empty seats become bots without replacing existing players or their 
   assert(room.seats.every(Boolean));
   assert.equal(room.seats[1].kind, "heuristic");
   assert.equal(room.seats[3].kind, "heuristic");
+});
+
+test("only the current leader can pass leadership, and only to a seated human", () => {
+  const room = createSharedTable();
+  updateRoom(room, "first-key", { type: "join", name: "First", seat: 3 });
+  updateRoom(room, "second-key", { type: "join", name: "Second", seat: 0 });
+  assert.equal(viewRoom(room, "", 1).leaderSeat, 3);
+  assert.throws(
+    () => updateRoom(room, "visitor", { type: "transfer-leader", seat: 0 }),
+    /Join/,
+  );
+  assert.throws(
+    () => updateRoom(room, "second-key", { type: "transfer-leader", seat: 0 }),
+    /leader/,
+  );
+  for (const target of [undefined, -1, 4, 0.5, 3])
+    assert.throws(
+      () =>
+        updateRoom(room, "first-key", {
+          type: "transfer-leader",
+          seat: target,
+        }),
+      /another seated player/,
+    );
+  assert.throws(
+    () => updateRoom(room, "first-key", { type: "transfer-leader", seat: 1 }),
+    /human player/,
+  );
+  updateRoom(room, "first-key", { type: "transfer-leader", seat: 0 });
+  const view = viewRoom(room, "first-key", 2);
+  assert.equal(view.host, false);
+  assert.equal(view.leaderSeat, 0);
+  assert(!JSON.stringify(view).includes("second-key"));
+  assert.throws(
+    () => updateRoom(room, "first-key", { type: "start" }),
+    /leader/,
+  );
+  assert.throws(
+    () => updateRoom(room, "first-key", { type: "reset" }),
+    /leader/,
+  );
+  assert.throws(
+    () => updateRoom(room, "first-key", { type: "transfer-leader", seat: 3 }),
+    /leader/,
+  );
+  updateRoom(room, "second-key", { type: "start" }, 1000);
+  assert.equal(room.game.phase, "dealing");
+  const game = structuredClone(room.game);
+  updateRoom(room, "second-key", { type: "transfer-leader", seat: 3 });
+  assert.deepEqual(room.game, game, "handoff does not change the current hand");
+  assert.equal(viewRoom(room, "first-key", 3).host, true);
+  updateRoom(room, "first-key", { type: "reset" });
+  updateRoom(room, "first-key", { type: "leave" });
+  assert.equal(viewRoom(room, "second-key", 4).leaderSeat, 0);
+});
+
+test("player levels follow their partnerships, including face ranks", () => {
+  const room = createRoom("ABCDEFGH", "Joshua", "host");
+  updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 2 });
+  assert.deepEqual(
+    viewRoom(room, "host", 0).seats.map((s) => s.level),
+    [2, 2, 2, 2],
+  );
+  room.game = newGame(shuffledDeck(rng(2)), 0, [13, 11], 5, 0);
+  assert.deepEqual(
+    viewRoom(room, "host", 1).seats.map((s) => s.level),
+    [13, 11, 13, 11],
+  );
+  updateRoom(room, "host", { type: "reset" });
+  assert.deepEqual(
+    viewRoom(room, "host", 2).seats.map((s) => s.level),
+    [2, 2, 2, 2],
+  );
 });

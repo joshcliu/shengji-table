@@ -110,8 +110,25 @@ export function updateRoom(
     return;
   }
   if (seat < 0) throw new Error("Join this table before playing.");
+  if (action.type === "transfer-leader") {
+    if (!host) throw new Error("Only the room leader can pass leadership.");
+    const target = action.seat;
+    if (
+      typeof target !== "number" ||
+      !Number.isInteger(target) ||
+      target < 0 ||
+      target > 3 ||
+      target === seat
+    )
+      throw new Error("Choose another seated player.");
+    const player = room.seats[target];
+    if (player?.kind !== "human" || !player.key)
+      throw new Error("Leadership can only be passed to another human player.");
+    room.hostKey = player.key;
+    return;
+  }
   if (action.type === "bot" || action.type === "remove") {
-    if (!host) throw new Error("Only the host can change seats.");
+    if (!host) throw new Error("Only the room leader can change seats.");
     if (room.game && room.game.phase !== "complete")
       throw new Error("Finish this round before changing seats.");
     const at = action.seat;
@@ -142,14 +159,14 @@ export function updateRoom(
     return;
   }
   if (action.type === "reset") {
-    if (!host) throw new Error("Only the host can reset the game.");
+    if (!host) throw new Error("Only the room leader can reset the game.");
     if (room.game?.phase === "complete") room.previous = room.game;
     room.game = null;
     fillBotSeats(room);
     return;
   }
   if (action.type === "start") {
-    if (!host) throw new Error("Only the host can deal.");
+    if (!host) throw new Error("Only the room leader can start the game.");
     if (room.game && room.game.phase !== "complete")
       throw new Error("A round is already in progress.");
     if (room.seats.some((s) => !s))
@@ -169,7 +186,7 @@ export function updateRoom(
     return;
   }
   const game = room.game;
-  if (!game) throw new Error("The host has not dealt yet.");
+  if (!game) throw new Error("The room leader has not started the game yet.");
   if (action.type === "tick") {
     if (game.phase === "dealing" || game.phase === "calling") {
       advanceDeal(game, now);
@@ -224,7 +241,16 @@ export function viewRoom(room: Room, key: string, version: number) {
     version,
     you: seat,
     host: seat >= 0 && room.hostKey === key,
-    seats: room.seats.map((s) => (s ? { name: s.name, kind: s.kind } : null)),
+    leaderSeat: seatFor(room, room.hostKey),
+    seats: room.seats.map((s, i) =>
+      s
+        ? {
+            name: s.name,
+            kind: s.kind,
+            level: Math.min(g?.levels[i % 2] ?? 2, 14),
+          }
+        : null,
+    ),
     canExport: seat >= 0 && (g?.phase === "complete" || !!room.previous),
     game: g
       ? {

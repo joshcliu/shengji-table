@@ -57,6 +57,42 @@ shared = await call(setupPath, keys[second], {
   version: shared.version,
 });
 assert.equal(shared.host, false);
+assert.equal(shared.leaderSeat, first * 2);
+await call(
+  setupPath,
+  keys[second],
+  { type: "transfer-leader", seat: second * 2, version: shared.version },
+  400,
+);
+shared = await call(setupPath, keys[first], {
+  type: "transfer-leader",
+  seat: second * 2,
+  version: shared.version,
+});
+assert.equal(shared.host, false);
+assert.equal(shared.leaderSeat, second * 2);
+await call(
+  setupPath,
+  keys[first],
+  { type: "start", version: shared.version },
+  400,
+);
+shared = await call(setupPath, keys[second], {
+  type: "start",
+  version: shared.version,
+});
+assert.equal(shared.host, true);
+assert.equal(shared.game.phase, "dealing");
+shared = await call(setupPath, keys[second], {
+  type: "reset",
+  version: shared.version,
+});
+shared = await call(setupPath, keys[second], {
+  type: "transfer-leader",
+  seat: first * 2,
+  version: shared.version,
+});
+
 shared = await call(setupPath, keys[first], {
   type: "leave",
   version: shared.version,
@@ -177,7 +213,11 @@ await call(path, "", { type: "reset", version: v.version }, 400);
 const seatsBeforeReset = v.seats;
 v = await call(path, keys[0], { type: "reset", version: v.version });
 assert.equal(v.game, null);
-assert.deepEqual(v.seats, seatsBeforeReset);
+assert.deepEqual(
+  v.seats.map(({ name, kind }) => ({ name, kind })),
+  seatsBeforeReset.map(({ name, kind }) => ({ name, kind })),
+);
+assert(v.seats.every((s) => s.level === 2));
 assert.equal((await call(path + "?export=all", keys[0])).rounds.length, 1);
 v = await call(path, keys[0], { type: "start", version: v.version });
 assert.equal(v.game.round, 1);
@@ -188,7 +228,8 @@ console.log(
     ok: true,
     checks: [
       "shared-table initialization and simultaneous joins",
-      "host transfer when leaving",
+      "leader-only start and explicit leadership handoff",
+      "leader transfer when leaving",
       "four players join",
       "timed deal and undealt-card redaction",
       "out-of-turn calling",

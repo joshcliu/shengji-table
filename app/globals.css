@@ -1701,3 +1701,71 @@ input::placeholder {
     max-width: calc(50% - 48px);
   }
 }
+
+.leader-panel {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.leader-panel p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+}
+.leader-panel strong {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.leader-panel label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 10px;
+  color: #758368;
+}
+.leader-transfer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.leader-transfer select {
+  min-width: 0;
+  flex: 1 1 110px;
+  padding: 8px;
+  color: #30483b;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: #fffef8;
+  font: inherit;
+  font-size: 11px;
+}
+.leader-transfer button {
+  flex: 1 1 auto;
+  font-size: 10px;
+  padding: 8px;
+}
+.seat-info strong.player-name {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+}
+.player-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-level,
+.player-name .you-tag {
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .leader-panel {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+  .leader-panel strong {
+    font-size: 10px;
+  }
+}

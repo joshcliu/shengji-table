@@ -13,14 +13,14 @@ npm run db:local
 npm run dev -- --port 5178
 ```
 
-Open the URL printed by the dev server. Everyone arrives at one shared table, with no room code or login. Bots fill all four seats by default. Enter a name and click **Join game** to replace a random bot, or choose a specific bot seat to sit opposite your partner. The first player becomes host and can click **Start game** immediately. Up to four humans can join, including during a round; late arrivals inherit their bot’s current hand. The host can switch bot styles before starting. Each player receives one card per second for 25 seconds. Anyone can flip a valid declaration during the deal or the final five-second calling window.
+Open the URL printed by the dev server. Everyone arrives at one shared table, with no room code or login. Bots fill all four seats by default. Enter a name and click **Join game** to replace a random bot, or choose a specific bot seat to sit opposite your partner. The first human to join becomes the **room leader**. Only the leader can start a game or the next round. The leader can pass the role to another seated human using **Pass leadership**, including during a game. Up to four humans can join, including during a round; late arrivals inherit their bot’s current hand. The room leader can switch bot styles before starting. Each name on the table shows that player’s team level in parentheses, for example Joshua (2) or Jiarui (K). Each player receives one card per second for 25 seconds. Anyone can flip a valid declaration during the deal or the final five-second calling window.
 
 Read [RULES.md](RULES.md) before playing. This is a full-deck variant, with live declarations during a timed deal and pair-priority following. Regional rule choices are documented rather than left implicit.
 
 ## Structure
 
 - `lib/game/engine.ts`: deterministic cards, declarations, follow validation, tricks, scoring, levels, and bot policy. No UI or database dependency.
-- `lib/game/room.ts`: seats, host permissions, state transitions, redacted player/spectator projections, replay export.
+- `lib/game/room.ts`: seats, leader permissions, state transitions, redacted player/spectator projections, replay export.
 - `lib/rooms-server.ts`, `app/api/table/`, and `app/api/rooms/`: D1 persistence and optimistic concurrency. Every mutation includes the last observed version; conflicting moves return 409.
 - `app/page.tsx`, `app/globals.css`: responsive React shared table, reconnect, turn controls, trick history, and downloads.
 - `db/schema.ts`, `drizzle/`: rooms and completed-round archives.
@@ -41,9 +41,9 @@ SHENGJI_TEST_URL=http://127.0.0.1:5178 npm run test:api
 
 The root URL always loads the same persistent table through `/api/table`; 256-bit browser-held capability keys claim player seats. Keys are not sent in URLs, stored in exports, or included in other players' views. Refreshing on the same browser restores its seat. Clearing browser storage loses that capability. Visitors can spectate without taking a seat; live hidden hands and the bottom are redacted server-side. Only seated players can export completed rounds.
 
-Updates poll every half second. A server clock reveals one card per player each second; extra clients cannot speed it up. Cards still in the deck never enter a client response. A valid call during the final window extends it to at least five seconds; simultaneous calls are serialized by database version checks. The deal and bot turns advance while a seated client is connected; a reconnect catches the deal clock up. A disconnected human keeps their seat for reconnection. **Leave seat** works mid-round and immediately gives the same hand to a bot. The host role passes to another seated human when the host leaves; the next person to join becomes host if no humans remain. Autoplay controls only the user’s own seat. Join/leave events record controller changes in the game log.
+Updates poll every half second. A server clock reveals one card per player each second; extra clients cannot speed it up. Cards still in the deck never enter a client response. A valid call during the final window extends it to at least five seconds; simultaneous calls are serialized by database version checks. The deal and bot turns advance while a seated client is connected; a reconnect catches the deal clock up. A disconnected human keeps their seat for reconnection. **Leave seat** works mid-round and immediately gives the same hand to a bot. Leadership automatically passes to another seated human when the leader leaves; the next human to join becomes leader if no humans remain. Autoplay controls only the user’s own seat. Join/leave events record controller changes in the game log.
 
-**Reset game** is host-only and asks for confirmation. It ends the current game, retains every seated player and bot, and returns to **Start game** at level 2. Completed archives remain available; an abandoned partial round is not counted as a completed game.
+**Reset game** is leader-only and asks for confirmation. It ends the current game, retains every seated player and bot, and returns to **Start game** at level 2. Completed archives remain available; an abandoned partial round is not counted as a completed game.
 
 D1 persists active rooms and completed rounds. The Export games button downloads all completed rounds for that room as JSON, with initial hands, original/final bottom, declaration history, timestamped actions, scores, and the exact rules version. No Bayesian inference or LLM calls are implemented yet.
 

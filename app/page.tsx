@@ -191,8 +191,10 @@ function Rules({ close }: { close: () => void }) {
             seat until a player joins and takes one over, even during a round.
             Refreshing on the same browser restores your seat. Autoplay makes a
             legal move for your own seat; it never reveals another hand. Leaving
-            returns your seat to a bot. The host can reset the game at any time,
-            keeping players and saved completed rounds.
+            returns your seat to a bot. The first human to join is the room
+            leader. Only the leader can start games, and they can pass
+            leadership to another player. The leader can reset the game at any
+            time, keeping players and saved completed rounds.
           </dd>
           <dt>Saved games</dt>
           <dd>
@@ -220,6 +222,7 @@ export default function Home() {
     [busy, setBusy] = useState(false),
     [rules, setRules] = useState(false),
     [resetPrompt, setResetPrompt] = useState(false),
+    [leaderTarget, setLeaderTarget] = useState(""),
     [connected, setConnected] = useState(true),
     [showHistory, setShowHistory] = useState(false),
     [autoplay, setAutoplay] = useState(false);
@@ -235,6 +238,7 @@ export default function Home() {
     setRoom(v);
     if (v.you < 0 || !v.game) setAutoplay(false);
     if (!v.host || !v.game) setResetPrompt(false);
+    if (!v.host) setLeaderTarget("");
     if (lastVersion.current !== v.version) {
       const wasCalling =
         previous?.game?.phase === "dealing" ||
@@ -310,7 +314,11 @@ export default function Home() {
         try {
           v = await send(roomRef.current.version);
         } catch (e) {
-          if ((e as Error & { status?: number }).status !== 409 || silent)
+          if (
+            (e as Error & { status?: number }).status !== 409 ||
+            silent ||
+            body.type === "transfer-leader"
+          )
             throw e;
           const latest = await request("/api/table");
           accept(latest);
@@ -522,6 +530,58 @@ export default function Home() {
                   </div>
                 ))}
               </section>
+              <section className="leader-panel" aria-label="Room leadership">
+                <p>
+                  <span className="label">ROOM LEADER</span>
+                  <strong>
+                    {room.leaderSeat >= 0
+                      ? room.seats[room.leaderSeat]?.name
+                      : "First player to join"}
+                    {room.host ? " (you)" : ""}
+                  </strong>
+                </p>
+                {room.host &&
+                  room.seats.some(
+                    (player, seat) => player?.kind === "human" && seat !== you,
+                  ) && (
+                    <>
+                      <label htmlFor="leader-target">Pass leadership to</label>
+                      <div className="leader-transfer">
+                        <select
+                          id="leader-target"
+                          value={leaderTarget}
+                          disabled={busy}
+                          onChange={(e) => setLeaderTarget(e.target.value)}
+                        >
+                          <option value="">Choose a player</option>
+                          {room.seats.map((player, seat) =>
+                            player?.kind === "human" && seat !== you ? (
+                              <option key={seat} value={seat}>
+                                {player.name}
+                              </option>
+                            ) : null,
+                          )}
+                        </select>
+                        <button
+                          className="secondary"
+                          disabled={
+                            busy ||
+                            leaderTarget === "" ||
+                            room.seats[Number(leaderTarget)]?.kind !== "human"
+                          }
+                          onClick={() =>
+                            act({
+                              type: "transfer-leader",
+                              seat: Number(leaderTarget),
+                            })
+                          }
+                        >
+                          Pass leadership
+                        </button>
+                      </div>
+                    </>
+                  )}
+              </section>
               <div className="sidebar-actions">
                 {room.canExport && (
                   <button className="text-button" onClick={download}>
@@ -648,19 +708,26 @@ export default function Home() {
                     )}
                   </div>
                   <div className="seat-info">
-                    <strong>
-                      {player
-                        ? player.name
-                        : !room
-                          ? ["You", "Opponent", "Your partner", "Opponent"][
-                              seat
-                            ]
-                          : "Open seat"}
+                    <strong className="player-name">
+                      <span className="player-name-text" title={player?.name}>
+                        {player
+                          ? player.name
+                          : !room
+                            ? ["You", "Opponent", "Your partner", "Opponent"][
+                                seat
+                              ]
+                            : "Open seat"}
+                      </span>
+                      {player && (
+                        <span className="player-level">
+                          ({rankName(player.level)})
+                        </span>
+                      )}
                       {seat === you && <span className="you-tag">YOU</span>}
                     </strong>
                     <span>
                       {player
-                        ? `${player.kind === "human" ? "Player" : player.kind === "random" ? "Random bot" : "Heuristic bot"}${g ? " · " + g.handCounts[seat] + " cards" : ""}`
+                        ? `${player.kind === "human" ? (room?.leaderSeat === seat ? "Room leader" : "Player") : player.kind === "random" ? "Random bot" : "Heuristic bot"}${g ? " · " + g.handCounts[seat] + " cards" : ""}`
                         : !room
                           ? "Ready when you are"
                           : "Invite a friend or add a bot"}
@@ -740,7 +807,7 @@ export default function Home() {
                   <span className="table-pill">
                     {you < 0
                       ? "Enter your name and take a seat"
-                      : "Waiting for the host to start"}
+                      : "Waiting for the room leader to start"}
                   </span>
                 )}
               </div>
@@ -945,7 +1012,7 @@ export default function Home() {
                       ? "Join the table to see your hand."
                       : g?.phase === "dealing"
                         ? "Your first card is on its way…"
-                        : "Your cards will arrive when the host starts."}
+                        : "Your cards will arrive when the room leader starts."}
                   </p>
                 )}
               </div>
