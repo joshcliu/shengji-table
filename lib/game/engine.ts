@@ -43,6 +43,7 @@ export type Game = {
   points: number[];
   events: Event[];
   nextAt: number;
+  turnExpiresAt?: number | null;
   result: null | {
     attackers: number;
     points: number;
@@ -60,7 +61,24 @@ export const SYMBOL: Record<Suit, string> = {
   D: "♦",
   C: "♣",
 };
-export const RULES_VERSION = "shengji-table-2";
+export const RULES_VERSION = "shengji-table-3";
+export const TURN_LIMIT_MS = 60_000;
+export const BURY_LIMIT_MS = 5 * 60_000;
+export function turnLimit(g: Game): number {
+  return g.phase === "bury" ? BURY_LIMIT_MS : TURN_LIMIT_MS;
+}
+export function turnDeadline(g: Game): number | null {
+  if (!["bury", "play", "bidding"].includes(g.phase)) return null;
+  // Older saved games derive their deadline from the action that began this turn.
+  return (
+    g.turnExpiresAt ??
+    (g.events.findLast((e) =>
+      ["deal", "bid", "pass", "bury", "play", "pick-up-bottom"].includes(
+        e.type,
+      ),
+    )?.at ?? g.nextAt) + turnLimit(g)
+  );
+}
 export function face(card: number) {
   return Math.floor(card / 2);
 }
@@ -285,6 +303,7 @@ export function newGame(
     points: [0, 0],
     events: [{ type: "deal", at: now }],
     nextAt: now + 800,
+    turnExpiresAt: null,
     result: null,
   };
 }
@@ -338,6 +357,7 @@ function finishBidding(g: Game, now: number) {
   g.phase = "bury";
   g.turn = g.dealer;
   g.nextAt = now + 1000;
+  g.turnExpiresAt = now + turnLimit(g);
   log(g, "pick-up-bottom", g.dealer, undefined, now);
 }
 export type GameAction = {
@@ -473,6 +493,9 @@ export function applyAction(
     } else g.turn = (seat + 1) % 4;
   }
   g.nextAt = now + (g.phase === "play" && g.trick.length === 0 ? 1700 : 850);
+  g.turnExpiresAt = ["bury", "play", "bidding"].includes(g.phase)
+    ? now + turnLimit(g)
+    : null;
   return g;
 }
 function finishGame(g: Game, lastWinner: number, now: number) {

@@ -6,6 +6,8 @@ import {
   newGame,
   shuffledDeck,
   sorted,
+  turnDeadline,
+  turnLimit,
   type Game,
   type GameAction,
 } from "./engine.ts";
@@ -99,6 +101,9 @@ export function updateRoom(
       throw new Error("That seat is unavailable.");
     const previous = room.seats[at];
     room.seats[at] = { name: cleanName(action.name), kind: "human", key };
+    // A human taking over the active bot receives the full time allowance for the current phase.
+    if (room.game?.turn === at && turnDeadline(room.game) !== null)
+      room.game.turnExpiresAt = now + turnLimit(room.game);
     if (room.game && room.game.phase !== "complete")
       room.game.events.push({
         type: "seat-change",
@@ -210,15 +215,33 @@ export function updateRoom(
     }
     if (game.phase === "complete" || now < game.nextAt) return;
     const actor = room.seats[game.turn];
-    if (!actor || actor.kind === "human") return;
+    if (!actor) return;
+    if (actor.kind === "human") {
+      const deadline = turnDeadline(game);
+      if (deadline === null || now < deadline) return;
+      game.events.push({
+        type: "timeout",
+        seat: game.turn,
+        at: now,
+        detail: `${actor.name} used ${turnLimit(game) / 1000} seconds; a legal move was played automatically.`,
+      });
+    }
     applyAction(
       game,
       game.turn,
-      botAction(game, game.hands[game.turn], game.turn, actor.kind),
+      botAction(
+        game,
+        game.hands[game.turn],
+        game.turn,
+        actor.kind === "human" ? "heuristic" : actor.kind,
+      ),
       now,
     );
     return;
   }
+  const deadline = turnDeadline(game);
+  if (game.turn === seat && deadline !== null && now >= deadline)
+    throw new Error("Your time is up. Autoplay is taking this turn.");
   if (action.type === "auto") {
     if (game.phase === "dealing" || game.phase === "calling") {
       const move = botAction(game, game.hands[seat], seat);
@@ -233,9 +256,16 @@ export function updateRoom(
     throw new Error("Unknown action.");
   applyAction(game, seat, action as GameAction, now);
 }
-export function viewRoom(room: Room, key: string, version: number) {
+export function viewRoom(
+  room: Room,
+  key: string,
+  version: number,
+  now = Date.now(),
+) {
   const seat = seatFor(room, key),
-    g = room.game;
+    g = room.game,
+    deadline =
+      g && room.seats[g.turn]?.kind === "human" ? turnDeadline(g) : null;
   return {
     code: room.code,
     version,
@@ -259,11 +289,15 @@ export function viewRoom(room: Room, key: string, version: number) {
           dealt: g.deal?.dealt ?? 25,
           callRemaining:
             g.deal && g.phase === "calling"
-              ? Math.max(0, Math.ceil((g.deal.closesAt - Date.now()) / 1000))
+              ? Math.max(0, Math.ceil((g.deal.closesAt - now) / 1000))
               : null,
           round: g.round,
           dealer: g.dealer,
           turn: g.turn,
+          turnRemaining:
+            deadline === null
+              ? null
+              : Math.max(0, Math.ceil((deadline - now) / 1000)),
           levels: g.levels,
           trump: g.trump,
           bid: g.bid,
@@ -298,6 +332,7 @@ export function viewRoom(room: Room, key: string, version: number) {
           needsTick:
             g.phase === "dealing" ||
             g.phase === "calling" ||
+            (deadline !== null && now >= deadline) ||
             (g.phase !== "complete" && room.seats[g.turn]?.kind !== "human"),
         }
       : null,

@@ -1,4 +1,4 @@
-# Shengji Table rules, version 2
+# Shengji Table rules, version 3
 
 This is a full-deck four-player Shengji variant. It includes declaration, a hidden eight-card bottom, singles, pairs, tractors, mixed top-card throws, trick points, dealer rotation, and level progression. Partners occupy alternating seats. Play advances anticlockwise.
 
@@ -12,5 +12,7 @@ The rule profile is explicit because Shengji has regional variations. Its founda
 - A top-card throw consists of a single effective suit and is checked as singles and pairs against every other hand, including partner. If a component can be beaten in suit, the move is reduced to its weakest beatable component, preferring a single before a pair. The attempted cards remain publicly exposed in the event history. There is no throw penalty and no forced challenger action.
 - Ties go to the first play. Off-suit cards cannot win unless they form an all-trump response with the required shape. Mixed throws are overtrumped by a matching number of pairs; highest pair breaks ties when pairs were led, otherwise highest single.
 - Fives score 5; tens and kings score 10. Attackers need 80. Winning the final trick earns the attackers bottom points multiplied by **2 × number of cards led**. Defenders gain 3 levels for a shutout, 2 for 5–35, and 1 for 40–75. Attackers take the deal at 80, gaining one level per additional 40 points. Defending wins move dealer to partner; attacking wins move dealer to the next seat. First team past Ace wins.
+
+- Human card plays allow 60 seconds; burying the bottom allows five minutes. Expiry triggers one legal move by the heuristic policy; the seat stays human and gets the full allowance for its next turn. The timed deal and shared calling window are unchanged.
 
 Not included: finding-friends partnerships, three-deck rules, chaodi/bottom stealing, protected ranks, the jack hook, or configurable regional variants. These do not alter the implemented four-player match flow.

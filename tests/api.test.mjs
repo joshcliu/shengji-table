@@ -156,6 +156,51 @@ assert.equal(spectator.game.kitty.length, 0);
 assert(!JSON.stringify(spectator).includes(keys[0]));
 await call(path + "?export=1", keys[0], undefined, 400);
 await call(path, keys[0], { type: "pass", version: -1 }, 409);
+// Burying receives five minutes; finish it manually, then time a real card play.
+assert(v.game.turnRemaining >= 298 && v.game.turnRemaining <= 300);
+v = await call(path, keys[v.game.turn], { type: "auto", version: v.version });
+assert.equal(v.game.phase, "play");
+// Exercise a real one-minute human turn with a different player doing the polling.
+const timedSeat = v.game.turn;
+const observingKey = keys[(timedSeat + 1) % 4];
+const timedVersion = v.version;
+assert(v.game.turnRemaining >= 58 && v.game.turnRemaining <= 60);
+const early = await call(path, observingKey, {
+  type: "tick",
+  version: v.version,
+  now: Date.now() + 120000,
+});
+assert.equal(
+  early.version,
+  timedVersion,
+  "client timestamps cannot force an early timeout",
+);
+assert.equal(early.game.phase, "play");
+while (v.game.turnRemaining > 0) {
+  await delay(1000);
+  v = await call(path, observingKey);
+  assert.equal(v.game.phase, "play");
+}
+const timeoutRace = await Promise.all(
+  [0, 1].map(() =>
+    fetch(base + path, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Seat-Key": observingKey,
+      },
+      body: JSON.stringify({ type: "tick", version: v.version }),
+    }),
+  ),
+);
+assert.deepEqual(timeoutRace.map((r) => r.status).sort(), [200, 409]);
+v = await call(path, observingKey);
+assert.equal(v.game.phase, "play");
+assert.equal(v.game.events.filter((e) => e.type === "timeout").length, 1);
+assert.equal(v.game.events.find((e) => e.type === "timeout").seat, timedSeat);
+assert.equal(v.game.trick.length, 1);
+assert(v.game.turnRemaining >= 59 && v.game.turnRemaining <= 60);
+assert(v.seats.every((s) => s.kind === "human"));
 // Race the same valid turn: one commit must succeed, exactly one must conflict.
 const before = v.version,
   actor = v.game.turn;
@@ -237,6 +282,8 @@ console.log(
       "individual hidden hands",
       "spectator redaction",
       "concurrent move conflict",
+      "real 60-second timeout observed by another player",
+      "duplicate timeout protection and renewed countdown",
       "full round through API",
       "persistent replay archive",
       "next round",

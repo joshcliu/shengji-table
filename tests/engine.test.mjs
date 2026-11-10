@@ -5,6 +5,9 @@ import {
   shuffledDeck,
   applyAction,
   advanceDeal,
+  turnDeadline,
+  TURN_LIMIT_MS,
+  BURY_LIMIT_MS,
   botAction,
   points,
   rank,
@@ -558,4 +561,154 @@ test("player levels follow their partnerships, including face ranks", () => {
     viewRoom(room, "host", 2).seats.map((s) => s.level),
     [2, 2, 2, 2],
   );
+});
+
+function timedHumanRoom() {
+  const room = createRoom("ABCDEFGH", "Joshua", "host");
+  for (let seat = 1; seat < 4; seat++)
+    updateRoom(
+      room,
+      `player${seat}`,
+      { type: "join", name: `Player ${seat}`, seat },
+      0,
+    );
+  room.game = newGame(shuffledDeck(rng(5)), 0, [2, 2], 1, 0);
+  advanceDeal(room.game, 30000);
+  return room;
+}
+
+test("burying gets exactly five minutes; another player advances a timed-out dealer", () => {
+  const room = timedHumanRoom();
+  const game = room.game,
+    deadline = turnDeadline(game),
+    dealer = game.turn;
+  assert.equal(deadline, 30000 + BURY_LIMIT_MS);
+  assert.equal(viewRoom(room, "host", 0, 30000).game.turnRemaining, 300);
+  updateRoom(room, "player1", { type: "tick" }, 90000);
+  assert.equal(game.phase, "bury", "burying must continue past the play limit");
+  assert.equal(viewRoom(room, "host", 0, deadline - 1).game.turnRemaining, 1);
+  assert.equal(viewRoom(room, "host", 0, deadline - 1).game.needsTick, false);
+  const before = JSON.stringify(game);
+  updateRoom(room, "player1", { type: "tick" }, deadline - 1);
+  assert.equal(JSON.stringify(game), before);
+  assert.equal(viewRoom(room, "host", 0, deadline).game.needsTick, true);
+  updateRoom(room, "player1", { type: "tick" }, deadline);
+  assert.equal(game.phase, "play");
+  assert.equal(game.kitty.length, 8);
+  assert.equal(game.hands[dealer].length, 25);
+  assert.equal(game.events.filter((e) => e.type === "timeout").length, 1);
+  assert.equal(viewRoom(room, "host", 1, deadline).game.turnRemaining, 60);
+  assert.equal(room.seats[dealer].kind, "human");
+  const after = JSON.stringify(game);
+  updateRoom(room, "player1", { type: "tick" }, deadline);
+  assert.equal(
+    JSON.stringify(game),
+    after,
+    "duplicate ticks must not play another action",
+  );
+});
+
+test("manual action before expiry resets the clock; late actions cannot bypass it", () => {
+  const room = timedHumanRoom();
+  const firstDeadline = turnDeadline(room.game);
+  updateRoom(room, "host", { type: "auto" }, firstDeadline - 1);
+  assert.equal(room.game.phase, "play");
+  const secondDeadline = turnDeadline(room.game);
+  assert.equal(secondDeadline, firstDeadline - 1 + TURN_LIMIT_MS);
+  assert.throws(
+    () => updateRoom(room, "host", { type: "auto" }, secondDeadline),
+    /time is up/,
+  );
+  updateRoom(room, "player1", { type: "tick" }, secondDeadline);
+  assert.equal(room.game.trick.length, 1);
+  assert.equal(room.game.events.filter((e) => e.type === "timeout").length, 1);
+  assert.equal(turnDeadline(room.game), secondDeadline + TURN_LIMIT_MS);
+  const viewed = viewRoom(room, "player2", 1, secondDeadline + 20000);
+  assert.equal(viewed.game.turnRemaining, 40);
+  assert.equal(
+    viewRoom(room, "player2", 1, secondDeadline + 20000).game.turnRemaining,
+    40,
+    "reconnect reads cannot restart a turn",
+  );
+  assert.throws(
+    () =>
+      updateRoom(
+        room,
+        "spectator",
+        { type: "tick" },
+        secondDeadline + TURN_LIMIT_MS,
+      ),
+    /Join/,
+  );
+});
+
+test("winning the fourth play gives the same player a fresh minute for the next lead", () => {
+  const room = timedHumanRoom(),
+    g = room.game;
+  g.phase = "play";
+  g.turn = 0;
+  g.trump = { suit: "H", rank: 2 };
+  g.hands = [
+    [card("S", 3), card("D", 3)],
+    [card("S", 4), card("D", 4)],
+    [card("S", 5), card("D", 5)],
+    [card("S", 14), card("D", 6)],
+  ];
+  for (let seat = 0; seat < 4; seat++)
+    applyAction(
+      g,
+      seat,
+      { type: "play", cards: [g.hands[seat][0]] },
+      40000 + seat * 1000,
+    );
+  assert.equal(g.turn, 3);
+  assert.equal(g.trick.length, 0);
+  assert.equal(turnDeadline(g), 43000 + TURN_LIMIT_MS);
+});
+
+test("dealing and calling keep their shared windows; bots stay fast and older games have stable deadlines", () => {
+  const room = createRoom("ABCDEFGH", "Joshua", "host");
+  updateRoom(room, "host", { type: "start" }, 0);
+  assert.equal(viewRoom(room, "host", 0, 1000).game.turnRemaining, null);
+  advanceDeal(room.game, 25000);
+  assert.equal(viewRoom(room, "host", 0, 25000).game.turnRemaining, null);
+  advanceDeal(room.game, 30000);
+  delete room.game.turnExpiresAt;
+  const legacyDeadline = turnDeadline(room.game);
+  updateRoom(room, "friend", { type: "join", name: "Friend", seat: 2 }, 40000);
+  assert.equal(
+    turnDeadline(room.game),
+    legacyDeadline,
+    "unrelated joins must not renew the clock",
+  );
+  updateRoom(room, "host", { type: "leave" }, 45000);
+  assert.equal(viewRoom(room, "friend", 0, 45000).game.turnRemaining, null);
+  updateRoom(room, "friend", { type: "tick" }, 45000);
+  assert.equal(
+    room.game.phase,
+    "play",
+    "bots need not wait for the human timer",
+  );
+  updateRoom(
+    room,
+    "replacement",
+    { type: "join", name: "Replacement", seat: room.game.turn },
+    46000,
+  );
+  assert.equal(turnDeadline(room.game), 46000 + TURN_LIMIT_MS);
+  updateRoom(room, "friend", { type: "reset" }, 47000);
+  assert.equal(room.game, null);
+});
+
+test("taking over the dealer bot grants five minutes to bury", () => {
+  const room = timedHumanRoom();
+  updateRoom(room, "host", { type: "leave" }, 40000);
+  updateRoom(
+    room,
+    "replacement",
+    { type: "join", name: "Replacement", seat: 0 },
+    45000,
+  );
+  assert.equal(turnDeadline(room.game), 45000 + BURY_LIMIT_MS);
+  assert.equal(viewRoom(room, "replacement", 0, 45000).game.turnRemaining, 300);
 });

@@ -1769,3 +1769,26 @@ input::placeholder {
     font-size: 10px;
   }
 }
+
+.hand-heading > div {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.turn-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid #cbd8c0;
+  border-radius: 6px;
+  background: #f0f4e9;
+  color: #405e3d;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.turn-clock.urgent {
+  background: #fff0dd;
+  border-color: #e1b983;
+  color: #8b531c;
+}

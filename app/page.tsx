@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Check,
   ChevronDown,
+  Clock3,
   Download,
   Flag,
   HelpCircle,
@@ -194,7 +195,10 @@ function Rules({ close }: { close: () => void }) {
             returns your seat to a bot. The first human to join is the room
             leader. Only the leader can start games, and they can pass
             leadership to another player. The leader can reset the game at any
-            time, keeping players and saved completed rounds.
+            time, keeping players and saved completed rounds. Each human gets
+            five minutes to bury the bottom and one minute per card play. At
+            expiry, the timer makes one legal move automatically. Each new turn
+            receives its full time allowance.
           </dd>
           <dt>Saved games</dt>
           <dd>
@@ -317,7 +321,9 @@ export default function Home() {
           if (
             (e as Error & { status?: number }).status !== 409 ||
             silent ||
-            body.type === "transfer-leader"
+            ["transfer-leader", "play", "bury", "pass", "auto"].includes(
+              String(body.type),
+            )
           )
             throw e;
           const latest = await request("/api/table");
@@ -943,6 +949,19 @@ export default function Home() {
                 {g && (
                   <span className="hand-count">
                     {g.hand.length} cards in hand
+                  </span>
+                )}
+                {g && g.turnRemaining !== null && (
+                  <span
+                    className={`turn-clock ${g.turnRemaining <= 10 ? "urgent" : ""}`}
+                    role="timer"
+                    aria-live="off"
+                    title="A legal move is played automatically when this timer reaches zero."
+                  >
+                    <Clock3 size={13} />
+                    {g.turnRemaining === 0
+                      ? "Autoplaying…"
+                      : `Autoplay in ${Math.floor(g.turnRemaining / 60)}:${String(g.turnRemaining % 60).padStart(2, "0")}`}
                   </span>
                 )}
               </div>
