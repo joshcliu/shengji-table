@@ -404,6 +404,9 @@ export default function Home() {
       you >= 0 &&
       (liveCalling || g.turn === you) &&
       g.phase !== "complete";
+  const canBury = !!g && g.phase === "bury" && you === g.dealer && myTurn;
+  const waitingForBury = g?.phase === "bury" && !canBury;
+  const dealerName = room?.seats[g?.dealer ?? -1]?.name || "the dealer";
   const validCall = !!g?.bidOptions.some(
     (p) => p.length === selected.length && p.every((c) => selected.includes(c)),
   );
@@ -424,7 +427,9 @@ export default function Home() {
           : g.phase === "bidding"
             ? "Declare trump"
             : g.phase === "bury"
-              ? "Set the bottom"
+              ? canBury
+                ? "Set the bottom"
+                : `Waiting for ${dealerName} to bury`
               : g.phase === "complete"
                 ? "Round complete"
                 : myTurn
@@ -889,7 +894,7 @@ export default function Home() {
                 <p>
                   {g.dealer === you
                     ? "Choose eight cards to bury."
-                    : "The dealer is choosing eight cards to bury."}
+                    : `${dealerName} is choosing eight cards to bury.`}
                   <br />
                   The last trick could bring them back.
                 </p>
@@ -990,13 +995,16 @@ export default function Home() {
                         <Card
                           key={c}
                           card={c}
-                          selected={selected.includes(c)}
-                          onClick={() =>
-                            setSelected((s) =>
-                              s.includes(c)
-                                ? s.filter((x) => x !== c)
-                                : [...s, c],
-                            )
+                          selected={!waitingForBury && selected.includes(c)}
+                          onClick={
+                            waitingForBury
+                              ? undefined
+                              : () =>
+                                  setSelected((s) =>
+                                    s.includes(c)
+                                      ? s.filter((x) => x !== c)
+                                      : [...s, c],
+                                  )
                           }
                         />
                       ))}
@@ -1036,14 +1044,24 @@ export default function Home() {
                 )}
               </div>
             )}
-            {g && you >= 0 && g.phase !== "complete" && (
+            {waitingForBury && you >= 0 && (
+              <div className="hand-actions">
+                <span className="selection-count">
+                  Only {dealerName}, the dealer, can bury the bottom. You’ll
+                  play after they finish.
+                </span>
+              </div>
+            )}
+            {g && you >= 0 && g.phase !== "complete" && !waitingForBury && (
               <div className="hand-actions">
                 <span className="selection-count">
                   {selected.length
                     ? `${selected.length} selected`
                     : isCalling
                       ? "Select a level card or matching joker pair to flip"
-                      : "Select cards to play"}
+                      : canBury
+                        ? "Select eight cards from your 33-card hand to bury"
+                        : "Select cards to play"}
                   {selected.length > 0 && (
                     <button onClick={() => setSelected([])}>Clear</button>
                   )}
@@ -1071,7 +1089,7 @@ export default function Home() {
                   ) : g.phase === "bury" ? (
                     <button
                       className="primary"
-                      disabled={!myTurn || busy || selected.length !== 8}
+                      disabled={!canBury || busy || selected.length !== 8}
                       onClick={() => act({ type: "bury", cards: selected })}
                     >
                       Bury {selected.length}/8 cards <ChevronDown size={16} />

@@ -712,3 +712,35 @@ test("taking over the dealer bot grants five minutes to bury", () => {
   assert.equal(turnDeadline(room.game), 45000 + BURY_LIMIT_MS);
   assert.equal(viewRoom(room, "replacement", 0, 45000).game.turnRemaining, 300);
 });
+
+test("only the dealer can bury; exact manual cards stay hidden and the dealer leads", () => {
+  const room = timedHumanRoom(),
+    g = room.game;
+  const chosen = g.hands[0].slice(0, 8);
+  for (let seat = 1; seat < 4; seat++) {
+    const before = JSON.stringify(g);
+    assert.throws(
+      () =>
+        updateRoom(
+          room,
+          `player${seat}`,
+          { type: "bury", cards: g.hands[seat].slice(0, 8) },
+          31000,
+        ),
+      /Only the dealer/,
+    );
+    assert.equal(JSON.stringify(g), before);
+  }
+  updateRoom(room, "host", { type: "bury", cards: chosen }, 32000);
+  assert.equal(g.phase, "play");
+  assert.equal(g.turn, g.dealer);
+  assert.deepEqual(g.kitty, chosen);
+  assert(g.hands.every((h) => h.length === 25));
+  assert.equal(turnDeadline(g), 32000 + TURN_LIMIT_MS);
+  assert.deepEqual(viewRoom(room, "player1", 1, 32000).game.kitty, []);
+  assert(
+    !viewRoom(room, "player1", 1, 32000).game.events.some(
+      (e) => e.type === "bury",
+    ),
+  );
+});

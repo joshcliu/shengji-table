@@ -158,8 +158,35 @@ await call(path + "?export=1", keys[0], undefined, 400);
 await call(path, keys[0], { type: "pass", version: -1 }, 409);
 // Burying receives five minutes; finish it manually, then time a real card play.
 assert(v.game.turnRemaining >= 298 && v.game.turnRemaining <= 300);
-v = await call(path, keys[v.game.turn], { type: "auto", version: v.version });
+const buryDealer = v.game.dealer;
+for (let seat = 0; seat < 4; seat++) {
+  if (seat === buryDealer) continue;
+  const denied = await call(
+    path,
+    keys[seat],
+    {
+      type: "bury",
+      cards: views[seat].game.hand.slice(0, 8),
+      version: v.version,
+    },
+    400,
+  );
+  assert.match(denied.error, /Only the dealer/);
+}
+const dealerView = views[buryDealer];
+assert.equal(dealerView.game.hand.length, 33);
+const buried = dealerView.game.hand.slice(0, 8);
+v = await call(path, keys[buryDealer], {
+  type: "bury",
+  cards: buried,
+  version: v.version,
+});
 assert.equal(v.game.phase, "play");
+assert.equal(v.game.turn, buryDealer);
+assert.deepEqual(v.game.kitty, buried);
+assert.equal(v.game.hand.length, 25);
+assert.deepEqual(v.game.handCounts, [25, 25, 25, 25]);
+assert.deepEqual((await call(path, keys[(buryDealer + 1) % 4])).game.kitty, []);
 // Exercise a real one-minute human turn with a different player doing the polling.
 const timedSeat = v.game.turn;
 const observingKey = keys[(timedSeat + 1) % 4];
@@ -280,6 +307,7 @@ console.log(
       "out-of-turn calling",
       "server permission checks",
       "individual hidden hands",
+      "only dealer can manually bury eight cards and lead",
       "spectator redaction",
       "concurrent move conflict",
       "real 60-second timeout observed by another player",

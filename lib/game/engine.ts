@@ -373,6 +373,8 @@ export function applyAction(
   requireThat(g.phase !== "complete", "This round has finished.");
   const liveCalling = g.phase === "dealing" || g.phase === "calling";
   requireThat(Number.isInteger(seat) && seat >= 0 && seat < 4, "Invalid seat.");
+  if (g.phase === "bury")
+    requireThat(seat === g.dealer, "Only the dealer can bury the bottom.");
   requireThat(liveCalling || g.turn === seat, "Wait for your turn.");
   const cards = action.cards || [];
   if (liveCalling || g.phase === "bidding") {
