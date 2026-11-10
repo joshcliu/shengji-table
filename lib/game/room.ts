@@ -1,5 +1,6 @@
 import {
   applyAction,
+  advanceDeal,
   bidOptions,
   botAction,
   candidatePlays,
@@ -29,6 +30,17 @@ export type RoomAction = {
   style?: string;
   cards?: number[];
 };
+export const SHARED_TABLE_CODE = "SHARED88";
+export function createSharedTable(): Room {
+  return {
+    code: SHARED_TABLE_CODE,
+    hostKey: "",
+    seats: [null, null, null, null],
+    game: null,
+    previous: null,
+    createdAt: Date.now(),
+  };
+}
 export function cleanName(name: unknown) {
   if (typeof name !== "string" || !name.trim())
     throw new Error("Enter your name.");
@@ -120,6 +132,26 @@ export function updateRoom(
   const game = room.game;
   if (!game) throw new Error("The host has not dealt yet.");
   if (action.type === "tick") {
+    if (game.phase === "dealing" || game.phase === "calling") {
+      advanceDeal(game, now);
+      if (
+        (game.phase === "dealing" || game.phase === "calling") &&
+        now >= game.deal!.botCheckAt
+      ) {
+        game.deal!.botCheckAt = now + 1000;
+        for (let offset = 0; offset < 4; offset++) {
+          const caller = (game.dealer + offset) % 4;
+          const player = room.seats[caller];
+          if (!player || player.kind === "human") continue;
+          const move = botAction(game, game.hands[caller], caller, player.kind);
+          if (move.type === "bid") {
+            applyAction(game, caller, move, now);
+            break;
+          }
+        }
+      }
+      return;
+    }
     if (game.phase === "complete" || now < game.nextAt) return;
     const actor = room.seats[game.turn];
     if (!actor || actor.kind === "human") return;
@@ -132,6 +164,11 @@ export function updateRoom(
     return;
   }
   if (action.type === "auto") {
+    if (game.phase === "dealing" || game.phase === "calling") {
+      const move = botAction(game, game.hands[seat], seat);
+      if (move.type === "bid") applyAction(game, seat, move, now);
+      return;
+    }
     if (game.turn !== seat) throw new Error("Wait for your turn.");
     applyAction(game, seat, botAction(game, game.hands[seat], seat), now);
     return;
@@ -154,6 +191,11 @@ export function viewRoom(room: Room, key: string, version: number) {
       ? {
           rulesVersion: g.rulesVersion,
           phase: g.phase,
+          dealt: g.deal?.dealt ?? 25,
+          callRemaining:
+            g.deal && g.phase === "calling"
+              ? Math.max(0, Math.ceil((g.deal.closesAt - Date.now()) / 1000))
+              : null,
           round: g.round,
           dealer: g.dealer,
           turn: g.turn,
@@ -176,7 +218,10 @@ export function viewRoom(room: Room, key: string, version: number) {
             .filter((e) => !["deal", "bury"].includes(e.type))
             .slice(-100),
           bidOptions:
-            seat >= 0 && g.phase === "bidding" && g.turn === seat
+            seat >= 0 &&
+            (g.phase === "dealing" ||
+              g.phase === "calling" ||
+              (g.phase === "bidding" && g.turn === seat))
               ? bidOptions(g.hands[seat], g.trump, g.bid, seat)
               : [],
           suggested:
@@ -185,6 +230,10 @@ export function viewRoom(room: Room, key: string, version: number) {
               : [],
           botTurn:
             g.phase !== "complete" && room.seats[g.turn]?.kind !== "human",
+          needsTick:
+            g.phase === "dealing" ||
+            g.phase === "calling" ||
+            (g.phase !== "complete" && room.seats[g.turn]?.kind !== "human"),
         }
       : null,
   };

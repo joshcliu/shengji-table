@@ -4,6 +4,7 @@ import {
   newGame,
   shuffledDeck,
   applyAction,
+  advanceDeal,
   botAction,
   points,
   rank,
@@ -16,6 +17,7 @@ import {
 } from "../lib/game/engine.ts";
 import {
   createRoom,
+  createSharedTable,
   updateRoom,
   viewRoom,
   exportRound,
@@ -34,7 +36,9 @@ test("two physical copies, 108 unique cards, and 200 points", () => {
   const deck = shuffledDeck(rng(3));
   assert.equal(new Set(deck).size, 108);
   assert.equal(points(deck), 200);
-  const g = newGame(deck);
+  const g = newGame(deck, 0, [2, 2], 1, 0);
+  assert.deepEqual(g.hands, [[], [], [], []]);
+  advanceDeal(g, 25000);
   assert.deepEqual(
     g.hands.map((h) => h.length),
     [25, 25, 25, 25],
@@ -129,11 +133,11 @@ test("bidding strengths and no-trump declarations", () => {
   assert.deepEqual(bidOptions(hand, trump, bid, 1), []);
 });
 test("declarations give exactly eight bottom cards to the first-round dealer", () => {
-  const g = newGame(shuffledDeck(rng(5)));
+  const g = newGame(shuffledDeck(rng(5)), 0, [2, 2], 1, 0);
+  advanceDeal(g, 25000);
   const opt = bidOptions(g.hands[0], g.trump, null, 0)[0];
-  if (opt) applyAction(g, 0, { type: "bid", cards: opt });
-  else applyAction(g, 0, { type: "pass" });
-  while (g.phase === "bidding") applyAction(g, g.turn, { type: "pass" });
+  if (opt) applyAction(g, 0, { type: "bid", cards: opt }, 25000);
+  advanceDeal(g, 30000);
   assert.equal(g.hands[g.dealer].length, 33);
   assert.throws(
     () =>
@@ -188,13 +192,26 @@ test("final-trick bottom multipliers and 80-point takeover", () => {
 test("bots finish 150 seeded rounds without losing cards, points, or legal turns", () => {
   for (let seed = 1; seed <= 150; seed++) {
     const random = rng(seed),
-      g = newGame(shuffledDeck(random), seed % 4, [
-        2 + (seed % 13),
-        2 + (seed % 13),
-      ]);
+      g = newGame(
+        shuffledDeck(random),
+        seed % 4,
+        [2 + (seed % 13), 2 + (seed % 13)],
+        1,
+        0,
+      );
     let count = 0;
     while (g.phase !== "complete") {
-      assert(++count < 220, `seed ${seed} stalled`);
+      assert(++count < 300, `seed ${seed} stalled`);
+      if (g.phase === "dealing" || g.phase === "calling") {
+        advanceDeal(g, count * 1000);
+        if (g.phase === "dealing" || g.phase === "calling") {
+          for (let caller = 0; caller < 4; caller++) {
+            const move = botAction(g, g.hands[caller], caller);
+            if (move.type === "bid") applyAction(g, caller, move, count * 1000);
+          }
+        }
+        continue;
+      }
       const seat = g.turn;
       applyAction(
         g,
@@ -206,7 +223,7 @@ test("bots finish 150 seeded rounds without losing cards, points, or legal turns
           seed % 2 ? "heuristic" : "random",
           random,
         ),
-        count * 2000,
+        count * 1000,
       );
       if (g.phase === "play" || g.phase === "complete") {
         const cards = [
@@ -229,7 +246,8 @@ test("room permissions and hidden-card projection", () => {
   assert.throws(() => updateRoom(room, "friend", { type: "start" }), /host/);
   updateRoom(room, "host", { type: "bot", seat: 2 });
   updateRoom(room, "host", { type: "bot", seat: 3 });
-  updateRoom(room, "host", { type: "start" });
+  updateRoom(room, "host", { type: "start" }, 0);
+  updateRoom(room, "host", { type: "tick" }, 25000);
   const spectator = viewRoom(room, "", 3);
   assert.deepEqual(spectator.game.hand, []);
   assert.deepEqual(spectator.game.kitty, []);
@@ -272,4 +290,110 @@ test("friends can select an open partner seat without displacing players", () =>
     () => updateRoom(room, "third", { type: "join", name: "Third", seat: 2 }),
     /unavailable/,
   );
+});
+
+test("shared table starts empty and the first seated player becomes host", () => {
+  const room = createSharedTable();
+  assert.equal(viewRoom(room, "visitor", 0).you, -1);
+  assert.deepEqual(room.seats, [null, null, null, null]);
+  updateRoom(room, "first", { type: "join", name: "Joshua", seat: 0 });
+  updateRoom(room, "second", { type: "join", name: "Jiarui", seat: 2 });
+  assert.equal(viewRoom(room, "first", 2).host, true);
+  assert.equal(viewRoom(room, "second", 2).host, false);
+  updateRoom(room, "first", { type: "leave" });
+  assert.equal(viewRoom(room, "second", 3).host, true);
+});
+
+test("dealing reveals one card per second and rejects calls using future cards", () => {
+  const deck = Array.from({ length: 108 }, (_, i) => i);
+  const g = newGame(deck, 0, [2, 2], 1, 100);
+  advanceDeal(g, 1099);
+  assert(g.hands.every((h) => h.length === 0));
+  advanceDeal(g, 1100);
+  assert.deepEqual(g.hands, [[0], [1], [2], [3]]);
+  assert.throws(
+    () => applyAction(g, 2, { type: "bid", cards: [26] }, 1100),
+    /from your hand/,
+  );
+  // Seat 1 can call immediately even though turn initially points at seat 0.
+  applyAction(g, 1, { type: "bid", cards: [1] }, 1100);
+  assert.equal(g.bid.seat, 1);
+  advanceDeal(g, 5100);
+  assert(g.hands.every((h) => h.length === 5));
+  advanceDeal(g, 5100);
+  assert(g.hands.every((h) => h.length === 5));
+  const room = createSharedTable();
+  updateRoom(room, "host", { type: "join", name: "Host" });
+  room.game = g;
+  const player = viewRoom(room, "host", 1);
+  assert.equal(player.game.hand.length, 5);
+  assert(player.game.hand.every((card) => g.hands[0].includes(card)));
+  const spectator = viewRoom(room, "", 1);
+  assert.deepEqual(spectator.game.hand, []);
+  assert.deepEqual(spectator.game.kitty, []);
+  assert(!JSON.stringify(spectator).includes("initialHands"));
+  assert(!JSON.stringify(spectator).includes("originalKitty"));
+  assert(!JSON.stringify(spectator).includes("botCheckAt"));
+});
+
+test("late calls leave five seconds to respond, lock at deadline, and preserve 108 cards", () => {
+  const g = newGame(shuffledDeck(rng(5)), 0, [2, 2], 1, 0);
+  advanceDeal(g, 25000);
+  assert.equal(g.phase, "calling");
+  const caller = g.hands.findIndex(
+    (h, seat) => bidOptions(h, g.trump, null, seat).length,
+  );
+  const cards = bidOptions(g.hands[caller], g.trump, null, caller)[0];
+  applyAction(g, caller, { type: "bid", cards }, 29500);
+  advanceDeal(g, 30000);
+  assert.equal(g.phase, "calling");
+  assert.throws(
+    () => applyAction(g, caller, { type: "bid", cards }, 34500),
+    /closed/,
+  );
+  advanceDeal(g, 34500);
+  assert.equal(g.phase, "bury");
+  assert.equal(g.dealer, caller);
+  assert.equal(g.hands[caller].length, 33);
+  assert.equal(new Set(g.hands.flat()).size, 108);
+  advanceDeal(g, 50000);
+  assert.equal(g.hands[caller].length, 33);
+});
+
+test("own single can be reinforced only by its identical level pair", () => {
+  const hand = [...pair("S", 2), ...pair("H", 2), 104, 105];
+  const bid = { seat: 0, cards: [card("S", 2)], strength: 1, suit: "S" };
+  assert.deepEqual(bidOptions(hand, { suit: "S", rank: 2 }, bid, 0), [
+    pair("S", 2),
+  ]);
+  assert.deepEqual(bidOptions([106], trump, null, 0), []);
+});
+
+test("simultaneous calls resolve in acceptance order; stronger calls still overcall", () => {
+  const deck = Array.from({ length: 108 }, (_, i) => i);
+  const wanted = [
+    card("S", 2),
+    card("H", 2),
+    card("D", 2),
+    card("C", 3),
+    card("S", 3),
+    card("H", 2, 1),
+  ];
+  const g = newGame(
+    [...wanted, ...deck.filter((c) => !wanted.includes(c))],
+    0,
+    [2, 2],
+    1,
+    0,
+  );
+  advanceDeal(g, 2000);
+  applyAction(g, 2, { type: "bid", cards: [card("D", 2)] }, 2000);
+  assert.throws(
+    () => applyAction(g, 0, { type: "bid", cards: [card("S", 2)] }, 2000),
+    /cannot overcall/,
+  );
+  applyAction(g, 1, { type: "bid", cards: pair("H", 2) }, 2000);
+  assert.equal(g.bid.seat, 1);
+  assert.equal(g.bid.strength, 2);
+  assert.equal(g.deal.dealt, 2);
 });

@@ -18,7 +18,14 @@ export type Event = {
 };
 export type Game = {
   rulesVersion: string;
-  phase: "bidding" | "bury" | "play" | "complete";
+  phase: "dealing" | "calling" | "bidding" | "bury" | "play" | "complete";
+  // Kept server-side: only dealt cards are projected to clients.
+  deal?: {
+    dealt: number;
+    nextAt: number;
+    closesAt: number;
+    botCheckAt: number;
+  };
   round: number;
   dealer: number;
   turn: number;
@@ -53,7 +60,7 @@ export const SYMBOL: Record<Suit, string> = {
   D: "♦",
   C: "♣",
 };
-export const RULES_VERSION = "shengji-table-1";
+export const RULES_VERSION = "shengji-table-2";
 export function face(card: number) {
   return Math.floor(card / 2);
 }
@@ -216,7 +223,10 @@ export function bidOptions(
   previous: Bid | null,
   seat: number,
 ): number[][] {
-  if (previous?.seat === seat) return [];
+  if (previous?.seat === seat)
+    return previous.strength === 1
+      ? pairs(hand).filter((p) => face(p[0]) === face(previous.cards[0]))
+      : [];
   const out: number[][] = [];
   for (const c of hand) {
     if (rank(c) === t.rank && (previous?.strength || 0) < 1) out.push([c]);
@@ -251,13 +261,19 @@ export function newGame(
   for (let i = 0; i < 100; i++) hands[(dealer + i) % 4].push(deck[i]);
   return {
     rulesVersion: RULES_VERSION,
-    phase: "bidding",
+    phase: "dealing",
+    deal: {
+      dealt: 0,
+      nextAt: now + 1000,
+      closesAt: now + 30000,
+      botCheckAt: now + 1500,
+    },
     round,
     dealer,
     turn: dealer,
     levels: [...levels],
     trump: { suit: null, rank: levels[dealer % 2] },
-    hands,
+    hands: [[], [], [], []],
     initialHands: structuredClone(hands),
     kitty: deck.slice(100),
     originalKitty: deck.slice(100),
@@ -271,6 +287,19 @@ export function newGame(
     nextAt: now + 800,
     result: null,
   };
+}
+/** Advance the server's deal clock. Polling frequency never changes deal speed. */
+export function advanceDeal(g: Game, now = Date.now()) {
+  const deal = g.deal;
+  if (!deal || (g.phase !== "dealing" && g.phase !== "calling")) return;
+  while (deal.dealt < 25 && now >= deal.nextAt) {
+    for (let seat = 0; seat < 4; seat++)
+      g.hands[seat].push(g.initialHands[seat][deal.dealt]);
+    deal.dealt++;
+    deal.nextAt += 1000;
+  }
+  if (deal.dealt === 25) g.phase = "calling";
+  if (g.phase === "calling" && now >= deal.closesAt) finishBidding(g, now);
 }
 function log(
   g: Game,
@@ -322,13 +351,22 @@ export function applyAction(
   now = Date.now(),
 ) {
   requireThat(g.phase !== "complete", "This round has finished.");
-  requireThat(g.turn === seat, "Wait for your turn.");
+  const liveCalling = g.phase === "dealing" || g.phase === "calling";
+  requireThat(Number.isInteger(seat) && seat >= 0 && seat < 4, "Invalid seat.");
+  requireThat(liveCalling || g.turn === seat, "Wait for your turn.");
   const cards = action.cards || [];
-  if (g.phase === "bidding") {
+  if (liveCalling || g.phase === "bidding") {
     requireThat(
-      action.type === "bid" || action.type === "pass",
-      "Declare trump or pass.",
+      action.type === "bid" || (!liveCalling && action.type === "pass"),
+      liveCalling
+        ? "Flip a valid declaration, or wait for the deal."
+        : "Declare trump or pass.",
     );
+    if (liveCalling)
+      requireThat(
+        now < g.deal!.closesAt,
+        "Calling has closed. The dealer is taking the bottom.",
+      );
     if (action.type === "bid") {
       owned(g.hands[seat], cards);
       const option = bidOptions(g.hands[seat], g.trump, g.bid, seat).find(
@@ -354,6 +392,10 @@ export function applyAction(
       g.trump.suit = g.bid.suit;
       g.passes = 0;
       log(g, "bid", seat, [...cards], now);
+      if (liveCalling) {
+        g.deal!.closesAt = Math.max(g.deal!.closesAt, now + 5000);
+        return g;
+      }
     } else {
       g.passes++;
       log(g, "pass", seat, undefined, now);
@@ -563,7 +605,7 @@ export function botAction(
   style: "random" | "heuristic" = "heuristic",
   random = Math.random,
 ): GameAction {
-  if (g.phase === "bidding") {
+  if (g.phase === "bidding" || g.phase === "dealing" || g.phase === "calling") {
     const opts = bidOptions(hand, g.trump, g.bid, seat);
     const best = opts.sort(
       (a, b) =>

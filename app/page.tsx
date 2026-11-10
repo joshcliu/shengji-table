@@ -13,8 +13,6 @@ import {
   Plus,
   RotateCcw,
   Shuffle,
-  Spade,
-  Users,
   X,
   Zap,
 } from "lucide-react";
@@ -24,11 +22,9 @@ import {
   face,
   rank,
   rankName,
-  shape,
   suit,
   SYMBOL,
   SUITS,
-  type Trump,
 } from "@/lib/game/engine";
 import type { RoomView } from "@/lib/game/room";
 const POS = ["south", "east", "north", "west"];
@@ -158,11 +154,13 @@ function Rules({ close }: { close: () => void }) {
         <dl>
           <dt>Declare trump</dt>
           <dd>
-            We deal the hand at once, then hold a turn-based declaration round.
+            Each player receives one card per second. Flip a valid declaration
+            at any time during the deal or the final five-second calling window.
             A level single is beaten by a level pair, then a small-joker pair,
-            then a big-joker pair. Equal-strength bids cannot overcall. Three
-            passes after a bid close bidding. With no bids, trump is selected
-            from the bottom.
+            then a big-joker pair. Equal-strength bids cannot overcall. You may
+            strengthen your own single with its matching pair. Each new call
+            leaves at least five seconds to respond. With no calls, trump is
+            selected from the bottom.
           </dd>
           <dt>Follow suit and pairs</dt>
           <dd>
@@ -190,15 +188,16 @@ function Rules({ close }: { close: () => void }) {
           </dd>
           <dt>Play and reconnect</dt>
           <dd>
-            Share the room link before dealing. Fill empty seats with humans or
-            bots. Refreshing on the same browser restores your seat. Autoplay
-            makes a legal move for your own seat; it never reveals another hand.
+            Everyone with this link arrives at the same table. Fill empty seats
+            with humans or bots. Refreshing on the same browser restores your
+            seat. Autoplay makes a legal move for your own seat; it never
+            reveals another hand.
           </dd>
           <dt>Saved games</dt>
           <dd>
             Moves, timestamps, declarations, deals, and bottom cards are saved
-            with the room. Seated players can download completed rounds as JSON.
-            Hidden cards are never included in live spectator views.
+            with the table. Seated players can download completed rounds as
+            JSON. Hidden cards are never included in live spectator views.
           </dd>
         </dl>
         <p className="muted">
@@ -215,7 +214,6 @@ function Rules({ close }: { close: () => void }) {
 export default function Home() {
   const [room, setRoom] = useState<RoomView | null>(null),
     [name, setName] = useState(""),
-    [code, setCode] = useState(""),
     [selected, setSelected] = useState<number[]>([]),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -231,10 +229,24 @@ export default function Home() {
   const accept = useCallback((v: RoomView) => {
     if (roomRef.current?.code === v.code && v.version < lastVersion.current)
       return;
+    const previous = roomRef.current;
     roomRef.current = v;
     setRoom(v);
+    if (v.you < 0) setAutoplay(false);
     if (lastVersion.current !== v.version) {
-      setSelected([]);
+      const wasCalling =
+        previous?.game?.phase === "dealing" ||
+        previous?.game?.phase === "calling";
+      const stillCalling =
+        v.game?.phase === "dealing" || v.game?.phase === "calling";
+      if (
+        (previous?.game?.phase !== v.game?.phase &&
+          !(wasCalling && stillCalling)) ||
+        previous?.game?.round !== v.game?.round
+      )
+        setSelected([]);
+      else
+        setSelected((cards) => cards.filter((c) => v.game?.hand.includes(c)));
       lastVersion.current = v.version;
     }
     setConnected(true);
@@ -252,7 +264,10 @@ export default function Home() {
       });
       const v = (await r.json()) as T & { error?: string };
       if (!r.ok)
-        throw new Error(v.error || "Connection interrupted. Try again.");
+        throw Object.assign(
+          new Error(v.error || "Connection interrupted. Try again."),
+          { status: r.status },
+        );
       return v;
     },
     [],
@@ -268,13 +283,10 @@ export default function Home() {
       }
       key.current = k;
       setName(localStorage.getItem("shengji-name") || "");
-      const c = new URLSearchParams(location.search).get("room");
-      if (c) {
-        setCode(c.toUpperCase());
-        request(`/api/rooms/${c.toUpperCase()}`)
-          .then(accept)
-          .catch((e) => setError(e.message));
-      }
+      history.replaceState(null, "", "/");
+      request("/api/table")
+        .then(accept)
+        .catch(() => setConnected(false));
     } catch {
       setError(
         "Browser storage is required to preserve your seat. Enable it and reload.",
@@ -288,115 +300,72 @@ export default function Home() {
       if (!silent) setBusy(true);
       try {
         if (!silent) setError("");
-        const current = roomRef.current;
-        accept(
-          await request(`/api/rooms/${current.code}`, {
-            ...body,
-            version: current.version,
-          }),
-        );
+        if (body.type === "join")
+          localStorage.setItem("shengji-name", name.trim());
+        const send = (version: number) =>
+          request("/api/table", { ...body, version });
+        let v: RoomView;
+        try {
+          v = await send(roomRef.current.version);
+        } catch (e) {
+          if ((e as Error & { status?: number }).status !== 409 || silent)
+            throw e;
+          const latest = await request("/api/table");
+          accept(latest);
+          v = await send(latest.version);
+        }
+        accept(v);
+        if (body.cards) setSelected([]);
       } catch (e) {
         if (!silent) setError((e as Error).message);
-        const c = roomRef.current?.code;
-        if (c)
-          request(`/api/rooms/${c}`)
-            .then(accept)
-            .catch(() => setConnected(false));
+        request("/api/table")
+          .then(accept)
+          .catch(() => setConnected(false));
       } finally {
         pending.current = false;
         setBusy(false);
       }
     },
-    [request, accept],
+    [request, accept, name],
   );
   useEffect(() => {
-    if (!room?.code) return;
     let active = true;
+    let polling = false;
     const timer = setInterval(async () => {
-      if (pending.current) return;
+      if (pending.current || polling || !key.current) return;
+      polling = true;
       try {
-        const v = await request(`/api/rooms/${room.code}`);
+        const v = await request("/api/table");
         if (!active) return;
         accept(v);
-        if (v.game?.botTurn && v.you >= 0) await act({ type: "tick" }, true);
-        else if (
+        if (v.game?.needsTick && v.you >= 0) await act({ type: "tick" }, true);
+        if (
           autoplay &&
           v.you >= 0 &&
-          v.game?.turn === v.you &&
+          (v.game?.phase === "dealing" ||
+            v.game?.phase === "calling" ||
+            v.game?.turn === v.you) &&
           v.game?.phase !== "complete"
         )
           await act({ type: "auto" }, true);
       } catch {
-        setConnected(false);
+        if (active) setConnected(false);
+      } finally {
+        polling = false;
       }
-    }, 1100);
+    }, 500);
     return () => {
       active = false;
       clearInterval(timer);
     };
-  }, [room?.code, request, accept, act, autoplay]);
-  const remember = () => {
-    localStorage.setItem("shengji-name", name.trim());
-  };
-  async function create(practice = false) {
-    if (pending.current) return;
-    pending.current = true;
-    setBusy(true);
-    setError("");
-    try {
-      remember();
-      let v = await request("/api/rooms", { name });
-      if (practice) {
-        for (let seat = 1; seat < 4; seat++)
-          v = await request(`/api/rooms/${v.code}`, {
-            type: "bot",
-            seat,
-            style: "heuristic",
-            version: v.version,
-          });
-        v = await request(`/api/rooms/${v.code}`, {
-          type: "start",
-          version: v.version,
-        });
-      }
-      accept(v);
-      history.replaceState(null, "", `?room=${v.code}`);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      pending.current = false;
-      setBusy(false);
-    }
-  }
-  async function join() {
-    setBusy(true);
-    setError("");
-    try {
-      remember();
-      const c = code.trim().toUpperCase();
-      let v = await request(`/api/rooms/${c}`);
-      v = await request(`/api/rooms/${c}`, {
-        type: "join",
-        name,
-        version: v.version,
-      });
-      accept(v);
-      history.replaceState(null, "", `?room=${c}`);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
+  }, [request, accept, act, autoplay]);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(
-        `${location.origin}/?room=${room!.code}`,
-      );
+      await navigator.clipboard.writeText(`${location.origin}/`);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      setError("Copy the room link from your address bar.");
+      setError("Copy the table link from your address bar.");
     }
   }
   async function download() {
@@ -405,32 +374,32 @@ export default function Home() {
         format: string;
         version: number;
         rounds: unknown[];
-      }>(`/api/rooms/${room!.code}?export=all`);
+      }>("/api/table?export=all");
       const a = document.createElement("a");
       const u = URL.createObjectURL(
         new Blob([JSON.stringify(v, null, 2)], { type: "application/json" }),
       );
       a.href = u;
-      a.download = `shengji-${room!.code}-games.json`;
+      a.download = "shengji-games.json";
       a.click();
       URL.revokeObjectURL(u);
     } catch (e) {
       setError((e as Error).message);
     }
   }
-  function home() {
-    setRoom(null);
-    roomRef.current = null;
-    setAutoplay(false);
-    setSelected([]);
-    setError("");
-    lastVersion.current = -1;
-    history.replaceState(null, "", "/");
-  }
   const g = room?.game,
     you = room?.you ?? -1,
     anchor = you >= 0 ? you : 0,
-    myTurn = !!g && g.turn === you && g.phase !== "complete";
+    liveCalling = g?.phase === "dealing" || g?.phase === "calling",
+    isCalling = liveCalling || g?.phase === "bidding",
+    myTurn =
+      !!g &&
+      you >= 0 &&
+      (liveCalling || g.turn === you) &&
+      g.phase !== "complete";
+  const validCall = !!g?.bidOptions.some(
+    (p) => p.length === selected.length && p.every((c) => selected.includes(c)),
+  );
   const trump = g?.trump || { rank: 2, suit: "S" as const };
   const displayed = g
     ? g.trick.length
@@ -438,18 +407,22 @@ export default function Home() {
       : g.tricks.at(-1)?.plays || []
     : [];
   const phaseText = !room
-    ? "Your next game starts here"
+    ? "Connecting to the table…"
     : !g
       ? "Waiting for players"
-      : g.phase === "bidding"
-        ? "Declare trump"
-        : g.phase === "bury"
-          ? "Set the bottom"
-          : g.phase === "complete"
-            ? "Round complete"
-            : myTurn
-              ? "Your turn"
-              : `${room.seats[g.turn]?.name} to play`;
+      : g.phase === "dealing"
+        ? `Dealing · ${g.dealt}/25 cards`
+        : g.phase === "calling"
+          ? `Final calls · ${g.callRemaining}s`
+          : g.phase === "bidding"
+            ? "Declare trump"
+            : g.phase === "bury"
+              ? "Set the bottom"
+              : g.phase === "complete"
+                ? "Round complete"
+                : myTurn
+                  ? "Your turn"
+                  : `${room.seats[g.turn]?.name} to play`;
   const handGroups = g
     ? ["T", ...SUITS]
         .map((s) => ({
@@ -462,12 +435,12 @@ export default function Home() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <button className="brand" onClick={home}>
+        <div className="brand">
           <span className="brand-mark">升</span>
           <span>
             shengji<span className="brand-light"> / table</span>
           </span>
-        </button>
+        </div>
         <div className="top-center">
           <span className="live-dot" /> FOUR PLAYERS. ONE TABLE.
         </div>
@@ -479,88 +452,25 @@ export default function Home() {
         <aside className="sidebar">
           <div className="sidebar-heading">
             <span className="eyebrow">升级 · TRACTOR</span>
-            <h1>{room ? "At the table." : "Good company.\nBetter cards."}</h1>
-            <p>
-              {room
-                ? "Partners across the table. Play the hand together."
-                : "Bring your friends, take on the bots, and make your next move."}
-            </p>
+            <h1>At the table.</h1>
+            <p>One link, one table. Partners sit opposite.</p>
           </div>
           {!room ? (
-            <>
-              <section className="entry-panel">
-                <label htmlFor="name">Your name</label>
-                <input
-                  id="name"
-                  maxLength={24}
-                  placeholder="What should we call you?"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-                <button
-                  className="primary"
-                  disabled={busy || !name.trim()}
-                  onClick={() => create(true)}
-                >
-                  {busy ? (
-                    <LoaderCircle className="spin" size={18} />
-                  ) : (
-                    <Zap size={18} />
-                  )}{" "}
-                  Play against bots <ArrowUpRight size={17} />
-                </button>
-                <button
-                  className="secondary"
-                  disabled={busy || !name.trim()}
-                  onClick={() => create()}
-                >
-                  <Users size={18} /> Create a table
-                </button>
-                <div className="divider">
-                  <span>or take a seat</span>
-                </div>
-                <label htmlFor="code">Room code</label>
-                <div className="join-row">
-                  <input
-                    id="code"
-                    maxLength={8}
-                    placeholder="ABCDEFGH"
-                    value={code}
-                    onChange={(e) => setCode(e.target.value.toUpperCase())}
-                    onKeyDown={(e) => e.key === "Enter" && join()}
-                  />
-                  <button
-                    className="icon solid"
-                    aria-label="Join table"
-                    disabled={busy || !name.trim() || code.length !== 8}
-                    onClick={join}
-                  >
-                    <ArrowRight size={18} />
-                  </button>
-                </div>
-              </section>
-              <div className="small-note">
-                <span className="note-icon">
-                  <Spade size={18} />
-                </span>
-                <p>
-                  <strong>Your table, your mix.</strong>
-                  <br />
-                  Play with 1–4 humans. Bots can fill the rest.
-                </p>
-              </div>
-            </>
+            <section className="entry-panel" role="status">
+              <LoaderCircle className="spin" size={20} />
+              <p>
+                {connected
+                  ? "Opening the shared table…"
+                  : "Connecting to the table. Retrying…"}
+              </p>
+            </section>
           ) : (
             <>
               <section className="room-panel">
-                <span className="label">ROOM CODE</span>
-                <button className="room-code" onClick={copy}>
-                  {room.code}
-                  {copied ? <Check size={18} /> : <Copy size={17} />}
-                </button>
+                <span className="label">ONE SHARED TABLE</span>
                 <button className="secondary" onClick={copy}>
-                  <Users size={16} />
-                  {copied ? "Link copied" : "Invite friends"}
+                  {copied ? <Check size={16} /> : <Copy size={16} />}
+                  {copied ? "Link copied" : "Copy table link"}
                 </button>
                 <div className={`connection ${connected ? "" : "offline"}`}>
                   <span className="live-dot" />
@@ -587,7 +497,12 @@ export default function Home() {
                     }
                     onClick={() => act({ type: "join", name })}
                   >
-                    Join this table <ArrowRight size={17} />
+                    {g && g.phase !== "complete"
+                      ? "Round in progress"
+                      : room.seats.every(Boolean)
+                        ? "Table is full"
+                        : "Take a seat"}{" "}
+                    <ArrowRight size={17} />
                   </button>
                 </section>
               )}
@@ -657,9 +572,6 @@ export default function Home() {
                     Leave seat
                   </button>
                 )}
-                <button className="text-button muted" onClick={home}>
-                  Back to lobby <ArrowUpRight size={15} />
-                </button>
               </div>
             </>
           )}
@@ -671,15 +583,13 @@ export default function Home() {
         <section className="game-area">
           <div className="table-toolbar">
             <div>
-              <span className="table-title">
-                {room ? "Table " + room.code : "The practice table"}
-              </span>
+              <span className="table-title">The shared table</span>
               <span className="mode-tag">
                 {g ? `ROUND ${g.round}` : "FOUR-PLAYER SHENGJI"}
               </span>
             </div>
             <div className="trump-chip">
-              {g && g.phase !== "bidding" ? (
+              {g && !isCalling ? (
                 <>
                   <span>TRUMP</span>
                   <b
@@ -708,7 +618,11 @@ export default function Home() {
             {[0, 1, 2, 3].map((seat) => {
               const relative = (seat - anchor + 4) % 4,
                 player = room?.seats[seat],
-                active = !!g && g.turn === seat && g.phase !== "complete";
+                active =
+                  !!g &&
+                  !isCalling &&
+                  g.turn === seat &&
+                  g.phase !== "complete";
               return (
                 <div
                   key={seat}
@@ -756,6 +670,7 @@ export default function Home() {
                       <div className="seat-controls">
                         <button
                           disabled={busy || !name.trim()}
+                          aria-label={`Take seat ${seat + 1}`}
                           onClick={() => act({ type: "join", name, seat })}
                         >
                           Take seat
@@ -803,7 +718,7 @@ export default function Home() {
                 <span className="welcome-suits">
                   ♠ <i>♥</i> ♣ <i>♦</i>
                 </span>
-                <h2>Take your seat.</h2>
+                <h2>Opening the table.</h2>
                 <p>
                   A game of partnership,
                   <br />
@@ -828,11 +743,13 @@ export default function Home() {
                     disabled={busy || room.seats.some((s) => !s)}
                     onClick={() => act({ type: "start" })}
                   >
-                    Deal the cards <ArrowRight size={16} />
+                    Start game <ArrowRight size={16} />
                   </button>
                 ) : (
                   <span className="table-pill">
-                    Waiting for the host to deal
+                    {you < 0
+                      ? "Enter your name and take a seat"
+                      : "Waiting for the host to start"}
                   </span>
                 )}
               </div>
@@ -865,7 +782,7 @@ export default function Home() {
                   </button>
                 )}
               </div>
-            ) : g.phase === "bidding" ? (
+            ) : isCalling ? (
               <div className="table-welcome bidding">
                 <span className="eyebrow">
                   PLAYING {rankName(g.trump.rank)}s
@@ -879,13 +796,23 @@ export default function Home() {
                   <>
                     <MiniCards cards={g.bid.cards} />
                     <p>
-                      {room.seats[g.bid.seat]?.name} · {g.passes} of 3 passes
+                      {room.seats[g.bid.seat]?.name}
+                      {g.phase === "dealing"
+                        ? ` · Dealing ${g.dealt}/25`
+                        : g.phase === "calling"
+                          ? ` · Final calls: ${g.callRemaining}s`
+                          : ` · ${g.passes} of 3 passes`}
                     </p>
                   </>
                 ) : (
                   <p>
-                    A level card calls its suit.
-                    <br />A pair can overcall a single.
+                    {g.phase === "dealing"
+                      ? `Dealing ${g.dealt}/25 · one card per second`
+                      : g.phase === "calling"
+                        ? `Final calls: ${g.callRemaining}s`
+                        : "A level card calls its suit."}
+                    <br />
+                    Flip a valid call anytime. A matching pair can overcall.
                   </p>
                 )}
               </div>
@@ -1001,7 +928,7 @@ export default function Home() {
                     <p>
                       Your hand will appear here.
                       <br />
-                      <span>Create a table or jump into a game with bots.</span>
+                      <span>Everyone joins this shared table.</span>
                     </p>
                   </>
                 ) : g?.phase === "complete" ? (
@@ -1013,7 +940,9 @@ export default function Home() {
                   <p>
                     {you < 0
                       ? "Join the table to see your hand."
-                      : "Your cards will arrive when the host deals."}
+                      : g?.phase === "dealing"
+                        ? "Your first card is on its way…"
+                        : "Your cards will arrive when the host starts."}
                   </p>
                 )}
               </div>
@@ -1023,27 +952,31 @@ export default function Home() {
                 <span className="selection-count">
                   {selected.length
                     ? `${selected.length} selected`
-                    : "Select cards to play"}
+                    : isCalling
+                      ? "Select a level card or matching joker pair to flip"
+                      : "Select cards to play"}
                   {selected.length > 0 && (
                     <button onClick={() => setSelected([])}>Clear</button>
                   )}
                 </span>
                 <div className="action-buttons">
-                  {g.phase === "bidding" ? (
+                  {isCalling ? (
                     <>
-                      <button
-                        className="secondary"
-                        disabled={!myTurn || busy}
-                        onClick={() => act({ type: "pass" })}
-                      >
-                        Pass
-                      </button>
+                      {!liveCalling && (
+                        <button
+                          className="secondary"
+                          disabled={!myTurn || busy}
+                          onClick={() => act({ type: "pass" })}
+                        >
+                          Pass
+                        </button>
+                      )}
                       <button
                         className="primary"
-                        disabled={!myTurn || busy || !selected.length}
+                        disabled={!myTurn || busy || !validCall}
                         onClick={() => act({ type: "bid", cards: selected })}
                       >
-                        Declare <Flag size={16} />
+                        Flip to call <Flag size={16} />
                       </button>
                     </>
                   ) : g.phase === "bury" ? (
@@ -1075,9 +1008,13 @@ export default function Home() {
                 </div>
               </div>
             )}
-            {g?.phase === "bidding" && myTurn && g.bidOptions.length > 0 && (
+            {g && isCalling && myTurn && (
               <div className="bid-hints">
-                <span>Possible declarations</span>
+                <span>
+                  {g.bidOptions.length
+                    ? "Valid calls — select one, then flip"
+                    : "No valid call yet. Keep watching the deal."}
+                </span>
                 {g.bidOptions
                   .filter(
                     (p, i, a) =>

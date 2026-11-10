@@ -1,6 +1,8 @@
 import { env } from "cloudflare:workers";
 import {
   createRoom,
+  createSharedTable,
+  SHARED_TABLE_CODE,
   updateRoom,
   viewRoom,
   exportRound,
@@ -55,10 +57,24 @@ export async function create(request: Request) {
 export async function read(code: string) {
   if (!/^[A-Z2-9]{8}$/.test(code))
     throw new Error("Enter an eight-character room code.");
-  const row = await db()
+  let row = await db()
     .prepare("SELECT state,version FROM rooms WHERE code = ?")
     .bind(code)
     .first<{ state: string; version: number }>();
+  if (!row && code === SHARED_TABLE_CODE) {
+    // A fixed primary key plus INSERT OR IGNORE makes simultaneous first visits safe.
+    const table = createSharedTable();
+    await db()
+      .prepare(
+        "INSERT OR IGNORE INTO rooms (code,state,version,updated_at) VALUES (?,?,0,?)",
+      )
+      .bind(code, JSON.stringify(table), Date.now())
+      .run();
+    row = await db()
+      .prepare("SELECT state,version FROM rooms WHERE code = ?")
+      .bind(code)
+      .first<{ state: string; version: number }>();
+  }
   if (!row) throw new Error("Table not found. Check the room code.");
   return { room: JSON.parse(row.state) as Room, version: row.version };
 }
