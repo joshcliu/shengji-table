@@ -125,6 +125,44 @@ try {
     v.seats.map((s) => s.name),
     seats,
   );
+  // Clear the waiting table after two players (including its leader) disconnect.
+  activeKeys = keys.slice(1, 3);
+  const cleanupDeadline = Date.now() + 22000;
+  do {
+    await pause(500);
+    v = await call(path, keys[1]);
+    assert(
+      Date.now() < cleanupDeadline,
+      "waiting-table disconnect detection timed out",
+    );
+  } while (!v.seats[0].disconnected || !v.seats[3].disconnected);
+  v = await call(path, keys[1], { type: "reset", version: v.version });
+  assert.equal(v.game, null);
+  assert.equal(v.host, true);
+  assert.equal(v.leaderSeat, 1);
+  assert.deepEqual(
+    v.seats.map((s) => s.kind),
+    ["heuristic", "human", "human", "heuristic"],
+  );
+  assert.deepEqual(
+    v.seats.slice(1, 3).map((s) => s.name),
+    seats.slice(1, 3),
+  );
+  assert.equal((await call(path, keys[0])).you, -1);
+  await call(
+    path,
+    keys[0],
+    { type: "ready", ready: true, version: v.version },
+    400,
+  );
+  v = await call(path, keys[0], {
+    type: "join",
+    name: "Rejoining player",
+    seat: 0,
+    version: v.version,
+  });
+  assert.equal(v.you, 0);
+  assert.equal(v.host, false);
   console.log(
     JSON.stringify({
       ok: true,
@@ -136,6 +174,7 @@ try {
         "same-seat reconnect and fresh turn timer",
         "hidden cards stay private",
         "non-leader reset preserves seats and requires fresh readiness",
+        "waiting-table reset clears disconnected players, releases seats, and hands off leadership",
       ],
     }),
   );

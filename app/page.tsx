@@ -215,11 +215,13 @@ function Rules({ close }: { close: () => void }) {
             Between rounds of that game, the leader can start the next round
             without another ready-up. Bots are always ready. Seat changes clear
             everyone's ready status. Any seated player can reset the game,
-            keeping seats and saved rounds and returning to the waiting table to
-            ready up again at level 2. Each human gets five minutes to bury the
-            bottom and one minute per card play. At expiry, the timer makes one
-            legal move automatically. Each new turn receives its full time
-            allowance.
+            keeping connected players and saved rounds, replacing disconnected
+            players with bots, and returning to the waiting table to ready up
+            again at level 2. If the leader was disconnected, the player who
+            reset becomes leader. Reset also works on the waiting table. Each
+            human gets five minutes to bury the bottom and one minute per card
+            play. At expiry, the timer makes one legal move automatically. Each
+            new turn receives its full time allowance.
           </dd>
           <dt>Saved games</dt>
           <dd>
@@ -272,7 +274,7 @@ export default function Home() {
     roomRef.current = v;
     setRoom(v);
     if (v.you < 0 || !v.game) setAutoplay(false);
-    if (v.you < 0 || !v.game) setResetPrompt(false);
+    if (v.you < 0 || previous?.game?.id !== v.game?.id) setResetPrompt(false);
     if (!v.host) setLeaderTarget("");
     if (lastVersion.current !== v.version) {
       const wasCalling =
@@ -747,7 +749,7 @@ export default function Home() {
                     Leave seat · bot takes over
                   </button>
                 )}
-                {you >= 0 && g && !resetPrompt && (
+                {you >= 0 && !resetPrompt && (
                   <button
                     className="game-reset-button"
                     disabled={busy}
@@ -757,13 +759,17 @@ export default function Home() {
                   </button>
                 )}
               </div>
-              {you >= 0 && g && resetPrompt && (
+              {you >= 0 && resetPrompt && (
                 <section className="reset-confirmation" role="alert">
-                  <strong>Reset this game?</strong>
+                  <strong>
+                    {g ? "Reset this game?" : "Reset this table?"}
+                  </strong>
                   <p>
-                    The unfinished hand will be discarded. Everyone keeps their
-                    seat, and saved rounds stay. Return to the waiting table,
-                    ready up, and let the leader start a fresh game at level 2.
+                    {g ? "The unfinished hand will be discarded. " : ""}
+                    Disconnected players will be replaced with bots. Connected
+                    players keep their seats, and saved rounds stay. If the
+                    leader is disconnected, you become leader. Everyone readies
+                    up again before starting a fresh game at level 2.
                   </p>
                   <div>
                     <button

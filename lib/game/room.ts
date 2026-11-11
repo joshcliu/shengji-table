@@ -348,6 +348,13 @@ export function updateRoom(
       throw new Error("The room leader must start a game first.");
     clearSeatSwaps(room);
     if (room.game?.phase === "complete") room.previous = room.game;
+    room.seats = room.seats.map((player, index) =>
+      player?.key !== key && isDisconnected(player, presence, now)
+        ? defaultBot(index)
+        : player,
+    );
+    // The reset requester is connected; hand them leadership if its holder was cleared.
+    if (seatFor(room, room.hostKey) < 0) room.hostKey = key;
     fillBotSeats(room);
     clearReadiness(room);
     // A restart also returns to the lobby: it must not bypass ready-up or leader-only start.

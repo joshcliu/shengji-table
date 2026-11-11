@@ -160,12 +160,11 @@ export async function post(request: Request, code: string) {
     return response({ error: "Table updated. Please try again." }, 409);
   const now = Date.now(),
     presence = await observePresence(room, key, now);
-  const offlineKeys =
-    body.type === "tick"
-      ? room.seats.flatMap((s) =>
-          isDisconnected(s, presence, now) && s?.key ? [s.key] : [],
-        )
-      : [];
+  const offlineKeys = ["tick", "reset", "restart"].includes(body.type)
+    ? room.seats.flatMap((s) =>
+        isDisconnected(s, presence, now) && s?.key ? [s.key] : [],
+      )
+    : [];
   const before = JSON.stringify(room);
   updateRoom(room, key, body as RoomAction, now, presence);
   const after = JSON.stringify(room);

@@ -1170,6 +1170,75 @@ test("disconnected players are covered during calling and keep private hands", (
   assert(room.seats.every((s) => s.kind === "human"));
 });
 
+test("reset and restart clear disconnected humans, preserve connected seats, and hand off an absent leader", () => {
+  for (const type of ["reset", "restart"]) {
+    const room = timedHumanRoom();
+    const archive = structuredClone(room.game);
+    room.previous = archive;
+    const presence = { host: 0, player1: 20000, player2: 19000, player3: 0 };
+    updateRoom(room, "player1", { type }, 20000, presence);
+    assert.equal(room.game, null);
+    assert.deepEqual(room.previous, archive);
+    assert.deepEqual(
+      room.seats.map((s) => s.kind),
+      ["heuristic", "human", "human", "heuristic"],
+    );
+    assert.deepEqual(
+      room.seats.map((s) => s.key),
+      [null, "player1", "player2", null],
+    );
+    assert.equal(room.hostKey, "player1");
+    assert.equal(viewRoom(room, "host", 0, 20000, presence).you, -1);
+    assert.equal(viewRoom(room, "player1", 0, 20000, presence).host, true);
+    assert.equal(viewRoom(room, "player1", 0, 20000, presence).allReady, false);
+    updateRoom(
+      room,
+      "replacement",
+      { type: "join", name: "New player", seat: 0 },
+      20001,
+    );
+    assert.equal(viewRoom(room, "replacement", 0).you, 0);
+    assert.throws(
+      () => updateRoom(room, "host", { type: "ready", ready: true }),
+      /Join/,
+    );
+  }
+});
+
+test("waiting-table reset clears offline seats and pending swaps but uses fresh presence", () => {
+  const room = createRoom("ABCDEFGH", "Joshua", "host");
+  for (let seat = 1; seat < 4; seat++)
+    updateRoom(room, `player${seat}`, {
+      type: "join",
+      name: `Player ${seat}`,
+      seat,
+    });
+  updateRoom(room, "player2", { type: "switch-seat", seat: 1 });
+  room.seats[0].botCover = true;
+  room.seats[3].botCover = true;
+  const presence = {
+    host: 20000,
+    player1: 20000,
+    player2: 5000,
+    player3: 5001,
+  };
+  updateRoom(room, "player1", { type: "reset" }, 20000, presence);
+  assert.equal(room.game, null);
+  assert.equal(room.hostKey, "host", "reconnected leader retains leadership");
+  assert.equal(
+    room.seats[2].kind,
+    "heuristic",
+    "15 seconds without a heartbeat is disconnected",
+  );
+  assert.equal(
+    room.seats[3].key,
+    "player3",
+    "a recent heartbeat overrides old bot-coverage state",
+  );
+  assert.deepEqual(viewRoom(room, "player1", 0).swapRequests, []);
+  assert.equal(room.seats.filter((s) => s.kind === "human").length, 3);
+});
+
 test("any seated player can reset, but a restart requires everyone to ready up again", () => {
   const room = timedHumanRoom();
   const seats = JSON.stringify(room.seats);
