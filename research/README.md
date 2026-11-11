@@ -9,6 +9,7 @@ From the repository root, with Node 22.16+:
 ```sh
 npm run test:inference
 npm run research:inference
+npm run research:pairs
 # Machine-readable results (use --silent to omit npm's banner):
 npm run --silent research:inference -- --json
 ```
@@ -18,6 +19,8 @@ npm run --silent research:inference -- --json
 ```sh
 npm run --silent research:inference -- --json > research/results/exact-smoke.json
 ```
+
+For cases where pair evidence changes the prediction, see [PAIR_COMPARISON.md](PAIR_COMPARISON.md): eight informative scenarios, three negative controls, exact deal counts, selected probability queries, and Brier scores averaged over every legal hidden deal. Complete observations and results are in [results/pair-evidence.json](results/pair-evidence.json).
 
 ## What each model knows
 
@@ -87,4 +90,4 @@ Aggregate scores are weighted by the number of queries. Completed games with no 
 
 The current 24 generated cases contain five pair-lead histories, but the pair constraints do not further reduce their suit-consistent supports; the explicit broken-pair fixture does distinguish those models. These are correctness and smoke tests, not evidence about human cognition or comparative strength. Moreover, the scenario generator has an action policy while the inference models deliberately ignore action-choice likelihoods. Do not interpret this batch as a calibration guarantee or tune the model on these fixtures.
 
-Next steps are a deliberately designed collection of informative suit/pair scenarios for the human pilot, a sampler checked against this exact reference, and then a separate action-selection layer (rollouts or an LLM receiving these beliefs).
+The deliberately designed [pair comparison](PAIR_COMPARISON.md) now supplements this random batch. Next steps are reviewing these scenarios for a human pilot, adding independent held-out cases, building a sampler checked against this exact reference, and then adding a separate action-selection layer (rollouts or an LLM receiving these beliefs).

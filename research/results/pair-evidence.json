@@ -1,0 +1,1156 @@
+{
+  "profile": "fixed-trump-singles-pairs-no-bottom-v1",
+  "evaluation": "Exact expectation over uniformly weighted full-rule-consistent physical deals; query-weighted across cases. This reference assumption favors the full-rule model by construction and is not a human or gameplay result.",
+  "results": [
+    {
+      "id": "matching-copies",
+      "name": "Broken pair follow rules out matching copies",
+      "group": "pair-evidence",
+      "explanation": "Seat 1 follows 3♠3♠ with 4♠5♠, so it cannot still hold the other 4♠ or 5♠.",
+      "observation": {
+        "deck": [
+          2,
+          3,
+          80,
+          4,
+          6,
+          28,
+          5,
+          54,
+          56,
+          7,
+          30,
+          82
+        ],
+        "trump": {
+          "suit": "C",
+          "rank": 2
+        },
+        "observer": 0,
+        "hand": [
+          80
+        ],
+        "handSizes": [
+          1,
+          1,
+          3,
+          3
+        ],
+        "history": [
+          [
+            {
+              "seat": 0,
+              "cards": [
+                2,
+                3
+              ]
+            },
+            {
+              "seat": 1,
+              "cards": [
+                4,
+                6
+              ]
+            }
+          ]
+        ]
+      },
+      "pairDealsRemoved": 40,
+      "pairFractionRemoved": 0.2857142857142857,
+      "models": {
+        "frequency": {
+          "consistentDeals": 140,
+          "queries": 21,
+          "presenceBrier": 0.20408163265306123,
+          "countBrier": 0.40816326530612235
+        },
+        "suit": {
+          "consistentDeals": 140,
+          "queries": 21,
+          "presenceBrier": 0.20408163265306123,
+          "countBrier": 0.40816326530612235
+        },
+        "suit-pair": {
+          "consistentDeals": 100,
+          "queries": 21,
+          "presenceBrier": 0.2000000000000001,
+          "countBrier": 0.4000000000000001
+        }
+      },
+      "focus": [
+        {
+          "label": "Seat 1 holds the remaining 4♠",
+          "seat": 1,
+          "face": 2,
+          "event": "present",
+          "probabilities": {
+            "frequency": 0.14285714285714285,
+            "suit": 0.14285714285714285,
+            "suit-pair": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "unplayed-pairs",
+      "name": "Unplayed pairs must be split",
+      "group": "pair-evidence",
+      "explanation": "After 4♠5♠ follows a pair, seat 1 may hold one 6♠ or one 7♠, but not both copies of either face. Suit following alone cannot exclude those pairs.",
+      "observation": {
+        "deck": [
+          80,
+          82,
+          28,
+          54,
+          8,
+          9,
+          30,
+          56,
+          10,
+          11,
+          32,
+          58,
+          2,
+          3,
+          4,
+          6
+        ],
+        "observer": 0,
+        "hand": [
+          80,
+          82
+        ],
+        "handSizes": [
+          2,
+          2,
+          4,
+          4
+        ],
+        "trump": {
+          "suit": "C",
+          "rank": 2
+        },
+        "history": [
+          [
+            {
+              "seat": 0,
+              "cards": [
+                2,
+                3
+              ]
+            },
+            {
+              "seat": 1,
+              "cards": [
+                4,
+                6
+              ]
+            }
+          ]
+        ]
+      },
+      "pairDealsRemoved": 140,
+      "pairFractionRemoved": 0.0444444444444444,
+      "models": {
+        "frequency": {
+          "consistentDeals": 3150,
+          "queries": 24,
+          "presenceBrier": 0.21673242825697603,
+          "countBrier": 0.4579582461753004
+        },
+        "suit": {
+          "consistentDeals": 3150,
+          "queries": 24,
+          "presenceBrier": 0.21673242825697603,
+          "countBrier": 0.4579582461753004
+        },
+        "suit-pair": {
+          "consistentDeals": 3010,
+          "queries": 24,
+          "presenceBrier": 0.21667025382354124,
+          "countBrier": 0.4577773240177628
+        }
+      },
+      "focus": [
+        {
+          "label": "Seat 1 has a pair of 6♠",
+          "seat": 1,
+          "face": 4,
+          "event": "pair",
+          "probabilities": {
+            "frequency": 0.022222222222222223,
+            "suit": 0.022222222222222223,
+            "suit-pair": 0
+          }
+        },
+        {
+          "label": "Seat 1 has at least one 6♠",
+          "seat": 1,
+          "face": 4,
+          "event": "present",
+          "probabilities": {
+            "frequency": 0.37777777777777777,
+            "suit": 0.37777777777777777,
+            "suit-pair": 0.37209302325581395
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-followers",
+      "name": "Pair evidence from two followers",
+      "group": "pair-evidence",
+      "explanation": "Seats 1 and 2 both break the led pair. Seat 1 cannot hold the remaining 4♠; seat 2 cannot hold the remaining 6♠. Their exclusions interact through hand capacities.",
+      "observation": {
+        "deck": [
+          80,
+          28,
+          30,
+          5,
+          9,
+          54,
+          2,
+          3,
+          4,
+          6,
+          8,
+          10
+        ],
+        "observer": 0,
+        "hand": [
+          80
+        ],
+        "handSizes": [
+          1,
+          1,
+          1,
+          3
+        ],
+        "trump": {
+          "suit": "C",
+          "rank": 2
+        },
+        "history": [
+          [
+            {
+              "seat": 0,
+              "cards": [
+                2,
+                3
+              ]
+            },
+            {
+              "seat": 1,
+              "cards": [
+                4,
+                6
+              ]
+            },
+            {
+              "seat": 2,
+              "cards": [
+                8,
+                10
+              ]
+            }
+          ]
+        ]
+      },
+      "pairDealsRemoved": 7,
+      "pairFractionRemoved": 0.35,
+      "models": {
+        "frequency": {
+          "consistentDeals": 20,
+          "queries": 15,
+          "presenceBrier": 0.18666666666666665,
+          "countBrier": 0.3733333333333333
+        },
+        "suit": {
+          "consistentDeals": 20,
+          "queries": 15,
+          "presenceBrier": 0.18666666666666665,
+          "countBrier": 0.3733333333333333
+        },
+        "suit-pair": {
+          "consistentDeals": 13,
+          "queries": 15,
+          "presenceBrier": 0.17751479289940827,
+          "countBrier": 0.35502958579881655
+        }
+      },
+      "focus": [
+        {
+          "label": "Seat 1 holds the remaining 4♠",
+          "seat": 1,
+          "face": 2,
+          "event": "present",
+          "probabilities": {
+            "frequency": 0.2,
+            "suit": 0.2,
+            "suit-pair": 0
+          }
+        },
+        {
+          "label": "Seat 2 holds the remaining 6♠",
+          "seat": 2,
+          "face": 4,
+          "event": "present",
+          "probabilities": {
+            "frequency": 0.2,
+            "suit": 0.2,
+            "suit-pair": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "void-and-pair",
+      "name": "A suit void plus a broken pair",
+      "group": "pair-evidence",
+      "explanation": "Seat 2's off-suit response rules out spades. Separately, seat 1's broken pair rules out the matching 4♠. All three models differ.",
+      "observation": {
+        "deck": [
+          80,
+          28,
+          32,
+          5,
+          8,
+          56,
+          2,
+          3,
+          4,
+          6,
+          30,
+          54
+        ],
+        "observer": 0,
+        "hand": [
+          80
+        ],
+        "handSizes": [
+          1,
+          1,
+          1,
+          3
+        ],
+        "trump": {
+          "suit": "C",
+          "rank": 2
+        },
+        "history": [
+          [
+            {
+              "seat": 0,
+              "cards": [
+                2,
+                3
+              ]
+            },
+            {
+              "seat": 1,
+              "cards": [
+                4,
+                6
+              ]
+            },
+            {
+              "seat": 2,
+              "cards": [
+                30,
+                54
+              ]
+            }
+          ]
+        ]
+      },
+      "pairDealsRemoved": 3,
+      "pairFractionRemoved": 0.25,
+      "models": {
+        "frequency": {
+          "consistentDeals": 20,
+          "queries": 15,
+          "presenceBrier": 0.1866666666666667,
+          "countBrier": 0.3733333333333334
+        },
+        "suit": {
+          "consistentDeals": 12,
+          "queries": 15,
+          "presenceBrier": 0.16851851851851854,
+          "countBrier": 0.3370370370370371
+        },
+        "suit-pair": {
+          "consistentDeals": 9,
+          "queries": 15,
+          "presenceBrier": 0.1580246913580247,
+          "countBrier": 0.3160493827160494
+        }
+      },
+      "focus": [
+        {
+          "label": "Seat 1 holds the remaining 4♠",
+          "seat": 1,
+          "face": 2,
+          "event": "present",
+          "probabilities": {
+            "frequency": 0.2,
+            "suit": 0.25,
+            "suit-pair": 0
+          }
+        },
+        {
+          "label": "Seat 2 holds the remaining 4♠",
+          "seat": 2,
+          "face": 2,
+          "event": "present",
+          "probabilities": {
+            "frequency": 0.2,
+            "suit": 0,
+            "suit-pair": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "mixed-trump",
+      "name": "Different level suits are not a pair",
+      "group": "pair-evidence",
+      "explanation": "2♠ and 2♥ both follow the trump suit, but are different faces. After following 3♣3♣ with them, seat 1 cannot hold either matching level copy.",
+      "observation": {
+        "deck": [
+          54,
+          56,
+          1,
+          82,
+          104,
+          27,
+          84,
+          106,
+          80,
+          81,
+          0,
+          26
+        ],
+        "observer": 0,
+        "hand": [
+          54
+        ],
+        "handSizes": [
+          1,
+          1,
+          3,
+          3
+        ],
+        "trump": {
+          "suit": "C",
+          "rank": 2
+        },
+        "history": [
+          [
+            {
+              "seat": 0,
+              "cards": [
+                80,
+                81
+              ]
+            },
+            {
+              "seat": 1,
+              "cards": [
+                0,
+                26
+              ]
+            }
+          ]
+        ]
+      },
+      "pairDealsRemoved": 40,
+      "pairFractionRemoved": 0.2857142857142857,
+      "models": {
+        "frequency": {
+          "consistentDeals": 140,
+          "queries": 21,
+          "presenceBrier": 0.20408163265306123,
+          "countBrier": 0.40816326530612235
+        },
+        "suit": {
+          "consistentDeals": 140,
+          "queries": 21,
+          "presenceBrier": 0.20408163265306123,
+          "countBrier": 0.40816326530612235
+        },
+        "suit-pair": {
+          "consistentDeals": 100,
+          "queries": 21,
+          "presenceBrier": 0.2000000000000001,
+          "countBrier": 0.4000000000000001
+        }
+      },
+      "focus": [
+        {
+          "label": "Seat 1 holds the remaining 2♠",
+          "seat": 1,
+          "face": 0,
+          "event": "present",
+          "probabilities": {
+            "frequency": 0.14285714285714285,
+            "suit": 0.14285714285714285,
+            "suit-pair": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-trump-jokers",
+      "name": "Joker pair with no declared trump suit",
+      "group": "pair-evidence",
+      "explanation": "With no declared trump suit, level cards and jokers still share the effective trump suit. Two different level faces do not satisfy an available pair obligation.",
+      "observation": {
+        "deck": [
+          80,
+          28,
+          1,
+          54,
+          56,
+          27,
+          82,
+          30,
+          104,
+          105,
+          0,
+          26
+        ],
+        "observer": 0,
+        "hand": [
+          80
+        ],
+        "handSizes": [
+          1,
+          1,
+          3,
+          3
+        ],
+        "trump": {
+          "suit": null,
+          "rank": 2
+        },
+        "history": [
+          [
+            {
+              "seat": 0,
+              "cards": [
+                104,
+                105
+              ]
+            },
+            {
+              "seat": 1,
+              "cards": [
+                0,
+                26
+              ]
+            }
+          ]
+        ]
+      },
+      "pairDealsRemoved": 40,
+      "pairFractionRemoved": 0.2857142857142857,
+      "models": {
+        "frequency": {
+          "consistentDeals": 140,
+          "queries": 21,
+          "presenceBrier": 0.20408163265306123,
+          "countBrier": 0.40816326530612235
+        },
+        "suit": {
+          "consistentDeals": 140,
+          "queries": 21,
+          "presenceBrier": 0.20408163265306123,
+          "countBrier": 0.40816326530612235
+        },
+        "suit-pair": {
+          "consistentDeals": 100,
+          "queries": 21,
+          "presenceBrier": 0.2000000000000001,
+          "countBrier": 0.4000000000000001
+        }
+      },
+      "focus": [
+        {
+          "label": "Seat 1 holds the remaining 2♥",
+          "seat": 1,
+          "face": 13,
+          "event": "present",
+          "probabilities": {
+            "frequency": 0.14285714285714285,
+            "suit": 0.14285714285714285,
+            "suit-pair": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "spent-copy",
+      "name": "A spent copy and a still-hidden copy",
+      "group": "pair-evidence",
+      "explanation": "Seat 1 played one 4♠ in the preceding trick, so its later 4♠5♠ response is legal. The still-hidden matching 5♠ is excluded; the already-spent 4♠ creates no obligation.",
+      "observation": {
+        "deck": [
+          80,
+          54,
+          7,
+          56,
+          58,
+          8,
+          82,
+          84,
+          38,
+          5,
+          28,
+          30,
+          2,
+          3,
+          4,
+          6
+        ],
+        "observer": 0,
+        "hand": [
+          80
+        ],
+        "handSizes": [
+          1,
+          1,
+          3,
+          3
+        ],
+        "trump": {
+          "suit": "C",
+          "rank": 2
+        },
+        "history": [
+          [
+            {
+              "seat": 0,
+              "cards": [
+                38
+              ]
+            },
+            {
+              "seat": 1,
+              "cards": [
+                5
+              ]
+            },
+            {
+              "seat": 2,
+              "cards": [
+                28
+              ]
+            },
+            {
+              "seat": 3,
+              "cards": [
+                30
+              ]
+            }
+          ],
+          [
+            {
+              "seat": 0,
+              "cards": [
+                2,
+                3
+              ]
+            },
+            {
+              "seat": 1,
+              "cards": [
+                4,
+                6
+              ]
+            }
+          ]
+        ]
+      },
+      "pairDealsRemoved": 20,
+      "pairFractionRemoved": 0.1428571428571429,
+      "models": {
+        "frequency": {
+          "consistentDeals": 140,
+          "queries": 21,
+          "presenceBrier": 0.20408163265306115,
+          "countBrier": 0.40816326530612235
+        },
+        "suit": {
+          "consistentDeals": 140,
+          "queries": 21,
+          "presenceBrier": 0.20408163265306115,
+          "countBrier": 0.40816326530612235
+        },
+        "suit-pair": {
+          "consistentDeals": 120,
+          "queries": 21,
+          "presenceBrier": 0.2023809523809523,
+          "countBrier": 0.4047619047619046
+        }
+      },
+      "focus": [
+        {
+          "label": "Seat 1 holds the remaining 5♠",
+          "seat": 1,
+          "face": 3,
+          "event": "present",
+          "probabilities": {
+            "frequency": 0.14285714285714285,
+            "suit": 0.14285714285714285,
+            "suit-pair": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-trick-deduction",
+      "name": "Combined history forces a card's owner",
+      "group": "pair-evidence",
+      "explanation": "In the first trick, seat 1 breaks a spade pair and seat 3 reveals a spade void. After three plays of the next trick, the remaining 4♠ must be at seat 2.",
+      "observation": {
+        "deck": [
+          80,
+          82,
+          60,
+          5,
+          32,
+          2,
+          3,
+          4,
+          6,
+          8,
+          9,
+          28,
+          30,
+          54,
+          56,
+          58
+        ],
+        "observer": 0,
+        "hand": [
+          80
+        ],
+        "handSizes": [
+          1,
+          2,
+          1,
+          1
+        ],
+        "trump": {
+          "suit": "C",
+          "rank": 2
+        },
+        "history": [
+          [
+            {
+              "seat": 0,
+              "cards": [
+                2,
+                3
+              ]
+            },
+            {
+              "seat": 1,
+              "cards": [
+                4,
+                6
+              ]
+            },
+            {
+              "seat": 2,
+              "cards": [
+                8,
+                9
+              ]
+            },
+            {
+              "seat": 3,
+              "cards": [
+                28,
+                30
+              ]
+            }
+          ],
+          [
+            {
+              "seat": 2,
+              "cards": [
+                54
+              ]
+            },
+            {
+              "seat": 3,
+              "cards": [
+                56
+              ]
+            },
+            {
+              "seat": 0,
+              "cards": [
+                58
+              ]
+            }
+          ]
+        ]
+      },
+      "pairDealsRemoved": 6,
+      "pairFractionRemoved": 0.6666666666666667,
+      "models": {
+        "frequency": {
+          "consistentDeals": 12,
+          "queries": 12,
+          "presenceBrier": 0.20833333333333334,
+          "countBrier": 0.4166666666666667
+        },
+        "suit": {
+          "consistentDeals": 9,
+          "queries": 12,
+          "presenceBrier": 0.2098765432098765,
+          "countBrier": 0.4197530864197532
+        },
+        "suit-pair": {
+          "consistentDeals": 3,
+          "queries": 12,
+          "presenceBrier": 0.11111111111111112,
+          "countBrier": 0.22222222222222224
+        }
+      },
+      "focus": [
+        {
+          "label": "Seat 2 holds the remaining 4♠",
+          "seat": 2,
+          "face": 2,
+          "event": "present",
+          "probabilities": {
+            "frequency": 0.25,
+            "suit": 0.3333333333333333,
+            "suit-pair": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "control-pair-followed",
+      "name": "Control: a pair was followed",
+      "group": "control",
+      "explanation": "Following with 4♠4♠ satisfies the pair obligation. It does not imply that seat 1 lacks another spade pair; the models do not infer strategic preferences.",
+      "observation": {
+        "deck": [
+          80,
+          82,
+          28,
+          54,
+          6,
+          7,
+          30,
+          56,
+          8,
+          9,
+          32,
+          58,
+          2,
+          3,
+          4,
+          5
+        ],
+        "observer": 0,
+        "hand": [
+          80,
+          82
+        ],
+        "handSizes": [
+          2,
+          2,
+          4,
+          4
+        ],
+        "trump": {
+          "suit": "C",
+          "rank": 2
+        },
+        "history": [
+          [
+            {
+              "seat": 0,
+              "cards": [
+                2,
+                3
+              ]
+            },
+            {
+              "seat": 1,
+              "cards": [
+                4,
+                5
+              ]
+            }
+          ]
+        ]
+      },
+      "pairDealsRemoved": 0,
+      "pairFractionRemoved": 0,
+      "models": {
+        "frequency": {
+          "consistentDeals": 3150,
+          "queries": 24,
+          "presenceBrier": 0.21662551440329228,
+          "countBrier": 0.4582716049382718
+        },
+        "suit": {
+          "consistentDeals": 3150,
+          "queries": 24,
+          "presenceBrier": 0.21662551440329228,
+          "countBrier": 0.4582716049382718
+        },
+        "suit-pair": {
+          "consistentDeals": 3150,
+          "queries": 24,
+          "presenceBrier": 0.21662551440329228,
+          "countBrier": 0.4582716049382718
+        }
+      },
+      "focus": [
+        {
+          "label": "Seat 1 has a pair of 5♠",
+          "seat": 1,
+          "face": 3,
+          "event": "pair",
+          "probabilities": {
+            "frequency": 0.022222222222222223,
+            "suit": 0.022222222222222223,
+            "suit-pair": 0.022222222222222223
+          }
+        }
+      ]
+    },
+    {
+      "id": "control-single",
+      "name": "Control: singles impose no pair obligation",
+      "group": "control",
+      "explanation": "A single spade response can be played while holding another spade pair. Pair constraints should add nothing.",
+      "observation": {
+        "deck": [
+          80,
+          82,
+          6,
+          7,
+          28,
+          54,
+          56,
+          30,
+          58,
+          60,
+          2,
+          4
+        ],
+        "observer": 0,
+        "hand": [
+          80,
+          82
+        ],
+        "handSizes": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "trump": {
+          "suit": "C",
+          "rank": 2
+        },
+        "history": [
+          [
+            {
+              "seat": 0,
+              "cards": [
+                2
+              ]
+            },
+            {
+              "seat": 1,
+              "cards": [
+                4
+              ]
+            }
+          ]
+        ]
+      },
+      "pairDealsRemoved": 0,
+      "pairFractionRemoved": 0,
+      "models": {
+        "frequency": {
+          "consistentDeals": 560,
+          "queries": 21,
+          "presenceBrier": 0.22120991253644315,
+          "countBrier": 0.45481049562682213
+        },
+        "suit": {
+          "consistentDeals": 560,
+          "queries": 21,
+          "presenceBrier": 0.22120991253644315,
+          "countBrier": 0.45481049562682213
+        },
+        "suit-pair": {
+          "consistentDeals": 560,
+          "queries": 21,
+          "presenceBrier": 0.22120991253644315,
+          "countBrier": 0.45481049562682213
+        }
+      },
+      "focus": [
+        {
+          "label": "Seat 1 has a pair of 5♠",
+          "seat": 1,
+          "face": 3,
+          "event": "pair",
+          "probabilities": {
+            "frequency": 0.03571428571428571,
+            "suit": 0.03571428571428571,
+            "suit-pair": 0.03571428571428571
+          }
+        }
+      ]
+    },
+    {
+      "id": "control-partial-suit",
+      "name": "Control: suit evidence already rules out pairs",
+      "group": "control",
+      "explanation": "Seat 1 contributes only one spade to a two-card lead. Suit following already proves it has no remaining spades, so the pair constraint is redundant.",
+      "observation": {
+        "deck": [
+          80,
+          82,
+          54,
+          56,
+          6,
+          7,
+          30,
+          32,
+          34,
+          58,
+          60,
+          84,
+          2,
+          3,
+          4,
+          28
+        ],
+        "observer": 0,
+        "hand": [
+          80,
+          82
+        ],
+        "handSizes": [
+          2,
+          2,
+          4,
+          4
+        ],
+        "trump": {
+          "suit": "C",
+          "rank": 2
+        },
+        "history": [
+          [
+            {
+              "seat": 0,
+              "cards": [
+                2,
+                3
+              ]
+            },
+            {
+              "seat": 1,
+              "cards": [
+                4,
+                28
+              ]
+            }
+          ]
+        ]
+      },
+      "pairDealsRemoved": 0,
+      "pairFractionRemoved": 0,
+      "models": {
+        "frequency": {
+          "consistentDeals": 3150,
+          "queries": 27,
+          "presenceBrier": 0.21436279312822532,
+          "countBrier": 0.4458240250832845
+        },
+        "suit": {
+          "consistentDeals": 1960,
+          "queries": 27,
+          "presenceBrier": 0.20691609977324263,
+          "countBrier": 0.43197278911564624
+        },
+        "suit-pair": {
+          "consistentDeals": 1960,
+          "queries": 27,
+          "presenceBrier": 0.20691609977324263,
+          "countBrier": 0.43197278911564624
+        }
+      },
+      "focus": [
+        {
+          "label": "Seat 1 has a pair of 5♠",
+          "seat": 1,
+          "face": 3,
+          "event": "pair",
+          "probabilities": {
+            "frequency": 0.022222222222222223,
+            "suit": 0,
+            "suit-pair": 0
+          }
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "pair-evidence": {
+      "frequency": {
+        "scenarios": 8,
+        "queries": 150,
+        "expectedPresenceBrier": 0.20296290280683044,
+        "expectedCountBrier": 0.40984474795947656
+      },
+      "suit": {
+        "scenarios": 8,
+        "queries": 150,
+        "expectedPresenceBrier": 0.20127154478213907,
+        "expectedCountBrier": 0.4064620319100939
+      },
+      "suit-pair": {
+        "scenarios": 8,
+        "queries": 150,
+        "expectedPresenceBrier": 0.18944341125973213,
+        "expectedCountBrier": 0.3827967131387731
+      }
+    },
+    "control": {
+      "frequency": {
+        "scenarios": 3,
+        "queries": 72,
+        "expectedPresenceBrier": 0.21711411004731118,
+        "expectedCountBrier": 0.45259427227681204
+      },
+      "suit": {
+        "scenarios": 3,
+        "queries": 72,
+        "expectedPresenceBrier": 0.21432160003919265,
+        "expectedCountBrier": 0.44740005878894773
+      },
+      "suit-pair": {
+        "scenarios": 3,
+        "queries": 72,
+        "expectedPresenceBrier": 0.21432160003919265,
+        "expectedCountBrier": 0.44740005878894773
+      }
+    }
+  }
+}

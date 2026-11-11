@@ -50,6 +50,8 @@ D1 persists active rooms and completed rounds. The Export games button downloads
 
 The heuristic bot uses only its own hand and public game state. The random bot samples a constructed set of legal candidates, **not uniformly from every legal action**. Both are starter opponents; neither is a research-strength solver. Suggestions and autoplay currently remain available, so these casual games should not yet be treated as a controlled human experiment. Experiment mode should disable assistance and assign conditions explicitly.
 
+Run `npm run research:pairs` for eight designed cases where pair constraints add information and three negative controls. [The comparison report](research/PAIR_COMPARISON.md) includes exact deal counts, probability examples, and expected Brier scores across every legal hidden deal under the uniform-deal reference assumption.
+
 ## Hosting
 
 The app uses React/Vinext, a Cloudflare Worker, and D1 through Sites. `.openai/hosting.json` identifies the hosted project and DB binding. Sites builds and provisions hosted migrations. Local migrations use a separate database under ignored `.wrangler/` state. The repository is portable source; a standalone Cloudflare deployment would need its own resource configuration.
