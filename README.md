@@ -20,6 +20,7 @@ Read [RULES.md](RULES.md) before playing. This is a full-deck variant, with live
 ## Structure
 
 - `lib/game/engine.ts`: deterministic cards, declarations, follow validation, tricks, scoring, levels, and bot policy. No UI or database dependency.
+- `lib/inference/`: exact frequency, suit-only, and suit-plus-pair hidden-hand models, with reduced-hand scenario generation. See [research/README.md](research/README.md) for assumptions, API, and evaluation.
 - `lib/game/room.ts`: seats, leader permissions, state transitions, redacted player/spectator projections, replay export.
 - `lib/rooms-server.ts`, `app/api/table/`, and `app/api/rooms/`: D1 persistence and optimistic concurrency. Every mutation includes the last observed version; conflicting moves return 409.
 - `app/page.tsx`, `app/globals.css`: responsive React shared table, reconnect, turn controls, trick history, and downloads.
@@ -45,7 +46,7 @@ Updates poll every half second. A server clock reveals one card per player each 
 
 **Reset game** is available to every seated player and asks for confirmation. It ends the current game, keeps connected players, replaces disconnected players with bots, and returns to **Start game** at level 2. It is also available on the waiting table. If the leader is cleared, the reset requester becomes leader. Completed archives remain available; an abandoned partial round is not counted as a completed game.
 
-D1 persists active rooms and completed rounds. The Export games button downloads all completed rounds for that room as JSON, with initial hands, original/final bottom, declaration history, timestamped actions, scores, and the exact rules version. No Bayesian inference or LLM calls are implemented yet.
+D1 persists active rooms and completed rounds. The Export games button downloads all completed rounds for that room as JSON, with initial hands, original/final bottom, declaration history, timestamped actions, scores, and the exact rules version. Three offline hidden-hand inference models are implemented for the proposal's reduced-hand profile; run `npm run research:inference` to compare them by exact enumeration. They are not yet connected to the live bots, and no LLM calls are implemented.
 
 The heuristic bot uses only its own hand and public game state. The random bot samples a constructed set of legal candidates, **not uniformly from every legal action**. Both are starter opponents; neither is a research-strength solver. Suggestions and autoplay currently remain available, so these casual games should not yet be treated as a controlled human experiment. Experiment mode should disable assistance and assign conditions explicitly.
 
@@ -59,7 +60,7 @@ The hosted Site is public and supports anonymous play. Share its root URL. Histo
 
 1. Review the chosen rule profile with experienced players and add fixtures for their edge cases.
 2. Add an unassisted experiment mode with explicit player consent and condition metadata.
-3. Build constraint inference against replayed public observations; never hand initial hidden deals to agents.
+3. Extend the exact reduced-hand inference reference to a scalable sampler and a full-game observation adapter; never hand initial hidden deals to agents.
 4. Add a bot-provider interface for Python inference and LLM selection, then compare on matched deals.
 
 AI assistance was used to implement this initial application and tests. Project authors should review the engine and document their use as required by the course. This README is engineering documentation, not a submitted project writeup.

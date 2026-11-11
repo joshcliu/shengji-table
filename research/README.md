@@ -1,0 +1,90 @@
+# Exact hidden-hand inference
+
+This is the first implementation of the three models in the 9.66 proposal. It is an offline library and reproducible small-hand test harness. The live website still uses its existing heuristic/random bots; these beliefs are not yet used to select actions.
+
+## Run
+
+From the repository root, with Node 22.16+:
+
+```sh
+npm run test:inference
+npm run research:inference
+# Machine-readable results (use --silent to omit npm's banner):
+npm run --silent research:inference -- --json
+```
+
+`npm test` also includes the inference tests. A checked-in run is in [results/exact-smoke.json](results/exact-smoke.json). Regenerate it with:
+
+```sh
+npm run --silent research:inference -- --json > research/results/exact-smoke.json
+```
+
+## What each model knows
+
+All three receive the observer's current hand, the reduced deck, every public play since the deal, current hand sizes, and fixed trump. None receives the other players' hands. Public plays identify cards that belonged to their player, but action selection is otherwise treated only as a constraint.
+
+| Model key | Additional constraints on a candidate hidden deal |
+| --- | --- |
+| `frequency` | None beyond known cards and hand capacities. Ignores suit/pair evidence. |
+| `suit` | Every follower played as many cards of the led **effective suit** as their hand allowed. |
+| `suit-pair` | The suit constraints, plus following a pair with an identical pair when one was available in that suit. |
+
+Let `D` be an allocation of the remaining unseen physical cards. The baseline is uniform over allocations satisfying known ownership and hand sizes. Each constrained model has probability proportional to that prior times an indicator that **all** its history constraints hold. Every accepted physical deal has equal weight; there is no learned policy, softmax rationality parameter, or action-choice likelihood.
+
+The baseline's individual-card marginal is simply `player's remaining hand size / number of unseen cards`. Enumeration also preserves correlations, so pair probabilities are not products of individual-card probabilities. Two copies of a face are physically distinct during enumeration: count patterns with more realizations receive more mass. For example, taking two cards from six unseen cards containing a particular pair gives probabilities `[6/15, 8/15, 1/15]` of holding 0, 1, or 2 copies.
+
+## Scope and input contract
+
+The research profile is `fixed-trump-singles-pairs-no-bottom-v1`:
+
+- Four seats, initially equal reduced hands, fixed trump; the deck is an explicitly supplied subset of the engine's physical IDs `0..107`.
+- Single and identical-pair leads. Followers obey the existing engine's effective-suit and pair-priority rules. Jokers, level cards of every suit, and the declared trump suit all belong to the same effective suit.
+- No bidding, dealing-time inference, bottom, tractors, mixed throws, or hidden transfers. These need an explicit future observation adapter/profile; do not feed full website exports directly into this API.
+- History starts with the first play after the deal, in chronological trick order. Only the final trick may be incomplete. Turn order, trick winners, unique cards, and hand accounting are checked.
+- `hand` and `handSizes` describe **current**, unplayed cards. `history` contains all cards already played. The input does not include hidden ground truth.
+
+For each candidate current deal, the implementation undoes the history, restoring cards to their owner before checking that decision. This matters when someone reveals a card later: they also held it at an earlier decision unless they had already played it then. A card played before a pair lead does not create a pair obligation afterwards.
+
+```ts
+import { compareModelsExact, scoreHiddenFaces } from "../lib/inference/exact.ts";
+import { referenceScenarios } from "../lib/inference/scenarios.ts";
+
+const scenario = referenceScenarios()[2];
+const results = compareModelsExact(scenario.observation);
+const posterior = results["suit-pair"];
+// posterior.consistentDeals === 100 (baseline: 140)
+// cardOwnership[physicalCard][seat] is an ownership marginal.
+// faceCounts[face][seat] is [P(0 copies), P(1 copy), P(2 copies)].
+const score = scoreHiddenFaces(scenario.observation, posterior, scenario.truth);
+```
+
+`inferExact(observation, model)` computes one model. `compareModelsExact` computes all three in one enumeration. `enumerateConsistentDeals` yields separate copies of the accepted current deals for debugging and future rollout experiments. These are beliefs about hands, not playing policies.
+
+Before traversal, exact integer arithmetic computes the number of unconstrained allocations, `U! / product(handSize!)` over hidden seats. The default limit is one million candidates. Exceeding `maxDeals` raises `EnumerationLimitError` before traversing; no truncated distribution is labeled exact. A model with no surviving deals raises `InconsistentObservationError` rather than inventing probabilities (the raw enumeration generator simply yields no deals). Enumeration is a small-case reference, not a full-deck inference algorithm.
+
+## Verification and evaluation
+
+Three fixtures have hand-computable answers:
+
+| Observation | Frequency deals | Suit deals | Suit + pair deals |
+| --- | ---: | ---: | ---: |
+| No history, one card per player | 6 | 6 | 6 |
+| A player follows a spade with a heart | 30 | 24 | 24 |
+| A player follows a spade pair with two different spades | 140 | 140 | 100 |
+
+In the void fixture, the relevant spade's ownership probability at the follower falls from `1/5` to `0`. In the broken-pair fixture, each matching copy's ownership probability falls from `1/7` to `0` only in the pair model.
+
+Tests compare the enumerator against an independent permutation-and-deduplication oracle. They also replay **every** candidate deal from 24 generated histories forward through the existing engine's follow validator, comparing the resulting legal-deal set with the inference module's reverse-history filter. Other checks cover physical-copy weights, trump grouping, past/future card evidence, true-deal inclusion, probability/hand-size conservation, malformed observations, and enumeration limits.
+
+The demo uses seeds 966–989, four cards per seat, and 4–6 public plays, rotating the observer. Half use uniformly selected legal actions; half prefer pair leads when available to exercise more pair histories. Only the acting player's own hand is consulted by the action generator. Ground-truth remaining hands are stored separately from the observation and used only for scoring after inference.
+
+We score every hidden seat × face with at least one unseen copy:
+
+- **Presence Brier:** mean squared error of `P(at least one copy)` against the binary truth. Range 0–1.
+- **Count Brier:** mean sum of squared errors across the categorical outcomes 0/1/2 copies. Range 0–2; it is not divided by three.
+
+Aggregate scores are weighted by the number of queries. Completed games with no unknown cards return null scores, not a misleading zero-error evaluation. Fully observed faces are excluded. The demo prints the fixture counts and generated-scenario scores separately.
+
+The current 24 generated cases contain five pair-lead histories, but the pair constraints do not further reduce their suit-consistent supports; the explicit broken-pair fixture does distinguish those models. These are correctness and smoke tests, not evidence about human cognition or comparative strength. Moreover, the scenario generator has an action policy while the inference models deliberately ignore action-choice likelihoods. Do not interpret this batch as a calibration guarantee or tune the model on these fixtures.
+
+Next steps are a deliberately designed collection of informative suit/pair scenarios for the human pilot, a sampler checked against this exact reference, and then a separate action-selection layer (rollouts or an LLM receiving these beliefs).
