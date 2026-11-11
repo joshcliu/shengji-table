@@ -135,16 +135,44 @@ assert.deepEqual(swaps.map((r) => r.status).sort(), [200, 409]);
 const swappedViews = await Promise.all(keys.map((key) => call(path, key)));
 assert.equal(new Set(swappedViews.map((view) => view.you)).size, 4);
 assert.equal(swappedViews[0].host, true);
-assert.notEqual(swappedViews[0].you, 0);
+assert.equal(swappedViews[0].you, 0, "requests do not move the recipient");
+const invited = swappedViews[0].swapRequests[0];
+const sender = invited.fromSeat;
+await call(
+  path,
+  keys[sender],
+  {
+    type: "accept-seat-swap",
+    requestId: invited.id,
+    version: swappedViews[0].version,
+  },
+  400,
+);
+v = await call(path, keys[0], {
+  type: "accept-seat-swap",
+  requestId: invited.id,
+  version: swappedViews[0].version,
+});
+assert.equal(v.you, sender);
+assert.equal(v.host, true);
+assert.equal(v.swapRequests.length, 0);
 // Restore the original seat order for the round-play checks below.
 for (let i = 0; i < 4; i++) {
   v = await call(path, keys[i]);
-  if (v.you !== i)
+  if (v.you !== i) {
+    const target =
+      v.seats[i].name === "API host" ? 0 : Number(v.seats[i].name.slice(-1));
     v = await call(path, keys[i], {
       type: "switch-seat",
       seat: i,
       version: v.version,
     });
+    v = await call(path, keys[target], {
+      type: "accept-seat-swap",
+      requestId: v.swapRequests[0].id,
+      version: v.version,
+    });
+  }
 }
 await call(
   path,
@@ -348,6 +376,7 @@ console.log(
       "leader-only start and explicit leadership handoff",
       "leader transfer when leaving",
       "four players join",
+      "simultaneous swap requests and recipient-only acceptance",
       "timed deal and undealt-card redaction",
       "out-of-turn calling",
       "server permission checks",

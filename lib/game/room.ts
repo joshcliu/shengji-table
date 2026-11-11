@@ -24,6 +24,14 @@ export type Room = {
   game: Game | null;
   previous: Game | null;
   createdAt: number;
+  seatSwaps?: SeatSwap[];
+};
+type SeatSwap = {
+  id: string;
+  fromKey: string;
+  toKey: string;
+  fromSeat: number;
+  toSeat: number;
 };
 export type RoomAction = {
   type: string;
@@ -31,6 +39,7 @@ export type RoomAction = {
   seat?: number;
   style?: string;
   cards?: number[];
+  requestId?: string;
 };
 export const DISCONNECT_AFTER_MS = 15_000;
 export type Presence = Record<string, number>;
@@ -115,6 +124,25 @@ export function cleanName(name: unknown) {
 export function seatFor(room: Room, key: string) {
   return room.seats.findIndex((s) => s?.key === key && key.length > 0);
 }
+function validSeatSwaps(room: Room) {
+  if (room.game) return [];
+  return (room.seatSwaps ?? []).filter(
+    (swap) =>
+      swap.fromKey !== swap.toKey &&
+      room.seats[swap.fromSeat]?.kind === "human" &&
+      room.seats[swap.toSeat]?.kind === "human" &&
+      room.seats[swap.fromSeat]?.key === swap.fromKey &&
+      room.seats[swap.toSeat]?.key === swap.toKey,
+  );
+}
+function clearSeatSwaps(room: Room, keys?: string[]) {
+  if (!room.seatSwaps) return;
+  room.seatSwaps = keys
+    ? validSeatSwaps(room).filter(
+        (swap) => !keys.includes(swap.fromKey) && !keys.includes(swap.toKey),
+      )
+    : [];
+}
 export function createRoom(code: string, name: string, key: string): Room {
   return {
     code,
@@ -181,11 +209,57 @@ export function updateRoom(
       target === seat
     )
       throw new Error("Choose another seat at the table.");
+    const other = room.seats[target];
+    if (other?.kind === "human" && other.key) {
+      const swaps = validSeatSwaps(room);
+      if (
+        swaps.some((swap) =>
+          [swap.fromKey, swap.toKey].some((k) => k === key || k === other.key),
+        )
+      )
+        throw new Error(
+          "Resolve the pending seat swap before requesting another.",
+        );
+      room.seatSwaps = [
+        ...swaps,
+        {
+          id: crypto.randomUUID(),
+          fromKey: key,
+          toKey: other.key,
+          fromSeat: seat,
+          toSeat: target,
+        },
+      ];
+      return;
+    }
+    clearSeatSwaps(room, [key]);
     // Move identities together, so both people keep their connection and leadership.
     [room.seats[seat], room.seats[target]] = [
       room.seats[target] ?? defaultBot(target),
       room.seats[seat],
     ];
+    return;
+  }
+  if (
+    ["accept-seat-swap", "decline-seat-swap", "cancel-seat-swap"].includes(
+      action.type,
+    )
+  ) {
+    const swap = validSeatSwaps(room).find((s) => s.id === action.requestId);
+    if (!swap) throw new Error("That seat swap is no longer available.");
+    const allowedKey =
+      action.type === "cancel-seat-swap" ? swap.fromKey : swap.toKey;
+    if (key !== allowedKey)
+      throw new Error(
+        "Only the invited player can accept or decline; only the requester can cancel.",
+      );
+    clearSeatSwaps(room, [swap.fromKey, swap.toKey]);
+    if (action.type === "accept-seat-swap") {
+      [room.seats[swap.fromSeat], room.seats[swap.toSeat]] = [
+        room.seats[swap.toSeat],
+        room.seats[swap.fromSeat],
+      ];
+    }
     return;
   }
   syncPresence(room, presence, now);
@@ -222,6 +296,7 @@ export function updateRoom(
     return;
   }
   if (action.type === "leave") {
+    clearSeatSwaps(room, [key]);
     const name = room.seats[seat]!.name;
     room.seats[seat] = defaultBot(seat);
     if (room.game && room.game.phase !== "complete")
@@ -240,6 +315,7 @@ export function updateRoom(
   if (action.type === "reset" || action.type === "restart") {
     if (action.type === "restart" && !room.game)
       throw new Error("The room leader must start a game first.");
+    clearSeatSwaps(room);
     if (room.game?.phase === "complete") room.previous = room.game;
     fillBotSeats(room);
     room.game =
@@ -254,6 +330,7 @@ export function updateRoom(
       throw new Error("A round is already in progress.");
     if (room.seats.some((s) => !s))
       throw new Error("Fill every seat with a player or bot.");
+    clearSeatSwaps(room);
     const prior = room.game;
     if (prior) room.previous = prior;
     room.game =
@@ -351,6 +428,7 @@ export function viewRoom(
 ) {
   const seat = seatFor(room, key),
     g = room.game,
+    swaps = validSeatSwaps(room),
     deadline =
       g &&
       room.seats[g.turn]?.kind === "human" &&
@@ -364,11 +442,22 @@ export function viewRoom(
     you: seat,
     host: seat >= 0 && room.hostKey === key,
     leaderSeat: seatFor(room, room.hostKey),
+    swapRequests: swaps
+      .filter((swap) => swap.fromKey === key || swap.toKey === key)
+      .map((swap) => ({
+        id: swap.id,
+        fromSeat: swap.fromSeat,
+        toSeat: swap.toSeat,
+        incoming: swap.toKey === key,
+      })),
     seats: room.seats.map((s, i) =>
       s
         ? {
             name: s.name,
             kind: s.kind,
+            swapPending: swaps.some(
+              (swap) => swap.fromSeat === i || swap.toSeat === i,
+            ),
             disconnected: isDisconnected(s, presence, now),
             botControlled: botControlled(s, presence, now),
             level: Math.min(g?.levels[i % 2] ?? 2, 14),

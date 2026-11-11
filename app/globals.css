@@ -528,6 +528,31 @@ input::placeholder {
   border-radius: 5px;
   padding: 5px;
 }
+.swap-request {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  border: 1px solid #c7d5ba;
+  border-radius: 12px;
+  background: #edf2e7;
+  color: #203f32;
+}
+.swap-request strong {
+  font-size: 14px;
+}
+.swap-request p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.swap-request-actions {
+  display: flex;
+  gap: 8px;
+}
 .dealer-badge {
   display: grid;
   place-items: center;

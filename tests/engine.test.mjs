@@ -552,7 +552,36 @@ test("players can switch with bots and swap human seats before starting", () => 
   const before = room.seats.map((s) => ({ ...s }));
   const presence = { host: 10, friend: 20, third: 30, fourth: 40 };
   updateRoom(room, "friend", { type: "switch-seat", seat: 0 }, 40, presence);
+  assert.deepEqual(room.seats, before, "request alone must not move anyone");
+  const requestId = viewRoom(room, "host", 0).swapRequests[0].id;
+  assert.equal(viewRoom(room, "host", 0).swapRequests[0].incoming, true);
+  assert.equal(viewRoom(room, "friend", 0).swapRequests[0].incoming, false);
+  assert.deepEqual(viewRoom(room, "third", 0).swapRequests, []);
+  assert.deepEqual(viewRoom(room, "", 0).swapRequests, []);
+  assert(!JSON.stringify(viewRoom(room, "host", 0)).includes('"fromKey"'));
+  for (const key of ["friend", "third", "fourth"])
+    for (const type of ["accept-seat-swap", "decline-seat-swap"])
+      assert.throws(
+        () => updateRoom(room, key, { type, requestId }),
+        /invited player/,
+      );
+  assert.throws(
+    () => updateRoom(room, "host", { type: "cancel-seat-swap", requestId }),
+    /requester/,
+  );
+  updateRoom(
+    room,
+    "host",
+    { type: "accept-seat-swap", requestId },
+    40,
+    presence,
+  );
   assert.deepEqual(room.seats, [before[2], before[1], before[0], before[3]]);
+  assert.deepEqual(viewRoom(room, "host", 0).swapRequests, []);
+  assert.throws(
+    () => updateRoom(room, "host", { type: "accept-seat-swap", requestId }),
+    /no longer available/,
+  );
   const friend = viewRoom(room, "friend", 1, 40, presence);
   const host = viewRoom(room, "host", 1, 40, presence);
   assert.equal(friend.you, 0);
@@ -566,6 +595,91 @@ test("players can switch with bots and swap human seats before starting", () => 
   assert.throws(() => updateRoom(room, "friend", { type: "start" }), /leader/);
   updateRoom(room, "host", { type: "start" }, 100);
   assert.equal(room.game.phase, "dealing");
+});
+
+test("swap requests can be declined or canceled without changing seats", () => {
+  const room = createRoom("ABCDEFGH", "Joshua", "host");
+  updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 1 });
+  const seats = structuredClone(room.seats);
+  for (const [type, key] of [
+    ["decline-seat-swap", "friend"],
+    ["cancel-seat-swap", "host"],
+  ]) {
+    updateRoom(room, "host", { type: "switch-seat", seat: 1 });
+    const { id: requestId } = viewRoom(room, "friend", 0).swapRequests[0];
+    assert.throws(
+      () => updateRoom(room, "host", { type: "switch-seat", seat: 1 }),
+      /pending seat swap/,
+    );
+    assert.throws(
+      () => updateRoom(room, "friend", { type: "switch-seat", seat: 0 }),
+      /pending seat swap/,
+    );
+    updateRoom(room, key, { type, requestId });
+    assert.deepEqual(room.seats, seats);
+    assert.deepEqual(viewRoom(room, "host", 0).swapRequests, []);
+  }
+});
+
+test("moving, leaving, starting, and resetting invalidate pending swaps", () => {
+  for (const action of [
+    { type: "switch-seat", seat: 2 },
+    { type: "leave" },
+    { type: "start" },
+    { type: "reset" },
+  ]) {
+    const room = createRoom("ABCDEFGH", "Joshua", "host");
+    updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 1 });
+    updateRoom(room, "host", { type: "switch-seat", seat: 1 });
+    const { id: requestId } = viewRoom(room, "friend", 0).swapRequests[0];
+    updateRoom(room, "host", action);
+    assert.deepEqual(viewRoom(room, "friend", 0).swapRequests, []);
+    assert.throws(
+      () => updateRoom(room, "friend", { type: "accept-seat-swap", requestId }),
+      /no longer available/,
+    );
+    if (action.type === "leave") {
+      updateRoom(room, "replacement", {
+        type: "join",
+        name: "Replacement",
+        seat: 0,
+      });
+      assert.throws(
+        () =>
+          updateRoom(room, "friend", { type: "accept-seat-swap", requestId }),
+        /no longer available/,
+      );
+    }
+  }
+});
+
+test("two independent pairs can request swaps without exposing session keys", () => {
+  const room = createRoom("ABCDEFGH", "Joshua", "host");
+  for (let seat = 1; seat < 4; seat++)
+    updateRoom(room, `key${seat}`, {
+      type: "join",
+      name: `Player ${seat}`,
+      seat,
+    });
+  updateRoom(room, "host", { type: "switch-seat", seat: 1 });
+  updateRoom(room, "key2", { type: "switch-seat", seat: 3 });
+  const first = viewRoom(room, "key1", 0).swapRequests[0].id;
+  const second = viewRoom(room, "key3", 0).swapRequests[0].id;
+  assert.notEqual(first, second);
+  assert.throws(
+    () =>
+      updateRoom(room, "key3", { type: "accept-seat-swap", requestId: first }),
+    /invited player/,
+  );
+  updateRoom(room, "key1", { type: "accept-seat-swap", requestId: first });
+  assert.equal(viewRoom(room, "key3", 0).swapRequests[0].id, second);
+  updateRoom(room, "key3", { type: "accept-seat-swap", requestId: second });
+  assert.deepEqual(
+    room.seats.map((s) => s.key),
+    ["key1", "host", "key3", "key2"],
+  );
+  assert.equal(viewRoom(room, "host", 0).host, true);
+  assert(viewRoom(room, "", 0).seats.every((s) => !s.swapPending));
 });
 
 test("seat switching rejects spectators, invalid seats, and an existing game", () => {

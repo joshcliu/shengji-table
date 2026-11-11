@@ -200,20 +200,22 @@ function Rules({ close }: { close: () => void }) {
           <dd>
             Everyone with this link arrives at the same table. Bots fill every
             seat until a player joins and takes one over, even during a round.
-            Before a game starts, use Sit here to switch with a bot or Swap
-            seats to exchange places with another player. Partners sit opposite.
-            End the game first if you want to rearrange an existing table.
-            Refreshing on the same browser restores your seat. After about 15
-            seconds without a connection, a bot covers your turns while your
-            seat stays reserved. Reconnecting gives you control again. Autoplay
-            makes a legal move for your own seat; it never reveals another hand.
-            Leaving returns your seat to a bot. The first human to join is the
-            room leader. Only the leader can start games, and they can pass
-            leadership to another player. Any seated player can end the current
-            game or restart immediately at level 2, keeping players and saved
-            completed rounds. Each human gets five minutes to bury the bottom
-            and one minute per card play. At expiry, the timer makes one legal
-            move automatically. Each new turn receives its full time allowance.
+            Before a game starts, use Sit here to switch with a bot immediately.
+            Request swap invites another player to exchange seats; they must
+            accept before either person moves. They can decline, or you can
+            cancel the request. Partners sit opposite. End the game first if you
+            want to rearrange an existing table. Refreshing on the same browser
+            restores your seat. After about 15 seconds without a connection, a
+            bot covers your turns while your seat stays reserved. Reconnecting
+            gives you control again. Autoplay makes a legal move for your own
+            seat; it never reveals another hand. Leaving returns your seat to a
+            bot. The first human to join is the room leader. Only the leader can
+            start games, and they can pass leadership to another player. Any
+            seated player can end the current game or restart immediately at
+            level 2, keeping players and saved completed rounds. Each human gets
+            five minutes to bury the bottom and one minute per card play. At
+            expiry, the timer makes one legal move automatically. Each new turn
+            receives its full time allowance.
           </dd>
           <dt>Saved games</dt>
           <dd>
@@ -373,6 +375,10 @@ export default function Home() {
             silent ||
             [
               "transfer-leader",
+              "switch-seat",
+              "accept-seat-swap",
+              "decline-seat-swap",
+              "cancel-seat-swap",
               "play",
               "bury",
               "pass",
@@ -815,6 +821,71 @@ export default function Home() {
               )}
             </div>
           </div>
+          {!g &&
+            room?.swapRequests?.map((swap) => {
+              const other =
+                room.seats[swap.incoming ? swap.fromSeat : swap.toSeat];
+              return (
+                <section
+                  className="swap-request"
+                  aria-label="Seat swap request"
+                  key={swap.id}
+                >
+                  <div role="status">
+                    <strong>
+                      {swap.incoming
+                        ? `${other?.name} wants to swap seats.`
+                        : "Swap requested"}
+                    </strong>
+                    <p>
+                      {swap.incoming
+                        ? "Accept to exchange your seats before the game starts."
+                        : `Waiting for ${other?.name} to accept.`}
+                    </p>
+                  </div>
+                  <div className="swap-request-actions">
+                    {swap.incoming ? (
+                      <>
+                        <button
+                          className="secondary"
+                          disabled={busy}
+                          onClick={() =>
+                            act({
+                              type: "decline-seat-swap",
+                              requestId: swap.id,
+                            })
+                          }
+                        >
+                          Decline
+                        </button>
+                        <button
+                          className="primary"
+                          disabled={busy}
+                          onClick={() =>
+                            act({
+                              type: "accept-seat-swap",
+                              requestId: swap.id,
+                            })
+                          }
+                        >
+                          Accept swap
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        className="secondary"
+                        disabled={busy}
+                        onClick={() =>
+                          act({ type: "cancel-seat-swap", requestId: swap.id })
+                        }
+                      >
+                        Cancel request
+                      </button>
+                    )}
+                  </div>
+                </section>
+              );
+            })}
           <div className={`felt-table ${!room ? "preview-table" : ""}`}>
             <div className="felt-line" />
             <div className="table-watermark">
@@ -934,11 +1005,24 @@ export default function Home() {
                   {room && !g && you >= 0 && seat !== you && player && (
                     <div className="seat-controls">
                       <button
-                        disabled={busy}
-                        aria-label={`Switch to seat ${seat + 1}, swapping with ${player.name}`}
+                        disabled={
+                          busy ||
+                          (player.kind === "human" &&
+                            (player.swapPending ||
+                              room.seats[you]?.swapPending))
+                        }
+                        aria-label={
+                          player.kind === "human"
+                            ? `Request seat swap with ${player.name}`
+                            : `Switch to seat ${seat + 1}, swapping with ${player.name}`
+                        }
                         onClick={() => act({ type: "switch-seat", seat })}
                       >
-                        {player.kind === "human" ? "Swap seats" : "Sit here"}
+                        {player.kind === "human"
+                          ? player.swapPending
+                            ? "Swap pending"
+                            : "Request swap"
+                          : "Sit here"}
                       </button>
                     </div>
                   )}
