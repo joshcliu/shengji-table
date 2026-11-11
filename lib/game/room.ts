@@ -156,6 +156,12 @@ function playerReady(player: Seat | null, presence: Presence, now: number) {
       (player.ready === true && !isDisconnected(player, presence, now)))
   );
 }
+function requiresReady(room: Room) {
+  return (
+    !room.game ||
+    (room.game.phase === "complete" && room.game.result?.matchWinner !== null)
+  );
+}
 export function createRoom(code: string, name: string, key: string): Room {
   return {
     code,
@@ -212,8 +218,8 @@ export function updateRoom(
   }
   if (seat < 0) throw new Error("Join this table before playing.");
   if (action.type === "ready") {
-    if (room.game && room.game.phase !== "complete")
-      throw new Error("Ready up before the next round starts.");
+    if (!requiresReady(room))
+      throw new Error("Ready up before a new game starts.");
     if (typeof action.ready !== "boolean")
       throw new Error("Choose ready or not ready.");
     room.seats[seat]!.ready = action.ready;
@@ -354,7 +360,10 @@ export function updateRoom(
       throw new Error("A round is already in progress.");
     if (room.seats.some((s) => !s))
       throw new Error("Fill every seat with a player or bot.");
-    if (!room.seats.every((s) => playerReady(s, presence, now)))
+    if (
+      requiresReady(room) &&
+      !room.seats.every((s) => playerReady(s, presence, now))
+    )
       throw new Error(
         "Every player must be ready and connected before the leader can start.",
       );
@@ -458,6 +467,8 @@ export function viewRoom(
   const seat = seatFor(room, key),
     g = room.game,
     swaps = validSeatSwaps(room),
+    needsReady = requiresReady(room),
+    allReady = room.seats.every((s) => playerReady(s, presence, now)),
     deadline =
       g &&
       room.seats[g.turn]?.kind === "human" &&
@@ -471,9 +482,12 @@ export function viewRoom(
     you: seat,
     host: seat >= 0 && room.hostKey === key,
     leaderSeat: seatFor(room, room.hostKey),
-    allReady:
+    requiresReady: needsReady,
+    allReady: needsReady && allReady,
+    canStart:
       (!g || g.phase === "complete") &&
-      room.seats.every((s) => playerReady(s, presence, now)),
+      room.seats.every(Boolean) &&
+      (!needsReady || allReady),
     swapRequests: swaps
       .filter((swap) => swap.fromKey === key || swap.toKey === key)
       .map((swap) => ({

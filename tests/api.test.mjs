@@ -365,8 +365,9 @@ assert(!JSON.stringify(archive).includes(keys[0]));
 assert.equal(archive.rounds[0].game.initialHands.flat().length, 100);
 await call(path + "?export=all", "", undefined, 400);
 assert.equal(v.allReady, false);
-await call(path, keys[0], { type: "start", version: v.version }, 400);
-v = await readyAll(path, keys);
+assert.equal(v.requiresReady, false);
+assert.equal(v.canStart, true);
+await call(path, keys[1], { type: "start", version: v.version }, 400);
 v = await call(path, keys[0], { type: "start", version: v.version });
 assert.equal(v.game.round, 2);
 assert.equal((await call(path + "?export=all", keys[0])).rounds.length, 1);
@@ -415,7 +416,7 @@ console.log(
       "leader-only start and explicit leadership handoff",
       "leader transfer when leaving",
       "four players join",
-      "all humans ready, unready withdrawal, stale-start rejection, and fresh readiness each round",
+      "new-game readiness, unready withdrawal, stale-start rejection, and next round without ready-up",
       "simultaneous swap requests and recipient-only acceptance",
       "timed deal and undealt-card redaction",
       "out-of-turn calling",

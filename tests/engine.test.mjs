@@ -758,7 +758,7 @@ test("every human including the leader must ready up, while bots are automatical
   assert(room.seats.filter((s) => s.kind === "human").every((s) => !s.ready));
   assert.throws(
     () => updateRoom(room, "host", { type: "ready", ready: true }),
-    /before the next round/,
+    /before a new game/,
   );
   room.game.phase = "complete";
   assert.equal(viewRoom(room, "host", 0).allReady, false);
@@ -770,6 +770,72 @@ test("every human including the leader must ready up, while bots are automatical
   assert.equal(viewRoom(room, "host", 0).allReady, true);
   updateRoom(room, "host", { type: "start" }, 200);
   assert.equal(room.game.phase, "dealing");
+});
+
+test("the leader can continue the same match without another ready-up", () => {
+  const room = createRoom("ABCDEFGH", "Joshua", "host");
+  updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 2 });
+  readyPlayers(room);
+  updateRoom(room, "host", { type: "start" }, 100);
+  room.game.phase = "complete";
+  room.game.levels = [5, 3];
+  room.game.result = {
+    attackers: 1,
+    points: 0,
+    winner: 0,
+    advance: 3,
+    kittyBonus: 0,
+    nextDealer: 2,
+    matchWinner: null,
+  };
+  const view = viewRoom(room, "host", 0);
+  assert.equal(view.requiresReady, false);
+  assert.equal(view.allReady, false);
+  assert.equal(view.canStart, true);
+  assert(room.seats.filter((s) => s.kind === "human").every((s) => !s.ready));
+  assert.throws(() => updateRoom(room, "friend", { type: "start" }), /leader/);
+  assert.throws(
+    () => updateRoom(room, "host", { type: "ready", ready: true }),
+    /before a new game/,
+  );
+  updateRoom(room, "host", { type: "start" }, 200);
+  assert.equal(room.game.round, 2);
+  assert.equal(room.game.dealer, 2);
+  assert.deepEqual(room.game.levels, [5, 3]);
+  assert.equal(viewRoom(room, "host", 1).canStart, false);
+  updateRoom(room, "friend", { type: "reset" });
+  assert.equal(viewRoom(room, "host", 2).requiresReady, true);
+  assert.equal(viewRoom(room, "host", 2).canStart, false);
+});
+
+test("a finished match requires fresh readiness for the next new game", () => {
+  for (const winner of [0, 1]) {
+    const room = createRoom("ABCDEFGH", "Joshua", "host");
+    readyPlayers(room);
+    updateRoom(room, "host", { type: "start" });
+    room.game.phase = "complete";
+    room.game.levels = winner === 0 ? [15, 7] : [7, 15];
+    room.game.result = {
+      attackers: 1,
+      points: 0,
+      winner,
+      advance: 3,
+      kittyBonus: 0,
+      nextDealer: 2,
+      matchWinner: winner,
+    };
+    assert.equal(viewRoom(room, "host", 0).requiresReady, true);
+    assert.equal(viewRoom(room, "host", 0).canStart, false);
+    assert.throws(
+      () => updateRoom(room, "host", { type: "start" }),
+      /Every player must be ready/,
+    );
+    readyPlayers(room);
+    assert.equal(viewRoom(room, "host", 0).canStart, true);
+    updateRoom(room, "host", { type: "start" });
+    assert.equal(room.game.round, 1);
+    assert.deepEqual(room.game.levels, [2, 2]);
+  }
 });
 
 test("lineup changes clear readiness but a pending or declined swap does not", () => {

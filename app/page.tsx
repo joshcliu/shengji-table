@@ -211,13 +211,15 @@ function Rules({ close }: { close: () => void }) {
             seat; it never reveals another hand. Leaving returns your seat to a
             bot. The first human to join is the room leader. Only the leader can
             start games, and they can pass leadership to another player. Every
-            human, including the leader, must click Ready before each round.
-            Bots are always ready. Seat changes clear everyone's ready status.
-            Any seated player can reset the game, keeping seats and saved rounds
-            and returning to the waiting table to ready up again at level 2.
-            Each human gets five minutes to bury the bottom and one minute per
-            card play. At expiry, the timer makes one legal move automatically.
-            Each new turn receives its full time allowance.
+            human, including the leader, must click Ready before a new game.
+            Between rounds of that game, the leader can start the next round
+            without another ready-up. Bots are always ready. Seat changes clear
+            everyone's ready status. Any seated player can reset the game,
+            keeping seats and saved rounds and returning to the waiting table to
+            ready up again at level 2. Each human gets five minutes to bury the
+            bottom and one minute per card play. At expiry, the timer makes one
+            legal move automatically. Each new turn receives its full time
+            allowance.
           </dd>
           <dt>Saved games</dt>
           <dd>
@@ -882,13 +884,13 @@ export default function Home() {
                 </section>
               );
             })}
-          {room && (!g || g.phase === "complete") && (
+          {room?.requiresReady && (
             <section className="ready-panel" aria-label="Player readiness">
               <div role="status">
                 <strong>
                   {room.allReady
                     ? "Everyone is ready."
-                    : "Ready for the next deal?"}
+                    : "Ready for a new game?"}
                 </strong>
                 <p>
                   {
@@ -1017,7 +1019,7 @@ export default function Home() {
                           ? "Ready when you are"
                           : "Invite a friend or add a bot"}
                     </span>
-                    {player && (!g || g.phase === "complete") && (
+                    {player && room?.requiresReady && (
                       <span
                         className={`seat-ready ${player.ready ? "is-ready" : ""}`}
                       >
@@ -1123,7 +1125,7 @@ export default function Home() {
                 {room.host ? (
                   <button
                     className="light-button"
-                    disabled={busy || !room.allReady}
+                    disabled={busy || !room.canStart}
                     onClick={() => act({ type: "start" })}
                   >
                     Start game <ArrowRight size={16} />
@@ -1157,7 +1159,7 @@ export default function Home() {
                 {room.host && (
                   <button
                     className="light-button"
-                    disabled={busy || !room.allReady}
+                    disabled={busy || !room.canStart}
                     onClick={() => act({ type: "start" })}
                   >
                     {g.result?.matchWinner !== null
