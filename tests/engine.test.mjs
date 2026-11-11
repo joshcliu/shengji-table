@@ -198,6 +198,40 @@ test("final-trick bottom multipliers and 80-point takeover", () => {
   assert.equal(g.result.advance, 0);
   assert.equal(g.result.nextDealer, 1);
 });
+test("attacking level advances cross each forty-point threshold above eighty", () => {
+  for (const [total, winningTeam, advance] of [
+    [0, 0, 3],
+    [5, 0, 2],
+    [35, 0, 2],
+    [40, 0, 1],
+    [75, 0, 1],
+    [80, 1, 0],
+    [115, 1, 0],
+    [120, 1, 1],
+    [155, 1, 1],
+    [160, 1, 2],
+    [195, 1, 2],
+    [200, 1, 3],
+    [235, 1, 3],
+    [240, 1, 4],
+  ]) {
+    const g = newGame(shuffledDeck(rng(1)));
+    g.phase = "play";
+    g.turn = 0;
+    g.dealer = 0;
+    g.trump = { suit: "H", rank: 2 };
+    g.hands = [3, 4, 6, 8].map((r) => [card("S", r)]);
+    g.kitty = [];
+    g.points = [0, total];
+    for (let seat = 0; seat < 4; seat++)
+      applyAction(g, seat, { type: "play", cards: [...g.hands[seat]] });
+    assert.equal(g.result.points, total);
+    assert.equal(g.result.winner, winningTeam, `winner at ${total}`);
+    assert.equal(g.result.advance, advance, `advance at ${total}`);
+    assert.equal(g.levels[winningTeam], 2 + advance);
+    assert.equal(g.levels[1 - winningTeam], 2);
+  }
+});
 test("bots finish 150 seeded rounds without losing cards, points, or legal turns", () => {
   for (let seed = 1; seed <= 150; seed++) {
     const random = rng(seed),

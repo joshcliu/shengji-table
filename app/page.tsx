@@ -6,6 +6,7 @@ import {
   Check,
   ChevronDown,
   Clock3,
+  Crown,
   WifiOff,
   Download,
   Flag,
@@ -26,6 +27,7 @@ import {
   suit,
   SYMBOL,
   SUITS,
+  winner,
 } from "@/lib/game/engine";
 import { RELEASE_ID, RELEASE_HEADER } from "@/lib/release";
 import {
@@ -542,6 +544,13 @@ export default function Home() {
       ? g.trick
       : g.tricks.at(-1)?.plays || []
     : [];
+  const winningSeat =
+    g?.phase === "play" && displayed.length
+      ? g.trick.length
+        ? winner(g.trick, g.trump)
+        : g.tricks.at(-1)!.winner
+      : null;
+  const winningLabel = g?.trick.length ? "Winning" : "Won trick";
   const phaseText = !room
     ? "Connecting to the table…"
     : !g
@@ -943,7 +952,7 @@ export default function Home() {
                   key={seat}
                   className={`seat ${POS[relative]} ${active ? "active" : ""} ${player?.disconnected ? "disconnected" : ""} ${active && g.turnRemaining !== null && g.turnRemaining <= 10 ? "urgent" : ""}`}
                   role="group"
-                  aria-label={`${player?.name || "Open seat"}${player?.disconnected ? ", disconnected, bot covering" : ""}${active ? (g.phase === "bury" ? ", burying the bottom" : ", current turn") : ""}`}
+                  aria-label={`${player?.name || "Open seat"}${player?.disconnected ? ", disconnected, bot covering" : ""}${active ? (g.phase === "bury" ? ", burying the bottom" : ", current turn") : ""}${seat === winningSeat ? (g?.trick.length ? ", currently winning the trick" : ", won the last trick") : ""}`}
                 >
                   <div
                     className={`avatar ${player?.kind === "human" ? "human" : ""}`}
@@ -976,6 +985,12 @@ export default function Home() {
                       )}
                       {seat === you && <span className="you-tag">YOU</span>}
                     </strong>
+                    {seat === winningSeat && (
+                      <span className="seat-winning">
+                        <Crown size={12} aria-hidden="true" />
+                        {winningLabel}
+                      </span>
+                    )}
                     {active && (
                       <div className="seat-turn">
                         <span className="seat-turn-label">
@@ -1241,11 +1256,17 @@ export default function Home() {
                 </div>
                 {displayed.map((p) => (
                   <div
-                    className={`trick-play ${POS[(p.seat - anchor + 4) % 4]}`}
+                    className={`trick-play ${POS[(p.seat - anchor + 4) % 4]} ${p.seat === winningSeat ? "winning-play" : ""}`}
                     key={p.seat}
                   >
                     <MiniCards cards={p.cards} />
                     <small>{room.seats[p.seat]?.name}</small>
+                    {p.seat === winningSeat && (
+                      <span className="trick-winning-badge">
+                        <Crown size={11} aria-hidden="true" />
+                        {winningLabel}
+                      </span>
+                    )}
                   </div>
                 ))}
               </div>
@@ -1260,14 +1281,16 @@ export default function Home() {
             </div>
           </div>
           {g?.phase === "play" && (
-            <div className="table-play-note">
+            <div className="table-play-note" role="status">
               {!displayed.length
                 ? myTurn
                   ? "Lead the first trick."
                   : "The dealer leads the first trick."
                 : !g.trick.length && g.tricks.length > 0
                   ? `${room!.seats[g.tricks.at(-1)!.winner]?.name} takes ${g.tricks.at(-1)!.points} points`
-                  : ""}
+                  : winningSeat !== null
+                    ? `${room!.seats[winningSeat]?.name} is currently winning the trick.`
+                    : ""}
             </div>
           )}
           <section className="hand-panel">

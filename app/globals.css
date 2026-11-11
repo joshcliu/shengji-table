@@ -1052,6 +1052,36 @@ input::placeholder {
   color: #a2b89b;
   font-size: 8px;
 }
+.winning-play .card {
+  border-color: #eed88b;
+  box-shadow:
+    0 0 0 2px #eed88b,
+    0 3px 10px #11291f80;
+}
+.trick-winning-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 4px;
+  padding: 3px 6px;
+  background: #eed88b;
+  color: #203f32;
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.seat-info > .seat-winning {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #f4df9e;
+  font-size: 9px;
+  font-weight: 600;
+}
+.seat.east .seat-winning,
+.seat.west .seat-winning {
+  justify-content: center;
+}
 .mini-cards {
   display: flex;
   justify-content: center;
