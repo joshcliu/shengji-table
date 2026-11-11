@@ -6,7 +6,6 @@ import {
   Check,
   ChevronDown,
   Clock3,
-  Crown,
   WifiOff,
   Download,
   Flag,
@@ -550,7 +549,7 @@ export default function Home() {
         ? winner(g.trick, g.trump)
         : g.tricks.at(-1)!.winner
       : null;
-  const winningLabel = g?.trick.length ? "Winning" : "Won trick";
+  const winningLabel = g?.trick.length ? "Currently Winning" : "Won trick";
   const phaseText = !room
     ? "Connecting to the table…"
     : !g
@@ -946,7 +945,25 @@ export default function Home() {
                   !!g &&
                   !liveCalling &&
                   g.turn === seat &&
-                  g.phase !== "complete";
+                  g.phase !== "complete",
+                playerRole =
+                  player?.kind === "human"
+                    ? room?.leaderSeat === seat
+                      ? "Room leader"
+                      : g
+                        ? ""
+                        : "Player"
+                    : player?.kind === "random"
+                      ? "Random bot"
+                      : "Heuristic bot",
+                playerDetails = [
+                  playerRole,
+                  g
+                    ? `${g.handCounts[seat]} ${g.handCounts[seat] === 1 ? "card" : "cards"}`
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
               return (
                 <div
                   key={seat}
@@ -985,41 +1002,6 @@ export default function Home() {
                       )}
                       {seat === you && <span className="you-tag">YOU</span>}
                     </strong>
-                    {seat === winningSeat && (
-                      <span className="seat-winning">
-                        <Crown size={12} aria-hidden="true" />
-                        {winningLabel}
-                      </span>
-                    )}
-                    {active && (
-                      <div className="seat-turn">
-                        <span className="seat-turn-label">
-                          {player?.disconnected
-                            ? g.phase === "bury"
-                              ? "Bot burying"
-                              : "Bot playing"
-                            : g.phase === "bury"
-                              ? "Burying"
-                              : g.phase === "bidding"
-                                ? "Calling"
-                                : "To play"}
-                        </span>
-                        {g.turnRemaining !== null && (
-                          <span
-                            className={`turn-clock ${g.turnRemaining <= 10 ? "urgent" : ""}`}
-                            role="timer"
-                            aria-live="off"
-                            aria-label={`${player?.name}: ${g.turnRemaining} seconds until autoplay`}
-                            title="A legal move is played automatically when this timer reaches zero."
-                          >
-                            <Clock3 size={11} aria-hidden="true" />
-                            {g.turnRemaining === 0
-                              ? "Auto…"
-                              : `${Math.floor(g.turnRemaining / 60)}:${String(g.turnRemaining % 60).padStart(2, "0")}`}
-                          </span>
-                        )}
-                      </div>
-                    )}
                     {player?.disconnected && (
                       <span
                         className="seat-offline"
@@ -1035,11 +1017,41 @@ export default function Home() {
                     )}
                     <span>
                       {player
-                        ? `${player.kind === "human" ? (room?.leaderSeat === seat ? "Room leader" : "Player") : player.kind === "random" ? "Random bot" : "Heuristic bot"}${g ? " · " + g.handCounts[seat] + " cards" : ""}`
+                        ? playerDetails
                         : !room
                           ? "Ready when you are"
                           : "Invite a friend or add a bot"}
                     </span>
+                    {active && (
+                      <div className="seat-turn">
+                        <span className="seat-turn-label">
+                          {player?.disconnected
+                            ? g.phase === "bury"
+                              ? "Bot burying"
+                              : "Bot playing"
+                            : g.phase === "bury"
+                              ? "Burying"
+                              : g.phase === "bidding"
+                                ? "Calling"
+                                : seat === you
+                                  ? "Your turn"
+                                  : "To play"}
+                        </span>
+                        {g.turnRemaining !== null && (
+                          <span
+                            className={`turn-clock ${g.turnRemaining <= 10 ? "urgent" : ""}`}
+                            role="timer"
+                            aria-live="off"
+                            aria-label={`${player?.name}: ${g.turnRemaining} seconds until autoplay`}
+                            title="A legal move is played automatically when this timer reaches zero."
+                          >
+                            {g.turnRemaining === 0
+                              ? "Auto…"
+                              : `${Math.floor(g.turnRemaining / 60)}:${String(g.turnRemaining % 60).padStart(2, "0")}`}
+                          </span>
+                        )}
+                      </div>
+                    )}
                     {player && room?.requiresReady && (
                       <span
                         className={`seat-ready ${player.ready ? "is-ready" : ""}`}
@@ -1258,12 +1270,12 @@ export default function Home() {
                   <div
                     className={`trick-play ${POS[(p.seat - anchor + 4) % 4]} ${p.seat === winningSeat ? "winning-play" : ""}`}
                     key={p.seat}
+                    role="group"
+                    aria-label={`${room.seats[p.seat]?.name}'s play${p.seat === winningSeat ? `, ${winningLabel}` : ""}`}
                   >
                     <MiniCards cards={p.cards} />
-                    <small>{room.seats[p.seat]?.name}</small>
                     {p.seat === winningSeat && (
-                      <span className="trick-winning-badge">
-                        <Crown size={11} aria-hidden="true" />
+                      <span className="trick-winning-badge" role="status">
                         {winningLabel}
                       </span>
                     )}
@@ -1280,17 +1292,15 @@ export default function Home() {
               <span>{g ? "LEVEL " + rankName(g.trump.rank) : "庄 · 升级"}</span>
             </div>
           </div>
-          {g?.phase === "play" && (
+          {g?.phase === "play" && !g.trick.length && (
             <div className="table-play-note" role="status">
               {!displayed.length
                 ? myTurn
                   ? "Lead the first trick."
                   : "The dealer leads the first trick."
                 : !g.trick.length && g.tricks.length > 0
-                  ? `${room!.seats[g.tricks.at(-1)!.winner]?.name} takes ${g.tricks.at(-1)!.points} points`
-                  : winningSeat !== null
-                    ? `${room!.seats[winningSeat]?.name} is currently winning the trick.`
-                    : ""}
+                  ? `Last trick · ${g.tricks.at(-1)!.points} points`
+                  : ""}
             </div>
           )}
           <section className="hand-panel">

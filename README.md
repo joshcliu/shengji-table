@@ -58,7 +58,7 @@ The app uses React/Vinext, a Cloudflare Worker, and D1 through Sites. `.openai/h
 
 The hosted Site is public and supports anonymous play. Share its root URL. Historical room APIs and archives are retained for compatibility and isolated local testing; the website always uses the single shared table.
 
-During a trick, a crown and **Winning** label identify the strongest play so far beside both the cards and the player. This uses the engine's trick-winner rules, including trump, pairs, tractors, and ties. The active player's countdown remains separate. While the completed trick is still displayed, its winner is labeled **Won trick**; the next lead starts a fresh indicator. No hidden hands are needed to compute this display.
+During a trick, the strongest cards have a gold outline and one **Currently Winning** label. Player names remain at their seats, with a quieter **To play** / **Your turn** and countdown beneath the active player's details. This uses the engine's trick-winner rules, including trump, pairs, tractors, and ties. While the completed trick is still displayed, its winning cards are labeled **Won trick**; the next lead starts a fresh indicator. No hidden hands are needed to compute this display.
 
 ## Next experiments
 
