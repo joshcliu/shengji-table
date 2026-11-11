@@ -200,6 +200,9 @@ function Rules({ close }: { close: () => void }) {
           <dd>
             Everyone with this link arrives at the same table. Bots fill every
             seat until a player joins and takes one over, even during a round.
+            Before a game starts, use Sit here to switch with a bot or Swap
+            seats to exchange places with another player. Partners sit opposite.
+            End the game first if you want to rearrange an existing table.
             Refreshing on the same browser restores your seat. After about 15
             seconds without a connection, a bot covers your turns while your
             seat stays reserved. Reconnecting gives you control again. Autoplay
@@ -928,6 +931,17 @@ export default function Home() {
                       </button>
                     </div>
                   )}
+                  {room && !g && you >= 0 && seat !== you && player && (
+                    <div className="seat-controls">
+                      <button
+                        disabled={busy}
+                        aria-label={`Switch to seat ${seat + 1}, swapping with ${player.name}`}
+                        onClick={() => act({ type: "switch-seat", seat })}
+                      >
+                        {player.kind === "human" ? "Swap seats" : "Sit here"}
+                      </button>
+                    </div>
+                  )}
                   {room?.host &&
                     player &&
                     player.kind !== "human" &&
@@ -972,9 +986,13 @@ export default function Home() {
                 <span className="eyebrow">THE TABLE IS YOURS</span>
                 <h2>Ready to play.</h2>
                 <p>
-                  Bots are ready. Friends can join anytime.
+                  {you >= 0
+                    ? "Switch seats to choose your partner."
+                    : "Bots are ready. Friends can join anytime."}
                   <br />
-                  Take a seat and start the game.
+                  {you >= 0
+                    ? `Your partner is ${room.seats[(you + 2) % 4]?.name ?? "opposite you"}.`
+                    : "Take a seat opposite your partner."}
                 </p>
                 {room.host ? (
                   <button

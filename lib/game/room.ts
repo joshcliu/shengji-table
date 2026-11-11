@@ -169,6 +169,25 @@ export function updateRoom(
     return;
   }
   if (seat < 0) throw new Error("Join this table before playing.");
+  if (action.type === "switch-seat") {
+    if (room.game)
+      throw new Error("End the current game before switching seats.");
+    const target = action.seat;
+    if (
+      typeof target !== "number" ||
+      !Number.isInteger(target) ||
+      target < 0 ||
+      target > 3 ||
+      target === seat
+    )
+      throw new Error("Choose another seat at the table.");
+    // Move identities together, so both people keep their connection and leadership.
+    [room.seats[seat], room.seats[target]] = [
+      room.seats[target] ?? defaultBot(target),
+      room.seats[seat],
+    ];
+    return;
+  }
   syncPresence(room, presence, now);
   if (action.type === "transfer-leader") {
     if (!host) throw new Error("Only the room leader can pass leadership.");

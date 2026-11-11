@@ -540,6 +540,62 @@ test("only the current leader can pass leadership, and only to a seated human", 
   assert.equal(viewRoom(room, "second-key", 4).leaderSeat, 0);
 });
 
+test("players can switch with bots and swap human seats before starting", () => {
+  const room = createRoom("ABCDEFGH", "Joshua", "host");
+  updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 1 });
+  updateRoom(room, "friend", { type: "switch-seat", seat: 2 });
+  assert.equal(viewRoom(room, "friend", 0).you, 2);
+  assert.equal(room.seats[1].kind, "heuristic");
+  assert.equal(room.seats[0].key, "host");
+  updateRoom(room, "third", { type: "join", name: "Third", seat: 1 });
+  updateRoom(room, "fourth", { type: "join", name: "Fourth", seat: 3 });
+  const before = room.seats.map((s) => ({ ...s }));
+  const presence = { host: 10, friend: 20, third: 30, fourth: 40 };
+  updateRoom(room, "friend", { type: "switch-seat", seat: 0 }, 40, presence);
+  assert.deepEqual(room.seats, [before[2], before[1], before[0], before[3]]);
+  const friend = viewRoom(room, "friend", 1, 40, presence);
+  const host = viewRoom(room, "host", 1, 40, presence);
+  assert.equal(friend.you, 0);
+  assert.equal(friend.host, false);
+  assert.equal(host.you, 2);
+  assert.equal(host.host, true);
+  assert.equal(friend.leaderSeat, 2);
+  assert.equal(friend.seats[friend.you].disconnected, false);
+  assert(!JSON.stringify(friend).includes('"key"'));
+  assert.equal(new Set(room.seats.map((s) => s.key)).size, 4);
+  assert.throws(() => updateRoom(room, "friend", { type: "start" }), /leader/);
+  updateRoom(room, "host", { type: "start" }, 100);
+  assert.equal(room.game.phase, "dealing");
+});
+
+test("seat switching rejects spectators, invalid seats, and an existing game", () => {
+  const room = createRoom("ABCDEFGH", "Joshua", "host");
+  const before = structuredClone(room);
+  assert.throws(
+    () => updateRoom(room, "visitor", { type: "switch-seat", seat: 1 }),
+    /Join/,
+  );
+  for (const seat of [undefined, -1, 4, 1.5, "1", 0])
+    assert.throws(
+      () => updateRoom(room, "host", { type: "switch-seat", seat }),
+      /another seat/,
+    );
+  assert.deepEqual(room, before);
+  updateRoom(room, "host", { type: "start" }, 100);
+  for (const phase of ["dealing", "calling", "bury", "play", "complete"]) {
+    room.game.phase = phase;
+    const existing = structuredClone(room);
+    assert.throws(
+      () => updateRoom(room, "host", { type: "switch-seat", seat: 1 }),
+      /End the current game/,
+    );
+    assert.deepEqual(room, existing);
+  }
+  updateRoom(room, "host", { type: "reset" });
+  updateRoom(room, "host", { type: "switch-seat", seat: 1 });
+  assert.equal(viewRoom(room, "host", 1).you, 1);
+});
+
 test("player levels follow their partnerships, including face ranks", () => {
   const room = createRoom("ABCDEFGH", "Joshua", "host");
   updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 2 });

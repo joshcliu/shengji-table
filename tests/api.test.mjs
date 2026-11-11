@@ -117,9 +117,50 @@ for (let i = 1; i < 4; i++)
     seat: i,
     version: v.version,
   });
+// Concurrent swaps are serialized; a full table keeps all four identities.
+const swaps = await Promise.all(
+  [1, 2].map((i) =>
+    fetch(base + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Seat-Key": keys[i] },
+      body: JSON.stringify({
+        type: "switch-seat",
+        seat: 0,
+        version: v.version,
+      }),
+    }),
+  ),
+);
+assert.deepEqual(swaps.map((r) => r.status).sort(), [200, 409]);
+const swappedViews = await Promise.all(keys.map((key) => call(path, key)));
+assert.equal(new Set(swappedViews.map((view) => view.you)).size, 4);
+assert.equal(swappedViews[0].host, true);
+assert.notEqual(swappedViews[0].you, 0);
+// Restore the original seat order for the round-play checks below.
+for (let i = 0; i < 4; i++) {
+  v = await call(path, keys[i]);
+  if (v.you !== i)
+    v = await call(path, keys[i], {
+      type: "switch-seat",
+      seat: i,
+      version: v.version,
+    });
+}
+await call(
+  path,
+  randomBytes(32).toString("hex"),
+  { type: "switch-seat", seat: 1, version: v.version },
+  400,
+);
 await call(path, keys[1], { type: "start", version: v.version }, 400);
 v = await call(path, keys[0], { type: "start", version: v.version });
 assert.equal(v.game.phase, "dealing");
+await call(
+  path,
+  keys[1],
+  { type: "switch-seat", seat: 0, version: v.version },
+  400,
+);
 assert.deepEqual(v.game.handCounts, [0, 0, 0, 0]);
 let lastCount = 0;
 while (v.game.phase === "dealing") {
