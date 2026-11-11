@@ -528,7 +528,8 @@ input::placeholder {
   border-radius: 5px;
   padding: 5px;
 }
-.swap-request {
+.swap-request,
+.ready-panel {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -541,10 +542,12 @@ input::placeholder {
   background: #edf2e7;
   color: #203f32;
 }
-.swap-request strong {
+.swap-request strong,
+.ready-panel strong {
   font-size: 14px;
 }
-.swap-request p {
+.swap-request p,
+.ready-panel p {
   margin: 5px 0 0;
   font-size: 12px;
   line-height: 1.5;
@@ -552,6 +555,21 @@ input::placeholder {
 .swap-request-actions {
   display: flex;
   gap: 8px;
+}
+.seat-info > .seat-ready {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #dccda2;
+  font-size: 9px;
+  white-space: nowrap;
+}
+.seat-info > .seat-ready.is-ready {
+  color: #c3dfb1;
+}
+.seat.east .seat-ready,
+.seat.west .seat-ready {
+  justify-content: center;
 }
 .dealer-badge {
   display: grid;

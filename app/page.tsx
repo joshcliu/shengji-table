@@ -210,12 +210,14 @@ function Rules({ close }: { close: () => void }) {
             gives you control again. Autoplay makes a legal move for your own
             seat; it never reveals another hand. Leaving returns your seat to a
             bot. The first human to join is the room leader. Only the leader can
-            start games, and they can pass leadership to another player. Any
-            seated player can end the current game or restart immediately at
-            level 2, keeping players and saved completed rounds. Each human gets
-            five minutes to bury the bottom and one minute per card play. At
-            expiry, the timer makes one legal move automatically. Each new turn
-            receives its full time allowance.
+            start games, and they can pass leadership to another player. Every
+            human, including the leader, must click Ready before each round.
+            Bots are always ready. Seat changes clear everyone's ready status.
+            Any seated player can reset the game, keeping seats and saved rounds
+            and returning to the waiting table to ready up again at level 2.
+            Each human gets five minutes to bury the bottom and one minute per
+            card play. At expiry, the timer makes one legal move automatically.
+            Each new turn receives its full time allowance.
           </dd>
           <dt>Saved games</dt>
           <dd>
@@ -376,6 +378,7 @@ export default function Home() {
             [
               "transfer-leader",
               "switch-seat",
+              "ready",
               "accept-seat-swap",
               "decline-seat-swap",
               "cancel-seat-swap",
@@ -748,17 +751,17 @@ export default function Home() {
                     disabled={busy}
                     onClick={() => setResetPrompt(true)}
                   >
-                    <RotateCcw size={16} /> End / restart game
+                    <RotateCcw size={16} /> Reset game
                   </button>
                 )}
               </div>
               {you >= 0 && g && resetPrompt && (
                 <section className="reset-confirmation" role="alert">
-                  <strong>End or restart this game?</strong>
+                  <strong>Reset this game?</strong>
                   <p>
                     The unfinished hand will be discarded. Everyone keeps their
-                    seat, and saved rounds stay. Restart deals a fresh game at
-                    level 2.
+                    seat, and saved rounds stay. Return to the waiting table,
+                    ready up, and let the leader start a fresh game at level 2.
                   </p>
                   <div>
                     <button
@@ -773,14 +776,7 @@ export default function Home() {
                       disabled={busy}
                       onClick={() => act({ type: "reset" })}
                     >
-                      End game
-                    </button>
-                    <button
-                      className="primary"
-                      disabled={busy}
-                      onClick={() => act({ type: "restart" })}
-                    >
-                      Restart game
+                      Reset game
                     </button>
                   </div>
                 </section>
@@ -886,6 +882,40 @@ export default function Home() {
                 </section>
               );
             })}
+          {room && (!g || g.phase === "complete") && (
+            <section className="ready-panel" aria-label="Player readiness">
+              <div role="status">
+                <strong>
+                  {room.allReady
+                    ? "Everyone is ready."
+                    : "Ready for the next deal?"}
+                </strong>
+                <p>
+                  {
+                    room.seats.filter((s) => s?.kind === "human" && s.ready)
+                      .length
+                  }
+                  /{room.seats.filter((s) => s?.kind === "human").length}{" "}
+                  players ready · Bots are always ready.
+                  {room.allReady
+                    ? " The room leader can start."
+                    : " Every player must be ready and connected."}
+                </p>
+              </div>
+              {you >= 0 && (
+                <button
+                  className={room.seats[you]?.ready ? "secondary" : "primary"}
+                  disabled={busy}
+                  aria-pressed={room.seats[you]?.ready ?? false}
+                  onClick={() =>
+                    act({ type: "ready", ready: !room.seats[you]?.ready })
+                  }
+                >
+                  {room.seats[you]?.ready ? "Not ready" : "Ready"}
+                </button>
+              )}
+            </section>
+          )}
           <div className={`felt-table ${!room ? "preview-table" : ""}`}>
             <div className="felt-line" />
             <div className="table-watermark">
@@ -987,6 +1017,18 @@ export default function Home() {
                           ? "Ready when you are"
                           : "Invite a friend or add a bot"}
                     </span>
+                    {player && (!g || g.phase === "complete") && (
+                      <span
+                        className={`seat-ready ${player.ready ? "is-ready" : ""}`}
+                      >
+                        {player.ready ? (
+                          <Check size={11} aria-hidden="true" />
+                        ) : (
+                          <Clock3 size={11} aria-hidden="true" />
+                        )}
+                        {player.ready ? "Ready" : "Not ready"}
+                      </span>
+                    )}
                   </div>
                   {player && g?.dealer === seat && (
                     <span className="dealer-badge">庄</span>
@@ -1081,7 +1123,7 @@ export default function Home() {
                 {room.host ? (
                   <button
                     className="light-button"
-                    disabled={busy || room.seats.some((s) => !s)}
+                    disabled={busy || !room.allReady}
                     onClick={() => act({ type: "start" })}
                   >
                     Start game <ArrowRight size={16} />
@@ -1090,7 +1132,9 @@ export default function Home() {
                   <span className="table-pill">
                     {you < 0
                       ? "Enter your name and take a seat"
-                      : "Waiting for the room leader to start"}
+                      : room.allReady
+                        ? "Waiting for the room leader to start"
+                        : "Waiting for everyone to ready up"}
                   </span>
                 )}
               </div>
@@ -1113,7 +1157,7 @@ export default function Home() {
                 {room.host && (
                   <button
                     className="light-button"
-                    disabled={busy}
+                    disabled={busy || !room.allReady}
                     onClick={() => act({ type: "start" })}
                   >
                     {g.result?.matchWinner !== null

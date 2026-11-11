@@ -18,6 +18,18 @@ async function call(path, key, body, expected = 200) {
   assert.equal(r.status, expected, JSON.stringify(data));
   return data;
 }
+async function readyAll(path, players) {
+  let view;
+  for (const key of players) {
+    view = await call(path, key);
+    view = await call(path, key, {
+      type: "ready",
+      ready: true,
+      version: view.version,
+    });
+  }
+  return view;
+}
 // Every visitor resolves to the same shared table, with no empty seats.
 const tables = await Promise.all(keys.map((key) => call("/api/table", key)));
 assert(
@@ -77,6 +89,7 @@ await call(
   { type: "start", version: shared.version },
   400,
 );
+shared = await readyAll(setupPath, keys.slice(0, 2));
 shared = await call(setupPath, keys[second], {
   type: "start",
   version: shared.version,
@@ -181,6 +194,27 @@ await call(
   400,
 );
 await call(path, keys[1], { type: "start", version: v.version }, 400);
+await call(path, keys[0], { type: "start", version: v.version }, 400);
+await call(
+  path,
+  randomBytes(32).toString("hex"),
+  { type: "ready", ready: true, version: v.version },
+  400,
+);
+v = await readyAll(path, keys.slice(0, 3));
+assert.equal(v.allReady, false);
+await call(path, keys[0], { type: "start", version: v.version }, 400);
+v = await readyAll(path, keys.slice(3));
+assert.equal(v.allReady, true);
+const readyVersion = v.version;
+v = await call(path, keys[1], {
+  type: "ready",
+  ready: false,
+  version: v.version,
+});
+await call(path, keys[0], { type: "start", version: readyVersion }, 409);
+await call(path, keys[0], { type: "start", version: v.version }, 400);
+v = await readyAll(path, [keys[1]]);
 v = await call(path, keys[0], { type: "start", version: v.version });
 assert.equal(v.game.phase, "dealing");
 await call(
@@ -330,6 +364,9 @@ assert.equal(archive.rounds[0].game.phase, "complete");
 assert(!JSON.stringify(archive).includes(keys[0]));
 assert.equal(archive.rounds[0].game.initialHands.flat().length, 100);
 await call(path + "?export=all", "", undefined, 400);
+assert.equal(v.allReady, false);
+await call(path, keys[0], { type: "start", version: v.version }, 400);
+v = await readyAll(path, keys);
 v = await call(path, keys[0], { type: "start", version: v.version });
 assert.equal(v.game.round, 2);
 assert.equal((await call(path + "?export=all", keys[0])).rounds.length, 1);
@@ -364,6 +401,8 @@ assert.deepEqual(
 );
 assert(v.seats.every((s) => s.level === 2));
 assert.equal((await call(path + "?export=all", keys[0])).rounds.length, 1);
+assert.equal(v.allReady, false);
+v = await readyAll(path, [keys[0], keys[1], newcomer, keys[3]]);
 v = await call(path, keys[0], { type: "start", version: v.version });
 assert.equal(v.game.round, 1);
 assert.deepEqual(v.game.levels, [2, 2]);
@@ -376,6 +415,7 @@ console.log(
       "leader-only start and explicit leadership handoff",
       "leader transfer when leaving",
       "four players join",
+      "all humans ready, unready withdrawal, stale-start rejection, and fresh readiness each round",
       "simultaneous swap requests and recipient-only acceptance",
       "timed deal and undealt-card redaction",
       "out-of-turn calling",

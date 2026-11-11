@@ -33,6 +33,12 @@ const heartbeat = setInterval(() => {
 }, 3000);
 heartbeat.unref();
 try {
+  for (const key of keys)
+    v = await call(path, key, {
+      type: "ready",
+      ready: true,
+      version: v.version,
+    });
   v = await call(path, keys[0], { type: "start", version: v.version });
   while (["dealing", "calling"].includes(v.game.phase)) {
     await pause(500);
@@ -106,9 +112,9 @@ try {
     400,
   );
   v = await call(path, keys[1], { type: "restart", version: v.version });
-  assert.equal(v.game.phase, "dealing");
-  assert.notEqual(v.game.id, id);
-  assert.deepEqual(v.game.levels, [2, 2]);
+  assert.equal(v.game, null);
+  assert.equal(v.allReady, false);
+  await call(path, keys[0], { type: "start", version: v.version }, 400);
   assert.deepEqual(
     v.seats.map((s) => s.name),
     seats,
@@ -129,7 +135,7 @@ try {
         "bot buries for absent dealer",
         "same-seat reconnect and fresh turn timer",
         "hidden cards stay private",
-        "non-leader immediate restart and end",
+        "non-leader reset preserves seats and requires fresh readiness",
       ],
     }),
   );

@@ -16,6 +16,7 @@ export type Seat = {
   kind: "human" | "heuristic" | "random";
   key: string | null;
   botCover?: boolean;
+  ready?: boolean;
 };
 export type Room = {
   code: string;
@@ -40,6 +41,7 @@ export type RoomAction = {
   style?: string;
   cards?: number[];
   requestId?: string;
+  ready?: boolean;
 };
 export const DISCONNECT_AFTER_MS = 15_000;
 export type Presence = Record<string, number>;
@@ -143,6 +145,17 @@ function clearSeatSwaps(room: Room, keys?: string[]) {
       )
     : [];
 }
+function clearReadiness(room: Room) {
+  for (const player of room.seats)
+    if (player?.kind === "human") player.ready = false;
+}
+function playerReady(player: Seat | null, presence: Presence, now: number) {
+  return (
+    !!player &&
+    (player.kind !== "human" ||
+      (player.ready === true && !isDisconnected(player, presence, now)))
+  );
+}
 export function createRoom(code: string, name: string, key: string): Room {
   return {
     code,
@@ -183,6 +196,7 @@ export function updateRoom(
       throw new Error("That seat is unavailable.");
     const previous = room.seats[at];
     room.seats[at] = { name: cleanName(action.name), kind: "human", key };
+    clearReadiness(room);
     // A human taking over the active bot receives the full time allowance for the current phase.
     if (room.game?.turn === at && turnDeadline(room.game) !== null)
       room.game.turnExpiresAt = now + turnLimit(room.game);
@@ -197,6 +211,14 @@ export function updateRoom(
     return;
   }
   if (seat < 0) throw new Error("Join this table before playing.");
+  if (action.type === "ready") {
+    if (room.game && room.game.phase !== "complete")
+      throw new Error("Ready up before the next round starts.");
+    if (typeof action.ready !== "boolean")
+      throw new Error("Choose ready or not ready.");
+    room.seats[seat]!.ready = action.ready;
+    return;
+  }
   if (action.type === "switch-seat") {
     if (room.game)
       throw new Error("End the current game before switching seats.");
@@ -233,6 +255,7 @@ export function updateRoom(
       return;
     }
     clearSeatSwaps(room, [key]);
+    clearReadiness(room);
     // Move identities together, so both people keep their connection and leadership.
     [room.seats[seat], room.seats[target]] = [
       room.seats[target] ?? defaultBot(target),
@@ -255,6 +278,7 @@ export function updateRoom(
       );
     clearSeatSwaps(room, [swap.fromKey, swap.toKey]);
     if (action.type === "accept-seat-swap") {
+      clearReadiness(room);
       [room.seats[swap.fromSeat], room.seats[swap.toSeat]] = [
         room.seats[swap.toSeat],
         room.seats[swap.fromSeat],
@@ -297,6 +321,7 @@ export function updateRoom(
   }
   if (action.type === "leave") {
     clearSeatSwaps(room, [key]);
+    clearReadiness(room);
     const name = room.seats[seat]!.name;
     room.seats[seat] = defaultBot(seat);
     if (room.game && room.game.phase !== "complete")
@@ -318,10 +343,9 @@ export function updateRoom(
     clearSeatSwaps(room);
     if (room.game?.phase === "complete") room.previous = room.game;
     fillBotSeats(room);
-    room.game =
-      action.type === "restart"
-        ? newGame(shuffledDeck(), 0, [2, 2], 1, now)
-        : null;
+    clearReadiness(room);
+    // A restart also returns to the lobby: it must not bypass ready-up or leader-only start.
+    room.game = null;
     return;
   }
   if (action.type === "start") {
@@ -330,7 +354,12 @@ export function updateRoom(
       throw new Error("A round is already in progress.");
     if (room.seats.some((s) => !s))
       throw new Error("Fill every seat with a player or bot.");
+    if (!room.seats.every((s) => playerReady(s, presence, now)))
+      throw new Error(
+        "Every player must be ready and connected before the leader can start.",
+      );
     clearSeatSwaps(room);
+    clearReadiness(room);
     const prior = room.game;
     if (prior) room.previous = prior;
     room.game =
@@ -442,6 +471,9 @@ export function viewRoom(
     you: seat,
     host: seat >= 0 && room.hostKey === key,
     leaderSeat: seatFor(room, room.hostKey),
+    allReady:
+      (!g || g.phase === "complete") &&
+      room.seats.every((s) => playerReady(s, presence, now)),
     swapRequests: swaps
       .filter((swap) => swap.fromKey === key || swap.toKey === key)
       .map((swap) => ({
@@ -455,6 +487,7 @@ export function viewRoom(
         ? {
             name: s.name,
             kind: s.kind,
+            ready: playerReady(s, presence, now),
             swapPending: swaps.some(
               (swap) => swap.fromSeat === i || swap.toSeat === i,
             ),

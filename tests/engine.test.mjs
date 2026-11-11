@@ -26,6 +26,11 @@ import {
   viewRoom,
   exportRound,
 } from "../lib/game/room.ts";
+function readyPlayers(room) {
+  for (const player of room.seats)
+    if (player?.kind === "human")
+      updateRoom(room, player.key, { type: "ready", ready: true });
+}
 const card = (s, r, copy = 0) =>
   (["S", "H", "D", "C"].indexOf(s) * 13 + r - 2) * 2 + copy;
 const pair = (s, r) => [card(s, r), card(s, r, 1)];
@@ -250,6 +255,7 @@ test("room permissions and hidden-card projection", () => {
   assert.throws(() => updateRoom(room, "friend", { type: "start" }), /leader/);
   updateRoom(room, "host", { type: "bot", seat: 2 });
   updateRoom(room, "host", { type: "bot", seat: 3 });
+  readyPlayers(room);
   updateRoom(room, "host", { type: "start" }, 0);
   updateRoom(room, "host", { type: "tick" }, 25000);
   const spectator = viewRoom(room, "", 3);
@@ -269,6 +275,7 @@ test("team zero passing Ace resets the next match correctly", () => {
   const room = createRoom("ABCDEFGH", "Joshua", "host");
   for (let s = 1; s < 4; s++)
     updateRoom(room, "host", { type: "bot", seat: s });
+  readyPlayers(room);
   updateRoom(room, "host", { type: "start" });
   room.game.phase = "complete";
   room.game.result = {
@@ -281,6 +288,7 @@ test("team zero passing Ace resets the next match correctly", () => {
     matchWinner: 0,
   };
   room.game.levels = [15, 2];
+  readyPlayers(room);
   updateRoom(room, "host", { type: "start" });
   assert.equal(room.game.round, 1);
   assert.deepEqual(room.game.levels, [2, 2]);
@@ -422,6 +430,7 @@ test("joining replaces only bots, never humans, and stops at four players", () =
 
 test("a player takes over a bot's existing hand, and leaving returns control to a bot", () => {
   const room = createRoom("ABCDEFGH", "Joshua", "host");
+  readyPlayers(room);
   updateRoom(room, "host", { type: "start" }, 0);
   advanceDeal(room.game, 30000);
   const before = structuredClone(room.game);
@@ -458,6 +467,7 @@ test("a non-leader reset ends an unfinished game, keeps seats and completed hist
   const completed = newGame(shuffledDeck(rng(4)), 0, [2, 2], 1, 0);
   completed.phase = "complete";
   room.previous = completed;
+  readyPlayers(room);
   updateRoom(room, "host", { type: "start" }, 100);
   advanceDeal(room.game, 20100);
   room.game.levels = [8, 6];
@@ -469,6 +479,7 @@ test("a non-leader reset ends an unfinished game, keeps seats and completed hist
   assert.equal(room.hostKey, "host");
   assert.equal(room.previous, completed);
   assert.equal(viewRoom(room, "host", 3).canExport, true);
+  readyPlayers(room);
   updateRoom(room, "host", { type: "start" }, 23000);
   assert.equal(room.game.phase, "dealing");
   assert.equal(room.game.round, 1);
@@ -529,6 +540,7 @@ test("only the current leader can pass leadership, and only to a seated human", 
     () => updateRoom(room, "first-key", { type: "transfer-leader", seat: 3 }),
     /leader/,
   );
+  readyPlayers(room);
   updateRoom(room, "second-key", { type: "start" }, 1000);
   assert.equal(room.game.phase, "dealing");
   const game = structuredClone(room.game);
@@ -593,6 +605,7 @@ test("players can switch with bots and swap human seats before starting", () => 
   assert(!JSON.stringify(friend).includes('"key"'));
   assert.equal(new Set(room.seats.map((s) => s.key)).size, 4);
   assert.throws(() => updateRoom(room, "friend", { type: "start" }), /leader/);
+  readyPlayers(room);
   updateRoom(room, "host", { type: "start" }, 100);
   assert.equal(room.game.phase, "dealing");
 });
@@ -632,6 +645,7 @@ test("moving, leaving, starting, and resetting invalidate pending swaps", () => 
     updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 1 });
     updateRoom(room, "host", { type: "switch-seat", seat: 1 });
     const { id: requestId } = viewRoom(room, "friend", 0).swapRequests[0];
+    if (action.type === "start") readyPlayers(room);
     updateRoom(room, "host", action);
     assert.deepEqual(viewRoom(room, "friend", 0).swapRequests, []);
     assert.throws(
@@ -695,6 +709,7 @@ test("seat switching rejects spectators, invalid seats, and an existing game", (
       /another seat/,
     );
   assert.deepEqual(room, before);
+  readyPlayers(room);
   updateRoom(room, "host", { type: "start" }, 100);
   for (const phase of ["dealing", "calling", "bury", "play", "complete"]) {
     room.game.phase = phase;
@@ -708,6 +723,108 @@ test("seat switching rejects spectators, invalid seats, and an existing game", (
   updateRoom(room, "host", { type: "reset" });
   updateRoom(room, "host", { type: "switch-seat", seat: 1 });
   assert.equal(viewRoom(room, "host", 1).you, 1);
+});
+
+test("every human including the leader must ready up, while bots are automatically ready", () => {
+  const room = createRoom("ABCDEFGH", "Joshua", "host");
+  assert.deepEqual(
+    viewRoom(room, "host", 0).seats.map((s) => s.ready),
+    [false, true, true, true],
+  );
+  assert.equal(viewRoom(room, "host", 0).allReady, false);
+  assert.throws(
+    () => updateRoom(room, "host", { type: "start" }),
+    /Every player must be ready/,
+  );
+  updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 2 });
+  updateRoom(room, "host", { type: "ready", ready: true, seat: 2 });
+  assert.equal(
+    viewRoom(room, "host", 0).seats[2].ready,
+    false,
+    "cannot ready another seat",
+  );
+  assert.throws(
+    () => updateRoom(room, "host", { type: "start" }),
+    /Every player must be ready/,
+  );
+  updateRoom(room, "friend", { type: "ready", ready: true });
+  assert.equal(viewRoom(room, "host", 0).allReady, true);
+  assert.throws(() => updateRoom(room, "friend", { type: "start" }), /leader/);
+  updateRoom(room, "friend", { type: "ready", ready: false });
+  assert.equal(viewRoom(room, "host", 0).allReady, false);
+  updateRoom(room, "friend", { type: "ready", ready: true });
+  updateRoom(room, "host", { type: "start" }, 100);
+  assert.equal(room.game.phase, "dealing");
+  assert(room.seats.filter((s) => s.kind === "human").every((s) => !s.ready));
+  assert.throws(
+    () => updateRoom(room, "host", { type: "ready", ready: true }),
+    /before the next round/,
+  );
+  room.game.phase = "complete";
+  assert.equal(viewRoom(room, "host", 0).allReady, false);
+  assert.throws(
+    () => updateRoom(room, "host", { type: "start" }),
+    /Every player must be ready/,
+  );
+  readyPlayers(room);
+  assert.equal(viewRoom(room, "host", 0).allReady, true);
+  updateRoom(room, "host", { type: "start" }, 200);
+  assert.equal(room.game.phase, "dealing");
+});
+
+test("lineup changes clear readiness but a pending or declined swap does not", () => {
+  const room = createRoom("ABCDEFGH", "Joshua", "host");
+  readyPlayers(room);
+  updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 1 });
+  assert(room.seats.filter((s) => s.kind === "human").every((s) => !s.ready));
+  readyPlayers(room);
+  updateRoom(room, "host", { type: "switch-seat", seat: 1 });
+  let id = viewRoom(room, "friend", 0).swapRequests[0].id;
+  assert.equal(viewRoom(room, "host", 0).allReady, true);
+  updateRoom(room, "friend", { type: "decline-seat-swap", requestId: id });
+  assert.equal(viewRoom(room, "host", 0).allReady, true);
+  updateRoom(room, "host", { type: "switch-seat", seat: 1 });
+  id = viewRoom(room, "friend", 0).swapRequests[0].id;
+  updateRoom(room, "friend", { type: "accept-seat-swap", requestId: id });
+  assert(room.seats.filter((s) => s.kind === "human").every((s) => !s.ready));
+  readyPlayers(room);
+  updateRoom(room, "friend", { type: "switch-seat", seat: 2 });
+  assert(room.seats.filter((s) => s.kind === "human").every((s) => !s.ready));
+  readyPlayers(room);
+  updateRoom(room, "friend", { type: "leave" });
+  assert.equal(viewRoom(room, "host", 0).allReady, false);
+  assert.equal(
+    viewRoom(room, "host", 0).seats[2].ready,
+    true,
+    "replacement bot is ready",
+  );
+});
+
+test("spectators and invalid inputs cannot ready up, and bot coverage cannot ready a disconnected human", () => {
+  const room = createRoom("ABCDEFGH", "Joshua", "host");
+  updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 2 });
+  assert.throws(
+    () => updateRoom(room, "visitor", { type: "ready", ready: true }),
+    /Join/,
+  );
+  for (const ready of [undefined, "true", 1])
+    assert.throws(
+      () => updateRoom(room, "host", { type: "ready", ready }),
+      /Choose ready/,
+    );
+  readyPlayers(room);
+  const presence = { host: 20000, friend: 0 };
+  assert.equal(
+    viewRoom(room, "host", 0, 20000, presence).seats[2].ready,
+    false,
+  );
+  assert.equal(viewRoom(room, "host", 0, 20000, presence).allReady, false);
+  assert.throws(
+    () => updateRoom(room, "host", { type: "start" }, 20000, presence),
+    /ready and connected/,
+  );
+  presence.friend = 20000;
+  assert.equal(viewRoom(room, "host", 0, 20000, presence).allReady, true);
 });
 
 test("player levels follow their partnerships, including face ranks", () => {
@@ -834,6 +951,7 @@ test("winning the fourth play gives the same player a fresh minute for the next 
 
 test("dealing and calling keep their shared windows; bots stay fast and older games have stable deadlines", () => {
   const room = createRoom("ABCDEFGH", "Joshua", "host");
+  readyPlayers(room);
   updateRoom(room, "host", { type: "start" }, 0);
   assert.equal(viewRoom(room, "host", 0, 1000).game.turnRemaining, null);
   advanceDeal(room.game, 25000);
@@ -986,10 +1104,9 @@ test("disconnected players are covered during calling and keep private hands", (
   assert(room.seats.every((s) => s.kind === "human"));
 });
 
-test("any seated player can end or immediately restart, and all seats remain reserved", () => {
+test("any seated player can reset, but a restart requires everyone to ready up again", () => {
   const room = timedHumanRoom();
   const seats = JSON.stringify(room.seats);
-  const oldId = room.game.events[0].at;
   room.game.levels = [7, 10];
   assert.throws(
     () => updateRoom(room, "spectator", { type: "restart" }, 31000),
@@ -1000,12 +1117,11 @@ test("any seated player can end or immediately restart, and all seats remain res
     /Join/,
   );
   updateRoom(room, "player1", { type: "restart" }, 32000);
-  assert.equal(room.game.phase, "dealing");
-  assert.notEqual(room.game.events[0].at, oldId);
-  assert.deepEqual(room.game.levels, [2, 2]);
-  assert.deepEqual(
-    room.game.hands.map((h) => h.length),
-    [0, 0, 0, 0],
+  assert.equal(room.game, null);
+  assert.equal(viewRoom(room, "host", 0).allReady, false);
+  assert.throws(
+    () => updateRoom(room, "host", { type: "start" }),
+    /Every player must be ready/,
   );
   assert.equal(JSON.stringify(room.seats), seats);
   updateRoom(room, "player2", { type: "reset" }, 33000);
@@ -1015,6 +1131,7 @@ test("any seated player can end or immediately restart, and all seats remain res
     () => updateRoom(room, "player3", { type: "restart" }, 33500),
     /leader must start/,
   );
+  readyPlayers(room);
   updateRoom(room, "host", { type: "start" }, 34000);
   assert.equal(room.game.phase, "dealing");
 });
