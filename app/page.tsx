@@ -39,7 +39,6 @@ import {
 } from "@/lib/client-updates";
 import type { RoomView } from "@/lib/game/room";
 const POS = ["south", "east", "north", "west"];
-const TEAM = ["Jade", "Amber"];
 function Card({
   card,
   selected = false,
@@ -532,6 +531,11 @@ export default function Home() {
       (liveCalling || g.turn === you) &&
       g.phase !== "complete";
   const canBury = !!g && g.phase === "bury" && you === g.dealer && myTurn;
+  const teamNames = [0, 1].map((team) =>
+    [team, team + 2]
+      .map((seat) => room?.seats[seat]?.name || "Open seat")
+      .join(" + "),
+  );
   const waitingForBury = g?.phase === "bury" && !canBury;
   const dealerName = room?.seats[g?.dealer ?? -1]?.name || "the dealer";
   const validCall = !!g?.bidOptions.some(
@@ -666,13 +670,8 @@ export default function Home() {
                 {[0, 1].map((team) => (
                   <div className={`team-row team-${team}`} key={team}>
                     <span className="team-dot" />
-                    <div>
-                      <strong>{TEAM[team]}</strong>
-                      <small>
-                        {[team, team + 2]
-                          .map((s) => room.seats[s]?.name || "Open seat")
-                          .join(" + ")}
-                      </small>
+                    <div className="team-name">
+                      <strong>{teamNames[team]}</strong>
                     </div>
                     <div className="level">
                       <small>LEVEL</small>
@@ -1180,7 +1179,7 @@ export default function Home() {
                     ? "MATCH COMPLETE"
                     : "ROUND COMPLETE"}
                 </span>
-                <h2>{TEAM[g.result!.winner]} wins.</h2>
+                <h2>{teamNames[g.result!.winner]} win.</h2>
                 <p>
                   {g.result!.points} attacking points · {g.result!.kittyBonus}{" "}
                   from the bottom
@@ -1255,7 +1254,7 @@ export default function Home() {
                 <div
                   className="table-score"
                   role="status"
-                  aria-label={`${TEAM[1 - (g.dealer % 2)]} attacking points: ${g.points[1 - (g.dealer % 2)]} out of 80`}
+                  aria-label={`${teamNames[1 - (g.dealer % 2)]} attacking points: ${g.points[1 - (g.dealer % 2)]} out of 80`}
                 >
                   <span>ATTACKING POINTS</span>
                   <strong>
@@ -1263,7 +1262,7 @@ export default function Home() {
                     <small> / 80</small>
                   </strong>
                   <span className="attacking-team">
-                    {TEAM[1 - (g.dealer % 2)]}
+                    {teamNames[1 - (g.dealer % 2)]}
                   </span>
                 </div>
                 {displayed.map((p) => (
