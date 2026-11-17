@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <meta name="robots" content="noindex" /><title>Shengji · Hidden hands</title>
+  <style>
+    :root {
+      font:
+        17px/1.55 system-ui,
+        sans-serif;
+      color: #203c33;
+      background: #f7f6ef;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    main {
+      max-width: 46rem;
+      margin: 3rem auto;
+      padding: 0 1.2rem;
+    }
+    h1,
+    h2 {
+      font:
+        600 2.25rem/1.15 Georgia,
+        serif;
+      margin: 0.4em 0;
+    }
+    h2 {
+      font-size: 1.45rem;
+    }
+    section {
+      padding: 1.35rem 1.6rem;
+      background: #fffefa;
+      border: 1px solid #c7d0c4;
+      border-radius: 0.65rem;
+      margin: 1rem 0;
+    }
+    button {
+      font: inherit;
+      font-weight: 600;
+      background: #21513e;
+      color: white;
+      border: 0;
+      border-radius: 0.35rem;
+      padding: 0.6rem 1.1rem;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: transparent;
+      color: #21513e;
+      text-decoration: underline;
+    }
+    input,
+    textarea {
+      font: inherit;
+      padding: 0.4rem;
+      margin: 0.25rem;
+      border: 1px solid #6f8175;
+      border-radius: 0.3rem;
+    }
+    textarea {
+      width: 100%;
+      margin: 0.3rem 0;
+    }
+    small,
+    .muted {
+      color: #506658;
+    }
+    .cards {
+      font-weight: 650;
+      word-spacing: 0.12em;
+    }
+    .red {
+      color: #9c3029;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    th,
+    td {
+      text-align: left;
+      border-bottom: 1px solid #d7ddd4;
+      padding: 0.4rem;
+    }
+    label {
+      display: block;
+      margin: 0.8rem 0;
+    }
+    details {
+      margin: 0.65rem 0;
+    }
+    summary {
+      cursor: pointer;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    @media (max-width: 540px) {
+      main {
+        margin: 1rem auto;
+      }
+      section {
+        padding: 1rem;
+      }
+      h1 {
+        font-size: 1.8rem;
+      }
+    }
+  </style>
+  <main>
+    <h1>Hidden hands in Shengji</h1>
+    <div id="view"></div>
+  </main>
+  <script type="application/json" id="items">
+    [{"id":"H01","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":1,"hand":["5♠","4♦"],"sizes":[3,2,2,3],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["3♥"]},{"seat":1,"cards":["4♥"]},{"seat":2,"cards":["5♠"]},{"seat":3,"cards":["3♥"]}],[{"seat":1,"cards":["4♠"]},{"seat":2,"cards":["3♣"]}]],"target":2,"card":"4♦"},{"id":"H02","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":1,"hand":["4♥","3♦"],"sizes":[2,2,2,4],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["3♠","3♠"]},{"seat":1,"cards":["5♠","3♣"]},{"seat":2,"cards":["4♠","5♠"]}]],"target":3,"card":"4♠"},{"id":"H03","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":0,"hand":["3♠","4♦"],"sizes":[2,2,2,2],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["4♠","4♠"]},{"seat":1,"cards":["5♠","3♠"]},{"seat":2,"cards":["3♥","4♦"]},{"seat":3,"cards":["3♣","5♠"]}]],"target":1,"card":"3♥"},{"id":"H04","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":3,"hand":["4♥","3♣"],"sizes":[3,3,3,2],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["4♦"]},{"seat":1,"cards":["3♦"]},{"seat":2,"cards":["4♦"]},{"seat":3,"cards":["3♣"]}],[{"seat":3,"cards":["3♠"]}]],"target":0,"card":"3♠"},{"id":"H05","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":0,"hand":["4♦","3♣"],"sizes":[2,2,3,2],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["3♦"]},{"seat":1,"cards":["4♠"]},{"seat":2,"cards":["3♦"]},{"seat":3,"cards":["4♦"]}],[{"seat":3,"cards":["4♥"]},{"seat":0,"cards":["4♥"]},{"seat":1,"cards":["4♠"]}]],"target":3,"card":"3♣"},{"id":"H06","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":3,"hand":["5♠","3♥","4♦","3♣"],"sizes":[3,3,3,4],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["3♦"]},{"seat":1,"cards":["3♦"]},{"seat":2,"cards":["3♥"]}]],"target":0,"card":"4♦"},{"id":"H07","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":1,"hand":["3♥","3♦","5♠"],"sizes":[3,3,3,3],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["3♣"]},{"seat":1,"cards":["4♥"]},{"seat":2,"cards":["3♥"]},{"seat":3,"cards":["3♣"]}]],"target":2,"card":"5♠"},{"id":"H08","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":0,"hand":["4♥","5♠"],"sizes":[2,2,3,3],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["4♥"]},{"seat":1,"cards":["4♦"]},{"seat":2,"cards":["3♥"]},{"seat":3,"cards":["3♥"]}],[{"seat":0,"cards":["3♠"]},{"seat":1,"cards":["5♠"]}]],"target":1,"card":"3♠"},{"id":"H09","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":0,"hand":["4♥","3♠","3♠"],"sizes":[3,3,3,3],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["4♦"]},{"seat":1,"cards":["3♦"]},{"seat":2,"cards":["4♦"]},{"seat":3,"cards":["3♣"]}]],"target":1,"card":"3♦"},{"id":"H10","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":2,"hand":["3♠"],"sizes":[1,1,1,2],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["3♦","3♦"]},{"seat":1,"cards":["4♠","4♦"]},{"seat":2,"cards":["4♦","5♠"]},{"seat":3,"cards":["4♥","4♠"]}],[{"seat":0,"cards":["4♥"]},{"seat":1,"cards":["5♠"]},{"seat":2,"cards":["3♣"]}]],"target":1,"card":"3♠"},{"id":"H11","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":0,"hand":["4♦","4♥"],"sizes":[2,2,4,4],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["4♠","4♠"]},{"seat":1,"cards":["5♠","3♠"]}]],"target":1,"card":"3♠"},{"id":"H12","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":0,"hand":["4♠","4♥","4♥"],"sizes":[3,3,4,4],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["3♣"]},{"seat":1,"cards":["4♠"]}]],"target":1,"card":"3♣"},{"id":"H13","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":1,"hand":["4♦","4♥","3♦"],"sizes":[3,3,3,3],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["4♠"]},{"seat":1,"cards":["4♦"]},{"seat":2,"cards":["5♠"]},{"seat":3,"cards":["5♠"]}]],"target":2,"card":"4♠"},{"id":"H14","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":3,"hand":["3♥","4♥","5♠","4♥"],"sizes":[2,2,4,4],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["3♠","3♠"]},{"seat":1,"cards":["5♠","4♠"]}]],"target":1,"card":"4♠"},{"id":"H15","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":3,"hand":["3♥","3♦"],"sizes":[2,3,2,2],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["4♠"]},{"seat":1,"cards":["5♠"]},{"seat":2,"cards":["3♣"]},{"seat":3,"cards":["4♥"]}],[{"seat":2,"cards":["3♥"]},{"seat":3,"cards":["4♥"]},{"seat":0,"cards":["4♦"]}]],"target":2,"card":"3♦"},{"id":"H16","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":3,"hand":["3♦","3♥","3♦","3♣"],"sizes":[3,3,3,4],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["4♥"]},{"seat":1,"cards":["4♥"]},{"seat":2,"cards":["4♦"]}]],"target":2,"card":"3♥"},{"id":"H17","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":2,"hand":["4♠","4♦","3♦","3♦"],"sizes":[2,2,4,4],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["3♠","3♠"]},{"seat":1,"cards":["5♠","4♠"]}]],"target":3,"card":"5♠"},{"id":"H18","deck":["3♠","3♠","4♠","4♠","5♠","5♠","3♥","3♥","4♥","4♥","3♦","3♦","4♦","4♦","3♣","3♣"],"observer":2,"hand":["3♠"],"sizes":[1,1,1,2],"trump":{"suit":"C","rank":2},"history":[[{"seat":0,"cards":["3♣","3♣"]},{"seat":1,"cards":["3♥","3♦"]},{"seat":2,"cards":["4♦","4♥"]},{"seat":3,"cards":["3♥","4♠"]}],[{"seat":0,"cards":["3♠"]},{"seat":1,"cards":["5♠"]},{"seat":2,"cards":["5♠"]}]],"target":1,"card":"4♠"}]
+  </script>
+  <script>
+    const questions = JSON.parse(document.querySelector("#items").textContent);
+    const version = "shengji-beliefs-1",
+      view = document.querySelector("#view"),
+      storageKey = version + "-response";
+    const rules =
+      "Four seats play in order 0, 1, 2, 3. Opposite seats are partners. Clubs are trump, level 2. Each player starts with four cards. There is no bottom. A lead can be a single or an identical pair. Followers must play as many cards of the led suit as they can. When following a pair, they must play a pair in that suit if they have one. Highest qualifying play wins and leads next.";
+    let state;
+    try {
+      state = JSON.parse(localStorage.getItem(storageKey));
+    } catch {}
+    function persist() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(state));
+      } catch {}
+    }
+    function intro() {
+      view.innerHTML =
+        "<section><h2>Player study</h2><p>Estimate the chance that another player holds a card in 18 short hands. Each question shows the entire public play history, and you can refer back to it as you decide. Give your own estimate without a calculator, bot, or help from someone else.</p><p>" +
+        rules +
+        '</p><p>Participation is voluntary. You can stop at any point. Your answers stay in this browser until you choose to download the response file and give it to Joshua or Jiarui. The file uses a random code. Please leave names out of your answers.</p><form><label><input type="checkbox" required> I have played Shengji with partners and am familiar with following singles and pairs. I would like to participate.</label><button>Start</button></form></section>';
+      view.querySelector("form").onsubmit = (e) => {
+        e.preventDefault();
+        const order = questions.map((q) => q.id);
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [order[i], order[j]] = [order[j], order[i]];
+        }
+        state = {
+          version,
+          participant: crypto.randomUUID(),
+          experienced: true,
+          order,
+          index: 0,
+          answers: {},
+        };
+        persist();
+        render();
+      };
+    }
+    const cards = (list) =>
+      list
+        .map(
+          (c) =>
+            '<span class="' +
+            (/[♥♦]/.test(c) ? "red" : "") +
+            '">' +
+            c +
+            "</span>",
+        )
+        .join(" ");
+    function render() {
+      if (!state || state.version !== version) return intro();
+      if (state.index === questions.length) {
+        view.innerHTML =
+          '<section><h2>All 18 judgments are ready</h2><p>Download your anonymous response file and return it privately to Joshua or Jiarui to include your judgments in the pilot.</p><button id="download">Download responses</button> <button class="secondary" id="review">Review last answer</button><p><button class="secondary" id="clear">Clear answers from this browser</button></p></section>';
+        document.querySelector("#download").onclick = () => {
+          const data = {
+            version,
+            participant: state.participant,
+            experienced: true,
+            answers: state.order.map((id) => ({ id, ...state.answers[id] })),
+          };
+          const url = URL.createObjectURL(
+            new Blob([JSON.stringify(data, null, 2)], {
+              type: "application/json",
+            }),
+          );
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "shengji-" + state.participant + ".json";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+        };
+        document.querySelector("#review").onclick = () => {
+          state.index--;
+          persist();
+          render();
+        };
+        document.querySelector("#clear").onclick = () => {
+          if (
+            confirm(
+              "Clear this browser’s copy? Save your response file first if you want to return it.",
+            )
+          ) {
+            state = null;
+            persist();
+            render();
+          }
+        };
+        return;
+      }
+      const q = questions.find((x) => x.id === state.order[state.index]);
+      const previous = state.answers[q.id] || {};
+      view.innerHTML =
+        '<p class="muted">Question ' +
+        (state.index + 1) +
+        " of " +
+        questions.length +
+        "</p><section><h2>Your seat is " +
+        q.observer +
+        '</h2><p>Your remaining hand &nbsp;<span class="cards">' +
+        cards(q.hand) +
+        "</span></p><p>Cards still held &nbsp; " +
+        q.sizes.map((n, s) => "Seat " + s + ": " + n).join(" · ") +
+        '</p><details open><summary>Deck at the start</summary><span class="cards">' +
+        cards(q.deck) +
+        "</span></details><details><summary>Rules</summary>" +
+        rules +
+        "</details></section><section><h2>Public history</h2><table><thead><tr><th>Trick</th><th>Plays in order</th></tr></thead><tbody>" +
+        q.history
+          .map(
+            (t, i) =>
+              "<tr><th>" +
+              (i + 1) +
+              "</th><td>" +
+              t
+                .map(
+                  (p) =>
+                    "Seat " +
+                    p.seat +
+                    ': <span class="cards">' +
+                    cards(p.cards) +
+                    "</span>",
+                )
+                .join(" → ") +
+              "</td></tr>",
+          )
+          .join("") +
+        "</tbody></table></section><section><form><h2>How likely is seat " +
+        q.target +
+        " to hold the remaining " +
+        cards([q.card]) +
+        '?</h2><label>Your estimate <input aria-label="Probability percent" type="number" required min="0" max="100" step="any" style="width:5em"> %</label><small>0% means impossible. 100% means certain.</small><label>What did you use to decide? (optional)<textarea rows="2" maxlength="500"></textarea></label><div class="row"><button type="button" class="secondary" id="back">Back</button><button>' +
+        (state.index === 17 ? "Finish" : "Next") +
+        "</button></div></form></section>";
+      const field = view.querySelector("input"),
+        note = view.querySelector("textarea");
+      field.value = previous.percent ?? "";
+      note.value = previous.reason ?? "";
+      const save = () => {
+        state.answers[q.id] = {
+          percent: field.value === "" ? null : field.valueAsNumber,
+          reason: note.value,
+        };
+        persist();
+      };
+      field.oninput = note.oninput = save;
+      const back = view.querySelector("#back");
+      back.hidden = state.index === 0;
+      back.onclick = () => {
+        save();
+        state.index--;
+        persist();
+        render();
+        window.scrollTo(0, 0);
+      };
+      view.querySelector("form").onsubmit = (e) => {
+        e.preventDefault();
+        save();
+        state.index++;
+        persist();
+        render();
+        window.scrollTo(0, 0);
+      };
+    }
+    render();
+  </script>
+</html>

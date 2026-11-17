@@ -1,6 +1,6 @@
 # Exact hidden-hand inference
 
-This is the first implementation of the three models in the 9.66 proposal. It is an offline library and reproducible small-hand test harness. The live website still uses its existing heuristic/random bots; these beliefs are not yet used to select actions.
+This library compares the three hidden-hand models on reduced Shengji hands. The full table uses levels-first V1 by default. See the [pilot and experiment instructions](PILOT.md) for the participant form, response scoring, held-out evaluations, and local LLM comparison.
 
 ## Run
 
@@ -105,6 +105,6 @@ Aggregate scores are weighted by the number of queries. Completed games with no 
 
 The current 24 generated cases contain five pair-lead histories, but the pair constraints do not further reduce their suit-consistent supports; the explicit broken-pair fixture does distinguish those models. These are correctness and smoke tests, not evidence about human cognition or comparative strength. Moreover, the scenario generator has an action policy while the inference models deliberately ignore action-choice likelihoods. Do not interpret this batch as a calibration guarantee or tune the model on these fixtures.
 
-The deliberately designed [pair comparison](PAIR_COMPARISON.md) supplements this random batch. Next steps include reviewing scenarios for a human pilot, adding independent held-out cases, and comparing a scalable sampler against the exact reference.
+The deliberately designed [pair comparison](PAIR_COMPARISON.md) supplements this random batch. Independent evaluation and sampler checks are recorded in [the held-out results](results/heldout-inference.json).
 
 For sampled deals, expected move values, and paired flipping experiments, see [Inference and search for the full table](SEARCH.md).

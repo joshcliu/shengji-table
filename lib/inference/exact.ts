@@ -390,7 +390,7 @@ export function compareModelsExact(
  */
 export function scoreHiddenFaces(
   observation: Observation,
-  posterior: Posterior,
+  posterior: Pick<Posterior, "faceCounts">,
   truth: readonly (readonly number[])[],
 ) {
   const p = prepare(observation);

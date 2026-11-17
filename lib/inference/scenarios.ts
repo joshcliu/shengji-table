@@ -120,7 +120,7 @@ export function smallLegalPlays(
   });
 }
 
-/** Uniform seeded 16-card deal, fixed trump, singles/pairs, no bidding or kitty.
+/** Uniform seeded deal (16 cards by default), fixed trump, singles/pairs, no bidding or kitty.
  * A supplied policy plays the observer's turns from that seat's public observation.
  */
 export function generateSmallScenario(
@@ -129,12 +129,20 @@ export function generateSmallScenario(
   observer = 0,
   leadPolicy: "uniform" | "pairs-first" = "uniform",
   observerPolicy?: (observation: Observation) => readonly number[],
+  deck: readonly number[] = [s3, s4, s5, h3, h4, d3, d4, c3].flatMap((c) => [
+    c,
+    c + 1,
+  ]),
 ): SmallScenario {
   if (
     !Number.isInteger(seed) ||
     !Number.isInteger(observedPlays) ||
     observedPlays < 0 ||
-    observedPlays > 16 ||
+    observedPlays > deck.length ||
+    !deck.length ||
+    deck.length % 4 !== 0 ||
+    new Set(deck).size !== deck.length ||
+    !deck.every((c) => Number.isInteger(c) && c >= 0 && c < 108) ||
     !Number.isInteger(observer) ||
     observer < 0 ||
     observer > 3
@@ -143,14 +151,14 @@ export function generateSmallScenario(
   if (!["uniform", "pairs-first"].includes(leadPolicy))
     throw new Error("Invalid lead policy.");
   const random = seededRandom(seed);
-  const deck = [s3, s4, s5, h3, h4, d3, d4, c3].flatMap((c) => [c, c + 1]);
+  const size = deck.length / 4;
   const shuffled = [...deck];
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
   const hands = [0, 1, 2, 3].map((seat) =>
-    shuffled.slice(seat * 4, seat * 4 + 4),
+    shuffled.slice(seat * size, (seat + 1) * size),
   );
   const history: Play[][] = [];
   const observe = (): Observation => ({

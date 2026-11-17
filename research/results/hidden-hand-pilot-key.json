@@ -1,0 +1,293 @@
+{
+  "version": "shengji-beliefs-1",
+  "items": [
+    {
+      "id": "H01",
+      "seed": 123979930,
+      "seat": 2,
+      "face": 28,
+      "condition": "graded",
+      "match": 1,
+      "support": "123/1",
+      "capacity": "2/2/3/3",
+      "predictions": {
+        "frequency": 0.25,
+        "suit": 0.5,
+        "suit-pair": 0.5,
+        "possible": 0.3333333333333333
+      }
+    },
+    {
+      "id": "H02",
+      "seed": 376670082,
+      "seat": 3,
+      "face": 2,
+      "condition": "pair",
+      "match": null,
+      "support": "23/2",
+      "capacity": "2/2/4/2",
+      "predictions": {
+        "frequency": 0.5,
+        "suit": 0.5,
+        "suit-pair": 0.6666666666666666,
+        "possible": 0.5
+      }
+    },
+    {
+      "id": "H03",
+      "seed": 421787433,
+      "seat": 1,
+      "face": 14,
+      "condition": "control",
+      "match": null,
+      "support": "123/1",
+      "capacity": "2/2/2/2",
+      "predictions": {
+        "frequency": 0.3333333333333333,
+        "suit": 0.3333333333333333,
+        "suit-pair": 0.3333333333333333,
+        "possible": 0.3333333333333333
+      }
+    },
+    {
+      "id": "H04",
+      "seed": 809064350,
+      "seat": 0,
+      "face": 1,
+      "condition": "control",
+      "match": null,
+      "support": "123/1",
+      "capacity": "2/3/3/3",
+      "predictions": {
+        "frequency": 0.3333333333333333,
+        "suit": 0.3333333333333333,
+        "suit-pair": 0.3333333333333333,
+        "possible": 0.3333333333333333
+      }
+    },
+    {
+      "id": "H05",
+      "seed": 865567008,
+      "seat": 3,
+      "face": 40,
+      "condition": "graded",
+      "match": 3,
+      "support": "123/3",
+      "capacity": "2/2/3/2",
+      "predictions": {
+        "frequency": 0.2857142857142857,
+        "suit": 0.24,
+        "suit-pair": 0.24,
+        "possible": 0.3333333333333333
+      }
+    },
+    {
+      "id": "H06",
+      "seed": 1048414742,
+      "seat": 0,
+      "face": 28,
+      "condition": "suit",
+      "match": null,
+      "support": "12/1",
+      "capacity": "4/3/3/3",
+      "predictions": {
+        "frequency": 0.3333333333333333,
+        "suit": 0.5,
+        "suit-pair": 0.5,
+        "possible": 0.5
+      }
+    },
+    {
+      "id": "H07",
+      "seed": 1435691659,
+      "seat": 2,
+      "face": 3,
+      "condition": "control",
+      "match": null,
+      "support": "123/1",
+      "capacity": "3/3/3/3",
+      "predictions": {
+        "frequency": 0.3333333333333333,
+        "suit": 0.3333333333333333,
+        "suit-pair": 0.3333333333333333,
+        "possible": 0.3333333333333333
+      }
+    },
+    {
+      "id": "H08",
+      "seed": 1822968576,
+      "seat": 1,
+      "face": 1,
+      "condition": "graded",
+      "match": 1,
+      "support": "123/1",
+      "capacity": "2/2/3/3",
+      "predictions": {
+        "frequency": 0.25,
+        "suit": 0.25,
+        "suit-pair": 0.25,
+        "possible": 0.3333333333333333
+      }
+    },
+    {
+      "id": "H09",
+      "seed": 2062318968,
+      "seat": 1,
+      "face": 27,
+      "condition": "suit",
+      "match": null,
+      "support": "12/1",
+      "capacity": "3/3/3/3",
+      "predictions": {
+        "frequency": 0.3333333333333333,
+        "suit": 0.5,
+        "suit-pair": 0.5,
+        "possible": 0.5
+      }
+    },
+    {
+      "id": "H10",
+      "seed": 2116867173,
+      "seat": 1,
+      "face": 1,
+      "condition": "graded",
+      "match": 2,
+      "support": "123/3",
+      "capacity": "1/2/1/1",
+      "predictions": {
+        "frequency": 0.25,
+        "suit": 0.5,
+        "suit-pair": 0.5,
+        "possible": 0.3333333333333333
+      }
+    },
+    {
+      "id": "H11",
+      "seed": 2243212249,
+      "seat": 1,
+      "face": 1,
+      "condition": "pair",
+      "match": null,
+      "support": "23/1",
+      "capacity": "2/2/4/4",
+      "predictions": {
+        "frequency": 0.2,
+        "suit": 0.2,
+        "suit-pair": 0,
+        "possible": 0
+      }
+    },
+    {
+      "id": "H12",
+      "seed": 2301669360,
+      "seat": 1,
+      "face": 40,
+      "condition": "suit",
+      "match": null,
+      "support": "23/1",
+      "capacity": "3/3/4/4",
+      "predictions": {
+        "frequency": 0.2727272727272727,
+        "suit": 0,
+        "suit-pair": 0,
+        "possible": 0
+      }
+    },
+    {
+      "id": "H13",
+      "seed": 3076223194,
+      "seat": 2,
+      "face": 2,
+      "condition": "control",
+      "match": null,
+      "support": "123/1",
+      "capacity": "3/3/3/3",
+      "predictions": {
+        "frequency": 0.3333333333333333,
+        "suit": 0.3333333333333333,
+        "suit-pair": 0.3333333333333333,
+        "possible": 0.3333333333333333
+      }
+    },
+    {
+      "id": "H14",
+      "seed": 3197470199,
+      "seat": 1,
+      "face": 2,
+      "condition": "pair",
+      "match": null,
+      "support": "13/2",
+      "capacity": "4/2/2/4",
+      "predictions": {
+        "frequency": 0.25,
+        "suit": 0.25,
+        "suit-pair": 0,
+        "possible": 0
+      }
+    },
+    {
+      "id": "H15",
+      "seed": 3521191934,
+      "seat": 2,
+      "face": 27,
+      "condition": "graded",
+      "match": 3,
+      "support": "123/3",
+      "capacity": "2/2/3/2",
+      "predictions": {
+        "frequency": 0.2857142857142857,
+        "suit": 0.6666666666666666,
+        "suit-pair": 0.6666666666666666,
+        "possible": 0.3333333333333333
+      }
+    },
+    {
+      "id": "H16",
+      "seed": 3702850503,
+      "seat": 2,
+      "face": 14,
+      "condition": "suit",
+      "match": null,
+      "support": "12/3",
+      "capacity": "4/3/3/3",
+      "predictions": {
+        "frequency": 0.3333333333333333,
+        "suit": 0,
+        "suit-pair": 0,
+        "possible": 0
+      }
+    },
+    {
+      "id": "H17",
+      "seed": 3765640397,
+      "seat": 3,
+      "face": 3,
+      "condition": "pair",
+      "match": null,
+      "support": "12/1",
+      "capacity": "4/4/2/2",
+      "predictions": {
+        "frequency": 0.5,
+        "suit": 0.5,
+        "suit-pair": 0.6666666666666666,
+        "possible": 0.5
+      }
+    },
+    {
+      "id": "H18",
+      "seed": 3850777028,
+      "seat": 1,
+      "face": 2,
+      "condition": "graded",
+      "match": 2,
+      "support": "123/3",
+      "capacity": "1/2/1/1",
+      "predictions": {
+        "frequency": 0.25,
+        "suit": 0.25,
+        "suit-pair": 0.25,
+        "possible": 0.3333333333333333
+      }
+    }
+  ]
+}

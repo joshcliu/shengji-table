@@ -1,0 +1,750 @@
+{
+  "backend": {
+    "snapshot": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "mlx": "0.28.0",
+    "mlx_lm": "0.26.3",
+    "transformers": "4.55.2"
+  },
+  "model": "Qwen3-4B-Instruct-2507",
+  "deck": [
+    "3♠",
+    "3♠",
+    "5♠",
+    "10♠",
+    "10♠",
+    "K♥",
+    "5♥",
+    "5♥",
+    "A♥",
+    "A♥",
+    "4♦",
+    "4♦",
+    "A♦",
+    "A♦",
+    "3♣",
+    "3♣"
+  ],
+  "pointsPerRound": 45,
+  "rounds": [
+    {
+      "seed": 425495129,
+      "team": 0,
+      "condition": "unassisted",
+      "score": 35,
+      "won": true,
+      "decisions": 3,
+      "inputTokens": 711,
+      "decisionMs": 2845
+    },
+    {
+      "seed": 425495129,
+      "team": 0,
+      "condition": "assisted",
+      "score": 25,
+      "won": true,
+      "decisions": 3,
+      "inputTokens": 1164,
+      "decisionMs": 1838
+    },
+    {
+      "seed": 425495129,
+      "team": 0,
+      "condition": "rollout",
+      "score": 45,
+      "won": true,
+      "decisions": 4,
+      "inputTokens": 0,
+      "decisionMs": 7416
+    },
+    {
+      "seed": 425495129,
+      "team": 1,
+      "condition": "unassisted",
+      "score": 5,
+      "won": false,
+      "decisions": 3,
+      "inputTokens": 727,
+      "decisionMs": 1311
+    },
+    {
+      "seed": 425495129,
+      "team": 1,
+      "condition": "assisted",
+      "score": 5,
+      "won": false,
+      "decisions": 3,
+      "inputTokens": 1101,
+      "decisionMs": 1784
+    },
+    {
+      "seed": 425495129,
+      "team": 1,
+      "condition": "rollout",
+      "score": 5,
+      "won": false,
+      "decisions": 3,
+      "inputTokens": 0,
+      "decisionMs": 193
+    },
+    {
+      "seed": 3079930890,
+      "team": 0,
+      "condition": "unassisted",
+      "score": 0,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 962,
+      "decisionMs": 1605
+    },
+    {
+      "seed": 3079930890,
+      "team": 0,
+      "condition": "assisted",
+      "score": 0,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 1535,
+      "decisionMs": 2555
+    },
+    {
+      "seed": 3079930890,
+      "team": 0,
+      "condition": "rollout",
+      "score": 15,
+      "won": false,
+      "decisions": 5,
+      "inputTokens": 0,
+      "decisionMs": 7044
+    },
+    {
+      "seed": 3079930890,
+      "team": 1,
+      "condition": "unassisted",
+      "score": 30,
+      "won": true,
+      "decisions": 3,
+      "inputTokens": 697,
+      "decisionMs": 1170
+    },
+    {
+      "seed": 3079930890,
+      "team": 1,
+      "condition": "assisted",
+      "score": 30,
+      "won": true,
+      "decisions": 3,
+      "inputTokens": 1170,
+      "decisionMs": 1890
+    },
+    {
+      "seed": 3079930890,
+      "team": 1,
+      "condition": "rollout",
+      "score": 25,
+      "won": true,
+      "decisions": 3,
+      "inputTokens": 0,
+      "decisionMs": 844
+    },
+    {
+      "seed": 1439399355,
+      "team": 0,
+      "condition": "unassisted",
+      "score": 20,
+      "won": false,
+      "decisions": 3,
+      "inputTokens": 738,
+      "decisionMs": 1263
+    },
+    {
+      "seed": 1439399355,
+      "team": 0,
+      "condition": "assisted",
+      "score": 30,
+      "won": true,
+      "decisions": 3,
+      "inputTokens": 1176,
+      "decisionMs": 1831
+    },
+    {
+      "seed": 1439399355,
+      "team": 0,
+      "condition": "rollout",
+      "score": 25,
+      "won": true,
+      "decisions": 2,
+      "inputTokens": 0,
+      "decisionMs": 7357
+    },
+    {
+      "seed": 1439399355,
+      "team": 1,
+      "condition": "unassisted",
+      "score": 5,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 974,
+      "decisionMs": 1644
+    },
+    {
+      "seed": 1439399355,
+      "team": 1,
+      "condition": "assisted",
+      "score": 5,
+      "won": false,
+      "decisions": 3,
+      "inputTokens": 1108,
+      "decisionMs": 1793
+    },
+    {
+      "seed": 1439399355,
+      "team": 1,
+      "condition": "rollout",
+      "score": 40,
+      "won": true,
+      "decisions": 6,
+      "inputTokens": 0,
+      "decisionMs": 1280
+    },
+    {
+      "seed": 4093835116,
+      "team": 0,
+      "condition": "unassisted",
+      "score": 0,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 943,
+      "decisionMs": 1629
+    },
+    {
+      "seed": 4093835116,
+      "team": 0,
+      "condition": "assisted",
+      "score": 0,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 1514,
+      "decisionMs": 2485
+    },
+    {
+      "seed": 4093835116,
+      "team": 0,
+      "condition": "rollout",
+      "score": 0,
+      "won": false,
+      "decisions": 2,
+      "inputTokens": 0,
+      "decisionMs": 7271
+    },
+    {
+      "seed": 4093835116,
+      "team": 1,
+      "condition": "unassisted",
+      "score": 10,
+      "won": false,
+      "decisions": 2,
+      "inputTokens": 499,
+      "decisionMs": 792
+    },
+    {
+      "seed": 4093835116,
+      "team": 1,
+      "condition": "assisted",
+      "score": 10,
+      "won": false,
+      "decisions": 2,
+      "inputTokens": 688,
+      "decisionMs": 1122
+    },
+    {
+      "seed": 4093835116,
+      "team": 1,
+      "condition": "rollout",
+      "score": 45,
+      "won": true,
+      "decisions": 3,
+      "inputTokens": 0,
+      "decisionMs": 4
+    },
+    {
+      "seed": 2453303581,
+      "team": 0,
+      "condition": "unassisted",
+      "score": 5,
+      "won": false,
+      "decisions": 5,
+      "inputTokens": 1230,
+      "decisionMs": 2411
+    },
+    {
+      "seed": 2453303581,
+      "team": 0,
+      "condition": "assisted",
+      "score": 5,
+      "won": false,
+      "decisions": 6,
+      "inputTokens": 2364,
+      "decisionMs": 3731
+    },
+    {
+      "seed": 2453303581,
+      "team": 0,
+      "condition": "rollout",
+      "score": 20,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 0,
+      "decisionMs": 6220
+    },
+    {
+      "seed": 2453303581,
+      "team": 1,
+      "condition": "unassisted",
+      "score": 20,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 956,
+      "decisionMs": 2403
+    },
+    {
+      "seed": 2453303581,
+      "team": 1,
+      "condition": "assisted",
+      "score": 20,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 1594,
+      "decisionMs": 2464
+    },
+    {
+      "seed": 2453303581,
+      "team": 1,
+      "condition": "rollout",
+      "score": 25,
+      "won": true,
+      "decisions": 5,
+      "inputTokens": 0,
+      "decisionMs": 2099
+    },
+    {
+      "seed": 812772046,
+      "team": 0,
+      "condition": "unassisted",
+      "score": 15,
+      "won": false,
+      "decisions": 5,
+      "inputTokens": 1212,
+      "decisionMs": 2149
+    },
+    {
+      "seed": 812772046,
+      "team": 0,
+      "condition": "assisted",
+      "score": 20,
+      "won": false,
+      "decisions": 5,
+      "inputTokens": 1958,
+      "decisionMs": 3146
+    },
+    {
+      "seed": 812772046,
+      "team": 0,
+      "condition": "rollout",
+      "score": 20,
+      "won": false,
+      "decisions": 5,
+      "inputTokens": 0,
+      "decisionMs": 8140
+    },
+    {
+      "seed": 812772046,
+      "team": 1,
+      "condition": "unassisted",
+      "score": 0,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 987,
+      "decisionMs": 1964
+    },
+    {
+      "seed": 812772046,
+      "team": 1,
+      "condition": "assisted",
+      "score": 0,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 1548,
+      "decisionMs": 2546
+    },
+    {
+      "seed": 812772046,
+      "team": 1,
+      "condition": "rollout",
+      "score": 45,
+      "won": true,
+      "decisions": 3,
+      "inputTokens": 0,
+      "decisionMs": 187
+    },
+    {
+      "seed": 3467207807,
+      "team": 0,
+      "condition": "unassisted",
+      "score": 0,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 932,
+      "decisionMs": 1674
+    },
+    {
+      "seed": 3467207807,
+      "team": 0,
+      "condition": "assisted",
+      "score": 0,
+      "won": false,
+      "decisions": 5,
+      "inputTokens": 1962,
+      "decisionMs": 3315
+    },
+    {
+      "seed": 3467207807,
+      "team": 0,
+      "condition": "rollout",
+      "score": 25,
+      "won": true,
+      "decisions": 5,
+      "inputTokens": 0,
+      "decisionMs": 7167
+    },
+    {
+      "seed": 3467207807,
+      "team": 1,
+      "condition": "unassisted",
+      "score": 5,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 953,
+      "decisionMs": 1641
+    },
+    {
+      "seed": 3467207807,
+      "team": 1,
+      "condition": "assisted",
+      "score": 5,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 1570,
+      "decisionMs": 2559
+    },
+    {
+      "seed": 3467207807,
+      "team": 1,
+      "condition": "rollout",
+      "score": 35,
+      "won": true,
+      "decisions": 5,
+      "inputTokens": 0,
+      "decisionMs": 809
+    },
+    {
+      "seed": 1826676272,
+      "team": 0,
+      "condition": "unassisted",
+      "score": 0,
+      "won": false,
+      "decisions": 5,
+      "inputTokens": 1259,
+      "decisionMs": 2198
+    },
+    {
+      "seed": 1826676272,
+      "team": 0,
+      "condition": "assisted",
+      "score": 0,
+      "won": false,
+      "decisions": 5,
+      "inputTokens": 1840,
+      "decisionMs": 2944
+    },
+    {
+      "seed": 1826676272,
+      "team": 0,
+      "condition": "rollout",
+      "score": 10,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 0,
+      "decisionMs": 6210
+    },
+    {
+      "seed": 1826676272,
+      "team": 1,
+      "condition": "unassisted",
+      "score": 35,
+      "won": true,
+      "decisions": 3,
+      "inputTokens": 743,
+      "decisionMs": 1494
+    },
+    {
+      "seed": 1826676272,
+      "team": 1,
+      "condition": "assisted",
+      "score": 35,
+      "won": true,
+      "decisions": 3,
+      "inputTokens": 1145,
+      "decisionMs": 1806
+    },
+    {
+      "seed": 1826676272,
+      "team": 1,
+      "condition": "rollout",
+      "score": 45,
+      "won": true,
+      "decisions": 2,
+      "inputTokens": 0,
+      "decisionMs": 675
+    },
+    {
+      "seed": 186144737,
+      "team": 0,
+      "condition": "unassisted",
+      "score": 15,
+      "won": false,
+      "decisions": 3,
+      "inputTokens": 694,
+      "decisionMs": 1140
+    },
+    {
+      "seed": 186144737,
+      "team": 0,
+      "condition": "assisted",
+      "score": 15,
+      "won": false,
+      "decisions": 3,
+      "inputTokens": 1143,
+      "decisionMs": 2049
+    },
+    {
+      "seed": 186144737,
+      "team": 0,
+      "condition": "rollout",
+      "score": 35,
+      "won": true,
+      "decisions": 2,
+      "inputTokens": 0,
+      "decisionMs": 7468
+    },
+    {
+      "seed": 186144737,
+      "team": 1,
+      "condition": "unassisted",
+      "score": 10,
+      "won": false,
+      "decisions": 3,
+      "inputTokens": 764,
+      "decisionMs": 1528
+    },
+    {
+      "seed": 186144737,
+      "team": 1,
+      "condition": "assisted",
+      "score": 10,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 1501,
+      "decisionMs": 2351
+    },
+    {
+      "seed": 186144737,
+      "team": 1,
+      "condition": "rollout",
+      "score": 30,
+      "won": true,
+      "decisions": 3,
+      "inputTokens": 0,
+      "decisionMs": 633
+    },
+    {
+      "seed": 2840580498,
+      "team": 0,
+      "condition": "unassisted",
+      "score": 10,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 953,
+      "decisionMs": 1729
+    },
+    {
+      "seed": 2840580498,
+      "team": 0,
+      "condition": "assisted",
+      "score": 10,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 1525,
+      "decisionMs": 2793
+    },
+    {
+      "seed": 2840580498,
+      "team": 0,
+      "condition": "rollout",
+      "score": 35,
+      "won": true,
+      "decisions": 4,
+      "inputTokens": 0,
+      "decisionMs": 8619
+    },
+    {
+      "seed": 2840580498,
+      "team": 1,
+      "condition": "unassisted",
+      "score": 0,
+      "won": false,
+      "decisions": 2,
+      "inputTokens": 465,
+      "decisionMs": 1212
+    },
+    {
+      "seed": 2840580498,
+      "team": 1,
+      "condition": "assisted",
+      "score": 0,
+      "won": false,
+      "decisions": 2,
+      "inputTokens": 784,
+      "decisionMs": 1327
+    },
+    {
+      "seed": 2840580498,
+      "team": 1,
+      "condition": "rollout",
+      "score": 0,
+      "won": false,
+      "decisions": 2,
+      "inputTokens": 0,
+      "decisionMs": 1787
+    },
+    {
+      "seed": 1200048963,
+      "team": 0,
+      "condition": "unassisted",
+      "score": 0,
+      "won": false,
+      "decisions": 3,
+      "inputTokens": 729,
+      "decisionMs": 1558
+    },
+    {
+      "seed": 1200048963,
+      "team": 0,
+      "condition": "assisted",
+      "score": 0,
+      "won": false,
+      "decisions": 3,
+      "inputTokens": 1122,
+      "decisionMs": 1852
+    },
+    {
+      "seed": 1200048963,
+      "team": 0,
+      "condition": "rollout",
+      "score": 0,
+      "won": false,
+      "decisions": 2,
+      "inputTokens": 0,
+      "decisionMs": 9473
+    },
+    {
+      "seed": 1200048963,
+      "team": 1,
+      "condition": "unassisted",
+      "score": 20,
+      "won": false,
+      "decisions": 2,
+      "inputTokens": 462,
+      "decisionMs": 1218
+    },
+    {
+      "seed": 1200048963,
+      "team": 1,
+      "condition": "assisted",
+      "score": 20,
+      "won": false,
+      "decisions": 2,
+      "inputTokens": 748,
+      "decisionMs": 1132
+    },
+    {
+      "seed": 1200048963,
+      "team": 1,
+      "condition": "rollout",
+      "score": 45,
+      "won": true,
+      "decisions": 3,
+      "inputTokens": 0,
+      "decisionMs": 228
+    },
+    {
+      "seed": 3854484724,
+      "team": 0,
+      "condition": "unassisted",
+      "score": 15,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 964,
+      "decisionMs": 1610
+    },
+    {
+      "seed": 3854484724,
+      "team": 0,
+      "condition": "assisted",
+      "score": 15,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 1479,
+      "decisionMs": 2388
+    },
+    {
+      "seed": 3854484724,
+      "team": 0,
+      "condition": "rollout",
+      "score": 45,
+      "won": true,
+      "decisions": 3,
+      "inputTokens": 0,
+      "decisionMs": 8559
+    },
+    {
+      "seed": 3854484724,
+      "team": 1,
+      "condition": "unassisted",
+      "score": 10,
+      "won": false,
+      "decisions": 3,
+      "inputTokens": 756,
+      "decisionMs": 1739
+    },
+    {
+      "seed": 3854484724,
+      "team": 1,
+      "condition": "assisted",
+      "score": 10,
+      "won": false,
+      "decisions": 4,
+      "inputTokens": 1529,
+      "decisionMs": 2360
+    },
+    {
+      "seed": 3854484724,
+      "team": 1,
+      "condition": "rollout",
+      "score": 35,
+      "won": true,
+      "decisions": 3,
+      "inputTokens": 0,
+      "decisionMs": 801
+    }
+  ]
+}
