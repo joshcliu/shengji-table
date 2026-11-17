@@ -1,6 +1,6 @@
 // Run with node --experimental-strip-types scripts/card-play-sweep.mjs 128 590000 1,4,12,32,64 8
 // stdout is per-deal CSV. Progress and errors go to stderr.
-import { Worker, isMainThread, parentPort } from "node:worker_threads";
+import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { pairedCardRounds } from "./card-play-matchup.mjs";
 
 // Permute sequential experiment IDs to spread them over the 32-bit deck seeds.
@@ -17,6 +17,7 @@ if (!isMainThread) {
       seed,
       budget,
       Math.max(100000, budget * 100),
+      workerData.matchup,
     );
     parentPort.postMessage([
       id,
@@ -26,7 +27,8 @@ if (!isMainThread) {
     ]);
   });
 } else {
-  const [deals, firstId, budgetList, workers] = process.argv.slice(2);
+  const [deals, firstId, budgetList, workers, matchup = "v1-vs-heuristic"] =
+    process.argv.slice(2);
   const budgets = (budgetList ?? "").split(",").map(Number);
   const positive = (n) => Number.isSafeInteger(n) && n > 0;
   if (
@@ -34,10 +36,11 @@ if (!isMainThread) {
     new Set(budgets).size !== budgets.length ||
     !Number.isSafeInteger(Number(firstId)) ||
     Number(firstId) < 0 ||
-    Number(firstId) + Number(deals) > 2 ** 32
+    Number(firstId) + Number(deals) > 2 ** 32 ||
+    !["v1-vs-heuristic", "win-first-vs-v1"].includes(matchup)
   )
     throw Error(
-      "Usage: card-play-sweep.mjs DEALS FIRST_ID SAMPLE_BUDGETS WORKERS",
+      "Usage: card-play-sweep.mjs DEALS FIRST_ID SAMPLE_BUDGETS WORKERS [v1-vs-heuristic|win-first-vs-v1]",
     );
   const jobs = Array.from({ length: Number(deals) }, (_, i) =>
     budgets.map((b) => [Number(firstId) + i, b]),
@@ -52,7 +55,9 @@ if (!isMainThread) {
     else worker.terminate();
   }
   for (let i = 0; i < Math.min(Number(workers), jobs.length); i++) {
-    const worker = new Worker(new URL(import.meta.url));
+    const worker = new Worker(new URL(import.meta.url), {
+      workerData: { matchup },
+    });
     worker.on("message", (row) => {
       console.log(row.join(","));
       done++;

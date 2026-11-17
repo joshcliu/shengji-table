@@ -7,7 +7,15 @@ import {
 } from "../lib/inference/card-search.ts";
 import { startRound } from "./card-play-demo.mjs";
 
-export function pairedCardRounds(deckSeed, samples, maxAttempts) {
+export function pairedCardRounds(
+  deckSeed,
+  samples,
+  maxAttempts,
+  matchup = "v1-vs-heuristic",
+) {
+  if (!["v1-vs-heuristic", "win-first-vs-v1"].includes(matchup))
+    throw Error("Unknown card-play matchup.");
+  const headToHead = matchup === "win-first-vs-v1";
   const starting = startRound(deckSeed);
   const rounds = [];
   for (const team of [0, 1]) {
@@ -16,15 +24,20 @@ export function pairedCardRounds(deckSeed, samples, maxAttempts) {
     let ply = 0;
     while (game.phase === "play") {
       let action;
-      if (game.turn % 2 === team) {
+      const onTestTeam = game.turn % 2 === team;
+      if (onTestTeam || headToHead) {
         const obs = observeCardPlay(game);
         const { moves } = cardPlayCandidates(obs, 32);
         const cards =
           moves.length === 1
             ? moves[0]
-            : searchCardPlay(obs, { samples, seed: 9871 + ply, maxAttempts })
-                .choice;
-        if (moves.length > 1) decisions++;
+            : searchCardPlay(obs, {
+                samples,
+                seed: 9871 + ply,
+                maxAttempts,
+                objective: headToHead && onTestTeam ? "wins" : "levels",
+              }).choice;
+        if (onTestTeam && moves.length > 1) decisions++;
         action = { type: "play", cards };
       } else action = botAction(game, game.hands[game.turn], game.turn);
       applyAction(game, game.turn, action, ++ply);

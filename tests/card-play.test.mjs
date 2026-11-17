@@ -9,6 +9,7 @@ import test from "node:test";
 import {
   applyAction,
   botAction,
+  cardName,
   effectiveSuit,
   resolveThrow,
   shape,
@@ -212,6 +213,21 @@ test("opening and mid-trick decisions work on a two-deck replay prefix", () => {
   assert(exhaustive);
   for (const cards of moves)
     validateFollow(o.hand, cards, o.trick[0].cards, o.trump);
+});
+
+test("win-first V1 trumps to protect the round and breaks equal win rates by net levels", () => {
+  const observation = observeCardPlay(seededPosition(969, 46));
+  const options = { samples: 64, seed: 9871 + 46 };
+  const current = searchCardPlay(observation, options);
+  const winFirst = searchCardPlay(observation, { ...options, objective: "wins" });
+  assert.deepEqual(current.choice.map(cardName), ["8♣"]);
+  assert.deepEqual(winFirst.choice.map(cardName), ["2♥"]);
+  const tied = winFirst.scores.filter((row) => row.roundWinProbability === 62 / 64);
+  assert(tied.length > 1);
+  assert.deepEqual(tied[0].cards, current.choice);
+  assert(tied[0].expectedNetLevels > tied[1].expectedNetLevels);
+  for (const row of current.scores)
+    assert.deepEqual(winFirst.scores.find((r) => r.cards[0] === row.cards[0]), row);
 });
 
 test("live table bots choose the search move at 64 samples or the leader's heuristic", () => {

@@ -69,6 +69,26 @@ node --experimental-strip-types scripts/card-play-sweep.mjs 128 590000 1,4,12,32
 python3 scripts/summarize-card-play-sweep.py sweep.csv
 ```
 
+## Win-first V1 against current V1
+
+We changed the move ranking to maximize estimated round-win probability, breaking ties by expected net levels. Current V1 uses those criteria in the opposite order. Both use the same attacking-points tiebreaker, candidate generator, 64 sampled deals per decision, and heuristic policy for simulating the rest of each round.
+
+The two versions played each other on all 128 level-2 opening deals from the sample sweep (IDs 590000–590127). They swapped partnerships on the same post-bury position, so each version attacked once and defended once on every deal.
+
+| Bot | Rounds won | Win rate | Mean net levels per round |
+| --- | ---: | ---: | ---: |
+| Win-first V1 | 119/256 | 46.5% | −0.105 |
+| Current V1 (levels first) | 137/256 | 53.5% | +0.105 |
+
+Win-first swept both rounds on 16 deals, current V1 swept 25, and they split 87. Win-first won 56 of 128 rounds attacking and 63 of 128 defending. Resampling entire deals 10,000 times gives a 95% interval of 41.8–51.2% for its round-win rate and −0.180 to −0.031 for its mean net levels per round. Current V1 won more rounds on these deals, though the win-rate interval includes 50%.
+
+[Per-deal results](results/card-play-win-first-vs-v1.csv). Each `team0` or `team1` group records the outcome for win-first V1 when it occupied that partnership. To repeat the comparison:
+
+```sh
+node --experimental-strip-types scripts/card-play-sweep.mjs 128 590000 64 8 win-first-vs-v1 > win-first.csv
+python3 scripts/summarize-card-play-sweep.py win-first.csv
+```
+
 ## Next research comparison
 
 Use matched post-bury deals, swap partnerships, and measure round wins, net levels and decision time as the sample budget increases. Draw the comparison deals separately from any cases used to choose parameters. Comparing the same move search under weaker and stronger beliefs isolates what suit and pair inference contribute. An LLM policy could receive the same legal candidates and public belief summary for a matched comparison. For deeper planning, information-set Monte Carlo tree search can build on the same observation and sampler. [Information Set Monte Carlo Tree Search](https://eprints.whiterose.ac.uk/id/eprint/75048/1/CowlingPowleyWhitehouse2012.pdf)

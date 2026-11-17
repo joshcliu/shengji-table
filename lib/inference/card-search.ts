@@ -116,11 +116,13 @@ export function searchCardPlay(
     seed = 966,
     candidateLimit = 32,
     maxAttempts = samples * 100,
+    objective = "levels",
   }: {
     samples?: number;
     seed?: number;
     candidateLimit?: number;
     maxAttempts?: number;
+    objective?: "levels" | "wins";
   } = {},
 ) {
   if (
@@ -185,13 +187,15 @@ export function searchCardPlay(
     row.roundWinProbability /= samples;
     row.expectedAttackingPoints /= samples;
   }
-  rows.sort(
-    (a, b) =>
-      b.expectedNetLevels - a.expectedNetLevels ||
-      b.roundWinProbability - a.roundWinProbability ||
+  rows.sort((a, b) => {
+    const levels = b.expectedNetLevels - a.expectedNetLevels;
+    const wins = b.roundWinProbability - a.roundWinProbability;
+    return (
+      (objective === "wins" ? wins || levels : levels || wins) ||
       (attacking ? 1 : -1) *
-        (b.expectedAttackingPoints - a.expectedAttackingPoints),
-  );
+        (b.expectedAttackingPoints - a.expectedAttackingPoints)
+    );
+  });
   return {
     choice: rows[0].cards,
     scores: rows,
