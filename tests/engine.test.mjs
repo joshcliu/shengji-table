@@ -5,6 +5,9 @@ import {
   shuffledDeck,
   applyAction,
   advanceDeal,
+  canCompletePlay,
+  DEAL_INTERVAL_MS,
+  FINAL_CALL_MS,
   turnDeadline,
   TURN_LIMIT_MS,
   BURY_LIMIT_MS,
@@ -35,6 +38,57 @@ const card = (s, r, copy = 0) =>
   (["S", "H", "D", "C"].indexOf(s) * 13 + r - 2) * 2 + copy;
 const pair = (s, r) => [card(s, r), card(s, r, 1)];
 const trump = { suit: "H", rank: 7 };
+test("staged cards are highlighted exactly when a server-legal completion exists", () => {
+  const hand = [
+    ...pair("S", 4),
+    ...pair("S", 8),
+    card("S", 5),
+    ...pair("H", 6),
+    card("D", 7),
+    104,
+  ];
+  const subsets = Array.from({ length: 2 ** hand.length }, (_, mask) =>
+    hand.filter((_, index) => mask & (1 << index)),
+  );
+  for (const lead of [
+    [card("S", 10)],
+    pair("S", 10),
+    [...pair("S", 11), ...pair("S", 12)],
+    [...pair("S", 10), card("S", 11)],
+    [...pair("H", 3), ...pair("H", 4)],
+    [...pair("H", 10), ...pair("H", 11), card("H", 12)],
+    pair("C", 4),
+  ]) {
+    const legal = subsets.filter((cards) => {
+      if (cards.length !== lead.length) return false;
+      try {
+        validateFollow(hand, cards, lead, trump);
+        return true;
+      } catch {
+        return false;
+      }
+    });
+    assert(legal.length);
+    for (const staged of subsets) {
+      assert.equal(
+        canCompletePlay(hand, staged, lead, trump),
+        legal.some((move) => staged.every((card) => move.includes(card))),
+        `lead ${lead}, staged ${staged}`,
+      );
+    }
+  }
+  assert(canCompletePlay(hand, [card("H", 6), card("D", 7), 104], [], trump));
+  assert(!canCompletePlay(hand, [card("S", 4), card("D", 7)], [], trump));
+});
+test("a saved deal from the old clock finishes on its original schedule", () => {
+  const game = newGame(shuffledDeck(rng(4)), 0, [2, 2], 1, 0);
+  game.deal = { dealt: 0, nextAt: 1000, closesAt: 30000, botCheckAt: 1500 };
+  advanceDeal(game, 25000);
+  assert.equal(game.phase, "calling");
+  assert.equal(game.hands[0].length, 25);
+  advanceDeal(game, 30000);
+  assert.equal(game.phase, "bury");
+});
 function rng(seed) {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -47,7 +101,7 @@ test("two physical copies, 108 unique cards, and 200 points", () => {
   assert.equal(points(deck), 200);
   const g = newGame(deck, 0, [2, 2], 1, 0);
   assert.deepEqual(g.hands, [[], [], [], []]);
-  advanceDeal(g, 25000);
+  advanceDeal(g, 50000);
   assert.deepEqual(
     g.hands.map((h) => h.length),
     [25, 25, 25, 25],
@@ -143,10 +197,10 @@ test("bidding strengths and no-trump declarations", () => {
 });
 test("declarations give exactly eight bottom cards to the first-round dealer", () => {
   const g = newGame(shuffledDeck(rng(5)), 0, [2, 2], 1, 0);
-  advanceDeal(g, 25000);
+  advanceDeal(g, 50000);
   const opt = bidOptions(g.hands[0], g.trump, null, 0)[0];
-  if (opt) applyAction(g, 0, { type: "bid", cards: opt }, 25000);
-  advanceDeal(g, 30000);
+  if (opt) applyAction(g, 0, { type: "bid", cards: opt }, 50000);
+  advanceDeal(g, 60000);
   assert.equal(g.hands[g.dealer].length, 33);
   assert.throws(
     () =>
@@ -291,7 +345,7 @@ test("room permissions and hidden-card projection", () => {
   updateRoom(room, "host", { type: "bot", seat: 3 });
   readyPlayers(room);
   updateRoom(room, "host", { type: "start" }, 0);
-  updateRoom(room, "host", { type: "tick" }, 25000);
+  updateRoom(room, "host", { type: "tick" }, 50000);
   const spectator = viewRoom(room, "", 3);
   assert.deepEqual(spectator.game.hand, []);
   assert.deepEqual(spectator.game.kitty, []);
@@ -350,23 +404,23 @@ test("shared table starts with bots and the first seated player becomes host", (
   assert.equal(viewRoom(room, "second", 3).host, true);
 });
 
-test("dealing reveals one card per second and rejects calls using future cards", () => {
+test("dealing reveals one card every two seconds and rejects calls using future cards", () => {
   const deck = Array.from({ length: 108 }, (_, i) => i);
   const g = newGame(deck, 0, [2, 2], 1, 100);
-  advanceDeal(g, 1099);
+  advanceDeal(g, 2099);
   assert(g.hands.every((h) => h.length === 0));
-  advanceDeal(g, 1100);
+  advanceDeal(g, 2100);
   assert.deepEqual(g.hands, [[0], [1], [2], [3]]);
   assert.throws(
-    () => applyAction(g, 2, { type: "bid", cards: [26] }, 1100),
+    () => applyAction(g, 2, { type: "bid", cards: [26] }, 2100),
     /from your hand/,
   );
   // Seat 1 can call immediately even though turn initially points at seat 0.
-  applyAction(g, 1, { type: "bid", cards: [1] }, 1100);
+  applyAction(g, 1, { type: "bid", cards: [1] }, 2100);
   assert.equal(g.bid.seat, 1);
-  advanceDeal(g, 5100);
+  advanceDeal(g, 10100);
   assert(g.hands.every((h) => h.length === 5));
-  advanceDeal(g, 5100);
+  advanceDeal(g, 10100);
   assert(g.hands.every((h) => h.length === 5));
   const room = createSharedTable();
   updateRoom(room, "host", { type: "join", name: "Host", seat: 0 });
@@ -382,27 +436,27 @@ test("dealing reveals one card per second and rejects calls using future cards",
   assert(!JSON.stringify(spectator).includes("botCheckAt"));
 });
 
-test("late calls leave five seconds to respond, lock at deadline, and preserve 108 cards", () => {
+test("late calls leave ten seconds to respond, lock at deadline, and preserve 108 cards", () => {
   const g = newGame(shuffledDeck(rng(5)), 0, [2, 2], 1, 0);
-  advanceDeal(g, 25000);
+  advanceDeal(g, 50000);
   assert.equal(g.phase, "calling");
   const caller = g.hands.findIndex(
     (h, seat) => bidOptions(h, g.trump, null, seat).length,
   );
   const cards = bidOptions(g.hands[caller], g.trump, null, caller)[0];
-  applyAction(g, caller, { type: "bid", cards }, 29500);
-  advanceDeal(g, 30000);
+  applyAction(g, caller, { type: "bid", cards }, 59500);
+  advanceDeal(g, 60000);
   assert.equal(g.phase, "calling");
   assert.throws(
-    () => applyAction(g, caller, { type: "bid", cards }, 34500),
+    () => applyAction(g, caller, { type: "bid", cards }, 69500),
     /closed/,
   );
-  advanceDeal(g, 34500);
+  advanceDeal(g, 69500);
   assert.equal(g.phase, "bury");
   assert.equal(g.dealer, caller);
   assert.equal(g.hands[caller].length, 33);
   assert.equal(new Set(g.hands.flat()).size, 108);
-  advanceDeal(g, 50000);
+  advanceDeal(g, 80000);
   assert.equal(g.hands[caller].length, 33);
 });
 
@@ -432,13 +486,13 @@ test("simultaneous calls resolve in acceptance order; stronger calls still overc
     1,
     0,
   );
-  advanceDeal(g, 2000);
-  applyAction(g, 2, { type: "bid", cards: [card("D", 2)] }, 2000);
+  advanceDeal(g, 4000);
+  applyAction(g, 2, { type: "bid", cards: [card("D", 2)] }, 4000);
   assert.throws(
-    () => applyAction(g, 0, { type: "bid", cards: [card("S", 2)] }, 2000),
+    () => applyAction(g, 0, { type: "bid", cards: [card("S", 2)] }, 4000),
     /cannot overcall/,
   );
-  applyAction(g, 1, { type: "bid", cards: pair("H", 2) }, 2000);
+  applyAction(g, 1, { type: "bid", cards: pair("H", 2) }, 4000);
   assert.equal(g.bid.seat, 1);
   assert.equal(g.bid.strength, 2);
   assert.equal(g.deal.dealt, 2);
@@ -466,9 +520,9 @@ test("a player takes over a bot's existing hand, and leaving returns control to 
   const room = createRoom("ABCDEFGH", "Joshua", "host");
   readyPlayers(room);
   updateRoom(room, "host", { type: "start" }, 0);
-  advanceDeal(room.game, 30000);
+  advanceDeal(room.game, 60000);
   const before = structuredClone(room.game);
-  updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 2 }, 31000);
+  updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 2 }, 61000);
   assert.deepEqual(room.game.hands, before.hands);
   assert.equal(room.game.turn, before.turn);
   assert.equal(room.game.phase, before.phase);
@@ -477,21 +531,21 @@ test("a player takes over a bot's existing hand, and leaving returns control to 
     new Set(before.hands[2]),
   );
   assert(room.game.events.at(-1).detail.includes("Jiarui"));
-  updateRoom(room, "host", { type: "leave" }, 32000);
+  updateRoom(room, "host", { type: "leave" }, 62000);
   assert.equal(room.hostKey, "friend");
   assert.equal(room.seats[0].kind, "heuristic");
   assert.deepEqual(viewRoom(room, "host", 3).game.hand, []);
   const phase = room.game.phase;
-  updateRoom(room, "friend", { type: "tick" }, 35000);
+  updateRoom(room, "friend", { type: "tick" }, 65000);
   assert.notEqual(
     room.game.phase,
     phase,
     "the departed dealer is now controlled by a bot",
   );
-  updateRoom(room, "friend", { type: "leave" }, 36000);
+  updateRoom(room, "friend", { type: "leave" }, 66000);
   assert.equal(room.hostKey, "");
   assert(room.seats.every((s) => s.kind === "heuristic"));
-  updateRoom(room, "newcomer", { type: "join", name: "New host" }, 37000);
+  updateRoom(room, "newcomer", { type: "join", name: "New host" }, 67000);
   assert.equal(room.hostKey, "newcomer");
 });
 
@@ -955,7 +1009,13 @@ function timedHumanRoom() {
       { type: "join", name: `Player ${seat}`, seat },
       0,
     );
-  room.game = newGame(shuffledDeck(rng(5)), 0, [2, 2], 1, 0);
+  room.game = newGame(
+    shuffledDeck(rng(5)),
+    0,
+    [2, 2],
+    1,
+    30000 - (25 * DEAL_INTERVAL_MS + FINAL_CALL_MS),
+  );
   advanceDeal(room.game, 30000);
   return room;
 }
@@ -1054,20 +1114,20 @@ test("dealing and calling keep their shared windows; bots stay fast and older ga
   readyPlayers(room);
   updateRoom(room, "host", { type: "start" }, 0);
   assert.equal(viewRoom(room, "host", 0, 1000).game.turnRemaining, null);
-  advanceDeal(room.game, 25000);
-  assert.equal(viewRoom(room, "host", 0, 25000).game.turnRemaining, null);
-  advanceDeal(room.game, 30000);
+  advanceDeal(room.game, 50000);
+  assert.equal(viewRoom(room, "host", 0, 50000).game.turnRemaining, null);
+  advanceDeal(room.game, 60000);
   delete room.game.turnExpiresAt;
   const legacyDeadline = turnDeadline(room.game);
-  updateRoom(room, "friend", { type: "join", name: "Friend", seat: 2 }, 40000);
+  updateRoom(room, "friend", { type: "join", name: "Friend", seat: 2 }, 70000);
   assert.equal(
     turnDeadline(room.game),
     legacyDeadline,
     "unrelated joins must not renew the clock",
   );
-  updateRoom(room, "host", { type: "leave" }, 45000);
-  assert.equal(viewRoom(room, "friend", 0, 45000).game.turnRemaining, null);
-  updateRoom(room, "friend", { type: "tick" }, 45000);
+  updateRoom(room, "host", { type: "leave" }, 75000);
+  assert.equal(viewRoom(room, "friend", 0, 75000).game.turnRemaining, null);
+  updateRoom(room, "friend", { type: "tick" }, 75000);
   assert.equal(
     room.game.phase,
     "play",
@@ -1077,10 +1137,10 @@ test("dealing and calling keep their shared windows; bots stay fast and older ga
     room,
     "replacement",
     { type: "join", name: "Replacement", seat: room.game.turn },
-    46000,
+    76000,
   );
-  assert.equal(turnDeadline(room.game), 46000 + TURN_LIMIT_MS);
-  updateRoom(room, "friend", { type: "reset" }, 47000);
+  assert.equal(turnDeadline(room.game), 76000 + TURN_LIMIT_MS);
+  updateRoom(room, "friend", { type: "reset" }, 77000);
   assert.equal(room.game, null);
 });
 
@@ -1187,18 +1247,18 @@ test("disconnect grace reserves the human seat and lets a bot bury before the fi
 test("disconnected players are covered during calling and keep private hands", () => {
   const room = timedHumanRoom();
   room.game = newGame(shuffledDeck(rng(5)), 0, [2, 2], 1, 0);
-  advanceDeal(room.game, 25000);
+  advanceDeal(room.game, 50000);
   const absent = room.game.hands.findIndex(
     (hand, seat) => bidOptions(hand, room.game.trump, null, seat).length,
   );
   assert(absent >= 0);
   const keys = ["host", "player1", "player2", "player3"];
   const presence = Object.fromEntries(
-    keys.map((key, seat) => [key, seat === absent ? 0 : 25000]),
+    keys.map((key, seat) => [key, seat === absent ? 0 : 50000]),
   );
-  updateRoom(room, keys[(absent + 1) % 4], { type: "tick" }, 25000, presence);
+  updateRoom(room, keys[(absent + 1) % 4], { type: "tick" }, 50000, presence);
   assert.equal(room.game.bid.seat, absent);
-  const spectator = viewRoom(room, "", 0, 25000, presence);
+  const spectator = viewRoom(room, "", 0, 50000, presence);
   assert.deepEqual(spectator.game.hand, []);
   assert(!JSON.stringify(spectator).includes('"key"'));
   assert(room.seats.every((s) => s.kind === "human"));

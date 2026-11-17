@@ -372,7 +372,7 @@ v = await call(path, keys[0], { type: "start", version: v.version });
 assert.equal(v.game.round, 2);
 assert.equal((await call(path + "?export=all", keys[0])).rounds.length, 1);
 // Leave mid-deal, let a newcomer inherit that exact hand, then reset.
-await delay(1100);
+await delay(2100);
 v = await call(path, keys[0], { type: "tick", version: v.version });
 const oldHand = (await call(path, keys[2])).game.hand;
 v = await call(path, keys[2], { type: "leave", version: v.version });

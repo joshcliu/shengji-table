@@ -1606,6 +1606,32 @@ input::placeholder {
 .hand-cards .card.selected {
   transform: translateY(-7px);
 }
+.hand-cards .card.legal-card {
+  border-color: #698457;
+  box-shadow: inset 0 -3px #698457;
+}
+.hand-cards .card:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+.hand-trump {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 1px solid #c3cdb7;
+  border-radius: 5px;
+  background: #eef2e7;
+  color: #344d3e;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.hand-level {
+  border-left: 1px solid #bdc8b3;
+  padding-left: 6px;
+}
 @media (max-width: 760px) {
   .in-room .sidebar {
     padding: 12px 16px;

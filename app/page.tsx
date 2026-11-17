@@ -18,9 +18,12 @@ import {
   Zap,
 } from "lucide-react";
 import {
+  canCompletePlay,
   cardName,
+  DEAL_INTERVAL_MS,
   effectiveSuit,
   face,
+  FINAL_CALL_MS,
   rank,
   rankName,
   suit,
@@ -39,15 +42,18 @@ import {
 } from "@/lib/client-updates";
 import type { RoomView } from "@/lib/game/room";
 const POS = ["south", "east", "north", "west"];
+const SUIT_NAMES = { S: "Spades", H: "Hearts", D: "Diamonds", C: "Clubs" };
 function Card({
   card,
   selected = false,
+  available,
   onClick,
   small = false,
   back = false,
 }: {
   card?: number;
   selected?: boolean;
+  available?: boolean;
   onClick?: () => void;
   small?: boolean;
   back?: boolean;
@@ -81,13 +87,14 @@ function Card({
       )}
     </>
   );
-  const cls = `card ${red ? "red" : ""} ${small ? "small" : ""} ${selected ? "selected" : ""}`;
+  const cls = `card ${red ? "red" : ""} ${small ? "small" : ""} ${selected ? "selected" : ""} ${available ? "legal-card" : ""}`;
   return onClick ? (
     <button
       type="button"
       className={cls}
       aria-label={`${cardName(c)}${selected ? ", selected" : ""}`}
       aria-pressed={selected}
+      disabled={available === false && !selected}
       onClick={onClick}
     >
       {content}
@@ -164,12 +171,13 @@ function Rules({ close }: { close: () => void }) {
         <dl>
           <dt>Declare trump</dt>
           <dd>
-            Each player receives one card per second. Flip a valid declaration
-            at any time during the deal or the final five-second calling window.
-            A level single is beaten by a level pair, then a small-joker pair,
-            then a big-joker pair. Equal-strength bids cannot overcall. You may
-            strengthen your own single with its matching pair. Each new call
-            leaves at least five seconds to respond. With no calls, trump is
+            Each player receives one card every {DEAL_INTERVAL_MS / 1000}{" "}
+            seconds. Flip a valid declaration during the deal or the final{" "}
+            {FINAL_CALL_MS / 1000}-second calling window. A level single is
+            beaten by a level pair, then a small-joker pair, then a big-joker
+            pair. Equal-strength bids cannot overcall. You may strengthen your
+            own single with its matching pair. Each new call leaves at least{" "}
+            {FINAL_CALL_MS / 1000} seconds to respond. With no calls, trump is
             selected from the bottom.
           </dd>
           <dt>Follow suit and pairs</dt>
@@ -285,7 +293,10 @@ export default function Home() {
       if (
         (previous?.game?.phase !== v.game?.phase &&
           !(wasCalling && stillCalling)) ||
-        previous?.game?.round !== v.game?.round
+        previous?.game?.round !== v.game?.round ||
+        (v.game?.phase === "play" &&
+          (previous?.game?.turn !== v.game.turn ||
+            previous?.game?.tricks.length !== v.game.tricks.length))
       )
         setSelected([]);
       else
@@ -542,6 +553,21 @@ export default function Home() {
     (p) => p.length === selected.length && p.every((c) => selected.includes(c)),
   );
   const trump = g?.trump || { rank: 2, suit: "S" as const };
+  const lead = g?.trick[0]?.cards ?? [];
+  const canSubmitPlay =
+    g?.phase === "play" &&
+    myTurn &&
+    selected.length > 0 &&
+    (!lead.length || selected.length === lead.length) &&
+    canCompletePlay(g.hand, selected, lead, trump);
+  const canAddCard = (card: number) => {
+    if (!g || !myTurn) return false;
+    const staged = [...selected, card];
+    if (isCalling)
+      return g.bidOptions.some((bid) => staged.every((c) => bid.includes(c)));
+    if (canBury) return staged.length <= 8;
+    return g.phase === "play" && canCompletePlay(g.hand, staged, lead, trump);
+  };
   const displayed = g
     ? g.trick.length
       ? g.trick
@@ -1226,7 +1252,7 @@ export default function Home() {
                 ) : (
                   <p>
                     {g.phase === "dealing"
-                      ? `Dealing ${g.dealt}/25 · one card per second`
+                      ? `Dealing ${g.dealt}/25`
                       : g.phase === "calling"
                         ? `Final calls: ${g.callRemaining}s`
                         : "A level card calls its suit."}
@@ -1308,6 +1334,25 @@ export default function Home() {
                 <span className={`turn-light ${myTurn ? "on" : ""}`} />
                 <strong>{phaseText}</strong>
                 {g && (
+                  <span className="hand-trump">
+                    <span>Trump</span>
+                    <b
+                      className={
+                        trump.suit === "H" || trump.suit === "D" ? "red" : ""
+                      }
+                    >
+                      {isCalling && !g.bid
+                        ? "Uncalled"
+                        : trump.suit
+                          ? `${SYMBOL[trump.suit]} ${SUIT_NAMES[trump.suit]}`
+                          : "No trump"}
+                    </b>
+                    <span className="hand-level">
+                      Level {rankName(trump.rank)}
+                    </span>
+                  </span>
+                )}
+                {g && (
                   <span className="hand-count">
                     {g.hand.length} cards in hand
                   </span>
@@ -1338,9 +1383,10 @@ export default function Home() {
                         <Card
                           key={c}
                           card={c}
-                          selected={!waitingForBury && selected.includes(c)}
+                          selected={myTurn && selected.includes(c)}
+                          available={myTurn ? canAddCard(c) : undefined}
                           onClick={
-                            waitingForBury
+                            !myTurn
                               ? undefined
                               : () =>
                                   setSelected((s) =>
@@ -1448,7 +1494,7 @@ export default function Home() {
                       </button>
                       <button
                         className="primary"
-                        disabled={!myTurn || busy || !selected.length}
+                        disabled={!canSubmitPlay || busy}
                         onClick={() => act({ type: "play", cards: selected })}
                       >
                         Play cards <ArrowRight size={16} />

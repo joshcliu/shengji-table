@@ -22,6 +22,7 @@ export type Game = {
   // Kept server-side: only dealt cards are projected to clients.
   deal?: {
     dealt: number;
+    intervalMs?: number;
     nextAt: number;
     closesAt: number;
     botCheckAt: number;
@@ -63,6 +64,8 @@ export const SYMBOL: Record<Suit, string> = {
 };
 export const RULES_VERSION = "shengji-table-3";
 export const TURN_LIMIT_MS = 60_000;
+export const DEAL_INTERVAL_MS = 2_000;
+export const FINAL_CALL_MS = 10_000;
 export const BURY_LIMIT_MS = 5 * 60_000;
 export function turnLimit(g: Game): number {
   return g.phase === "bury" ? BURY_LIMIT_MS : TURN_LIMIT_MS;
@@ -171,6 +174,64 @@ function owned(hand: number[], cards: number[]) {
     "Choose cards from your hand, each only once.",
   );
 }
+function followRequirements(hand: number[], lead: number[], trump: Trump) {
+  const suit = effectiveSuit(lead[0], trump);
+  const available = hand.filter((c) => effectiveSuit(c, trump) === suit);
+  const availablePairs = pairs(available);
+  return {
+    suit,
+    suitCount: Math.min(lead.length, available.length),
+    pairCount: Math.min(pairs(lead).length, availablePairs.length),
+    availablePairs,
+  };
+}
+
+/** True if these staged cards can be extended into a legal play.
+ * Leads can include any number of cards in one effective suit, including throws. */
+export function canCompletePlay(
+  hand: number[],
+  staged: number[],
+  lead: number[],
+  trump: Trump,
+) {
+  if (
+    new Set(staged).size !== staged.length ||
+    !staged.every((c) => hand.includes(c))
+  )
+    return false;
+  if (!lead.length)
+    return new Set(staged.map((c) => effectiveSuit(c, trump))).size <= 1;
+  if (staged.length > lead.length || hand.length < lead.length) return false;
+  const { suit, suitCount, pairCount, availablePairs } = followRequirements(
+    hand,
+    lead,
+    trump,
+  );
+  const following = staged.filter((c) => effectiveSuit(c, trump) === suit);
+  const slots = suitCount - following.length;
+  if (slots < 0 || staged.length - following.length > lead.length - suitCount)
+    return false;
+  if (!pairCount) return true;
+  let complete = 0,
+    half = 0;
+  for (const [a, b] of availablePairs) {
+    const held = Number(following.includes(a)) + Number(following.includes(b));
+    if (held === 2) complete++;
+    if (held === 1) half++;
+  }
+  // Completing a staged singleton costs one slot; starting a fresh pair costs two.
+  const finishHalf = Math.min(slots, half);
+  return (
+    complete +
+      finishHalf +
+      Math.min(
+        availablePairs.length - complete - half,
+        Math.floor((slots - finishHalf) / 2),
+      ) >=
+    pairCount
+  );
+}
+
 export function validateFollow(
   hand: number[],
   selected: number[],
@@ -182,21 +243,15 @@ export function validateFollow(
     selected.length === lead.length,
     `Play ${lead.length} card${lead.length === 1 ? "" : "s"}.`,
   );
-  const led = effectiveSuit(lead[0], t),
-    available = hand.filter((c) => effectiveSuit(c, t) === led),
-    follow = selected.filter((c) => effectiveSuit(c, t) === led);
+  const { suit, suitCount, pairCount } = followRequirements(hand, lead, t);
+  const follow = selected.filter((c) => effectiveSuit(c, t) === suit);
   requireThat(
-    follow.length === Math.min(lead.length, available.length),
+    follow.length === suitCount,
     "Follow the led suit as far as your hand allows. Level cards and jokers belong to trump.",
   );
-  const required = Math.min(
-    pairs(lead).length,
-    pairs(available).length,
-    Math.floor(lead.length / 2),
-  );
   requireThat(
-    pairs(follow).length >= required,
-    `You must follow with ${required} pair${required === 1 ? "" : "s"} in the led suit.`,
+    pairs(follow).length >= pairCount,
+    `You must follow with ${pairCount} pair${pairCount === 1 ? "" : "s"} in the led suit.`,
   );
 }
 function qualifies(cards: number[], lead: number[], t: Trump) {
@@ -282,8 +337,9 @@ export function newGame(
     phase: "dealing",
     deal: {
       dealt: 0,
-      nextAt: now + 1000,
-      closesAt: now + 30000,
+      intervalMs: DEAL_INTERVAL_MS,
+      nextAt: now + DEAL_INTERVAL_MS,
+      closesAt: now + 25 * DEAL_INTERVAL_MS + FINAL_CALL_MS,
       botCheckAt: now + 1500,
     },
     round,
@@ -315,7 +371,7 @@ export function advanceDeal(g: Game, now = Date.now()) {
     for (let seat = 0; seat < 4; seat++)
       g.hands[seat].push(g.initialHands[seat][deal.dealt]);
     deal.dealt++;
-    deal.nextAt += 1000;
+    deal.nextAt += deal.intervalMs ?? 1000;
   }
   if (deal.dealt === 25) g.phase = "calling";
   if (g.phase === "calling" && now >= deal.closesAt) finishBidding(g, now);
@@ -415,7 +471,7 @@ export function applyAction(
       g.passes = 0;
       log(g, "bid", seat, [...cards], now);
       if (liveCalling) {
-        g.deal!.closesAt = Math.max(g.deal!.closesAt, now + 5000);
+        g.deal!.closesAt = Math.max(g.deal!.closesAt, now + FINAL_CALL_MS);
         return g;
       }
     } else {
