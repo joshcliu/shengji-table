@@ -120,14 +120,15 @@ export function smallLegalPlays(
   });
 }
 
-/** Uniform seeded 16-card deal, fixed trump, legal random play; no bidding or kitty.
- * The action policy is just a scenario generator, not an inference likelihood.
+/** Uniform seeded 16-card deal, fixed trump, singles/pairs, no bidding or kitty.
+ * A supplied policy plays the observer's turns from that seat's public observation.
  */
 export function generateSmallScenario(
   seed: number,
   observedPlays = 4,
   observer = 0,
   leadPolicy: "uniform" | "pairs-first" = "uniform",
+  observerPolicy?: (observation: Observation) => readonly number[],
 ): SmallScenario {
   if (
     !Number.isInteger(seed) ||
@@ -152,23 +153,41 @@ export function generateSmallScenario(
     shuffled.slice(seat * 4, seat * 4 + 4),
   );
   const history: Play[][] = [];
+  const observe = (): Observation => ({
+    deck: [...deck],
+    trump: { ...trump },
+    observer,
+    hand: [...hands[observer]],
+    handSizes: hands.map((h) => h.length),
+    history: history.map((t) =>
+      t.map((p) => ({ seat: p.seat, cards: [...p.cards] })),
+    ),
+  });
   let trick: Play[] = [],
     turn = 0;
   for (let i = 0; i < observedPlays; i++) {
     if (!hands[turn].length) break;
-    if (!trick.length) {
-      trick = [];
-      history.push(trick);
-    }
     let legal = smallLegalPlays(hands[turn], trick, trump);
-    if (
-      !trick.length &&
-      leadPolicy === "pairs-first" &&
-      legal.some((p) => p.length === 2)
-    )
-      legal = legal.filter((p) => p.length === 2);
-    const cards = legal[Math.floor(random() * legal.length)];
+    let cards: number[] | undefined;
+    if (turn === observer && observerPolicy) {
+      const choice = observerPolicy(observe());
+      cards = legal.find(
+        (move) =>
+          move.length === choice.length &&
+          move.every((c) => choice.includes(c)),
+      );
+      if (!cards) throw new Error("Observer policy selected an illegal play.");
+    } else {
+      if (
+        !trick.length &&
+        leadPolicy === "pairs-first" &&
+        legal.some((p) => p.length === 2)
+      )
+        legal = legal.filter((p) => p.length === 2);
+      cards = legal[Math.floor(random() * legal.length)];
+    }
     if (!cards) throw new Error("No legal scenario action.");
+    if (!trick.length) history.push(trick);
     hands[turn] = hands[turn].filter((c) => !cards.includes(c));
     trick.push({ seat: turn, cards });
     if (trick.length === 4) {
@@ -177,15 +196,8 @@ export function generateSmallScenario(
     } else turn = (turn + 1) % 4;
   }
   return {
-    name: `Seed ${seed}, ${history.flat().length} public plays, observer ${observer}, ${leadPolicy} leads`,
-    observation: {
-      deck,
-      trump: { ...trump },
-      observer,
-      hand: [...hands[observer]],
-      handSizes: hands.map((h) => h.length),
-      history,
-    },
+    name: `Seed ${seed}, ${history.flat().length} public plays, observer ${observer}, ${leadPolicy} leads${observerPolicy ? ", custom observer policy" : ""}`,
+    observation: observe(),
     truth: hands.map((h) => [...h]),
   };
 }

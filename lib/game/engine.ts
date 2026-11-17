@@ -657,26 +657,38 @@ export function botAction(
   requireThat(opts.length, "No legal bot action found.");
   if (style === "random")
     return { type: "play", cards: opts[Math.floor(random() * opts.length)] };
+  return {
+    type: "play",
+    cards: chooseHeuristicPlay(opts, g.trick, g.trump, seat),
+  };
+}
+
+/** Choose among legal plays using only the acting seat and the public trick. */
+export function chooseHeuristicPlay(
+  options: number[][],
+  trick: Play[],
+  trump: Trump,
+  seat: number,
+): number[] {
   const partnerWinning =
-    g.trick.length > 0 && winner(g.trick, g.trump) % 2 === seat % 2;
+    trick.length > 0 && winner(trick, trump) % 2 === seat % 2;
   const cost = (cards: number[]) =>
     cards.reduce(
       (n, c) =>
-        n + strength(c, g.trump) + (effectiveSuit(c, g.trump) === "T" ? 18 : 0),
+        n + strength(c, trump) + (effectiveSuit(c, trump) === "T" ? 18 : 0),
       0,
     );
-  opts.sort((a, b) => {
-    if (!g.trick.length) return b.length - a.length || cost(a) - cost(b);
-    const aw =
-        winner([...g.trick, { seat, cards: a }], g.trump) % 2 === seat % 2,
-      bw = winner([...g.trick, { seat, cards: b }], g.trump) % 2 === seat % 2;
+  const ordered = [...options].sort((a, b) => {
+    if (!trick.length) return b.length - a.length || cost(a) - cost(b);
+    const aw = winner([...trick, { seat, cards: a }], trump) % 2 === seat % 2,
+      bw = winner([...trick, { seat, cards: b }], trump) % 2 === seat % 2;
     return (
       Number(bw) - Number(aw) ||
       (partnerWinning ? points(b) - points(a) : points(a) - points(b)) ||
       cost(a) - cost(b)
     );
   });
-  return { type: "play", cards: opts[0] };
+  return ordered[0];
 }
 export function shuffledDeck(random = Math.random) {
   const deck = Array.from({ length: 108 }, (_, i) => i);

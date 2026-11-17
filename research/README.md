@@ -10,6 +10,7 @@ From the repository root, with Node 22.16+:
 npm run test:inference
 npm run research:inference
 npm run research:pairs
+npm run research:rollout
 # Machine-readable results (use --silent to omit npm's banner):
 npm run --silent research:inference -- --json
 ```
@@ -61,7 +62,21 @@ const posterior = results["suit-pair"];
 const score = scoreHiddenFaces(scenario.observation, posterior, scenario.truth);
 ```
 
-`inferExact(observation, model)` computes one model. `compareModelsExact` computes all three in one enumeration. `enumerateConsistentDeals` yields separate copies of the accepted current deals for debugging and future rollout experiments. These are beliefs about hands, not playing policies.
+`inferExact(observation, model)` computes one model. `compareModelsExact` computes all three in one enumeration. `enumerateConsistentDeals` yields the accepted current deals individually.
+
+### Playing a reduced hand
+
+`evaluateRollout(observation)` in [rollout.ts](../lib/inference/rollout.ts) returns a legal `choice`, every distinct move's `expectedTeamScore`, and the number of consistent deals. The observer must be the seat to act. At an empty history, seat 0 leads by default. Use `{ openingSeat }` to specify another opening leader.
+
+Every move is tried on every physical deal allowed by the suit and pair constraints. After the first move, all four simulated seats use the same deterministic heuristic, based on their own legal cards and the public trick. The score is final trick points for the observer and their opposite partner, including points won before this decision. Equivalent copies are displayed once. Tied moves use the first move in canonical card order.
+
+Run `npm run research:rollout` to see the public plays, the choices, and their expected scores in three example positions. To have the bot play successive turns of a seeded hand:
+
+```ts
+generateSmallScenario(966, 16, 3, "pairs-first", (observation) =>
+  evaluateRollout(observation).choice,
+);
+```
 
 Before traversal, exact integer arithmetic computes the number of unconstrained allocations, `U! / product(handSize!)` over hidden seats. The default limit is one million candidates. Exceeding `maxDeals` raises `EnumerationLimitError` before traversing; no truncated distribution is labeled exact. A model with no surviving deals raises `InconsistentObservationError` rather than inventing probabilities (the raw enumeration generator simply yields no deals). Enumeration is a small-case reference, not a full-deck inference algorithm.
 
@@ -90,4 +105,4 @@ Aggregate scores are weighted by the number of queries. Completed games with no 
 
 The current 24 generated cases contain five pair-lead histories, but the pair constraints do not further reduce their suit-consistent supports; the explicit broken-pair fixture does distinguish those models. These are correctness and smoke tests, not evidence about human cognition or comparative strength. Moreover, the scenario generator has an action policy while the inference models deliberately ignore action-choice likelihoods. Do not interpret this batch as a calibration guarantee or tune the model on these fixtures.
 
-The deliberately designed [pair comparison](PAIR_COMPARISON.md) now supplements this random batch. Next steps are reviewing these scenarios for a human pilot, adding independent held-out cases, building a sampler checked against this exact reference, and then adding a separate action-selection layer (rollouts or an LLM receiving these beliefs).
+The deliberately designed [pair comparison](PAIR_COMPARISON.md) supplements this random batch. Next steps include reviewing scenarios for a human pilot, adding independent held-out cases, and comparing a scalable sampler against the exact reference.
