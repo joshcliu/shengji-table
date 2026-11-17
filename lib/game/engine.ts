@@ -66,6 +66,7 @@ export const RULES_VERSION = "shengji-table-3";
 export const TURN_LIMIT_MS = 60_000;
 export const DEAL_INTERVAL_MS = 2_000;
 export const FINAL_CALL_MS = 10_000;
+const BOT_FLIP_MARGIN = 3;
 export const BURY_LIMIT_MS = 5 * 60_000;
 export function turnLimit(g: Game): number {
   return g.phase === "bury" ? BURY_LIMIT_MS : TURN_LIMIT_MS;
@@ -687,13 +688,17 @@ export function botAction(
   random = Math.random,
 ): GameAction {
   if (g.phase === "bidding" || g.phase === "dealing" || g.phase === "calling") {
-    const opts = bidOptions(hand, g.trump, g.bid, seat);
-    const best = opts.sort(
-      (a, b) =>
-        hand.filter((c) => suit(c) === suit(b[0])).length -
-          hand.filter((c) => suit(c) === suit(a[0])).length ||
-        b.length - a.length,
-    )[0];
+    const counts: Record<Suit, number> = { S: 0, H: 0, D: 0, C: 0 };
+    for (const card of hand) {
+      const printedSuit = suit(card);
+      if (printedSuit) counts[printedSuit]++;
+    }
+    const [first, second] = [...SUITS].sort((a, b) => counts[b] - counts[a]);
+    if (counts[first] - counts[second] < BOT_FLIP_MARGIN)
+      return { type: "pass" };
+    const best = bidOptions(hand, g.trump, g.bid, seat)
+      .filter((cards) => suit(cards[0]) === first)
+      .sort((a, b) => b.length - a.length)[0];
     return best ? { type: "bid", cards: best } : { type: "pass" };
   }
   if (g.phase === "bury")

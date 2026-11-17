@@ -469,6 +469,59 @@ test("own single can be reinforced only by its identical level pair", () => {
   assert.deepEqual(bidOptions([106], trump, null, 0), []);
 });
 
+test("a bot waits for a three-card suit lead during the deal even with a legal flip", () => {
+  const hearts = [card("H", 2), card("H", 4), card("H", 6), card("H", 8)];
+  const draws = [hearts[0], card("S", 8), hearts[1], hearts[2], hearts[3]];
+  const others = Array.from({ length: 108 }, (_, i) => i).filter(
+    (c) => !draws.includes(c),
+  );
+  const deck = draws.flatMap((c) => [c, ...others.splice(0, 3)]).concat(others);
+  const g = newGame(deck, 0, [2, 2], 1, 0);
+  for (let drawn = 1; drawn <= draws.length; drawn++) {
+    advanceDeal(g, drawn * DEAL_INTERVAL_MS);
+    assert(bidOptions(g.hands[0], g.trump, null, 0).length);
+    for (const style of ["heuristic", "random"])
+      assert.deepEqual(
+        botAction(g, g.hands[0], 0, style),
+        drawn === 5 ? { type: "bid", cards: [hearts[0]] } : { type: "pass" },
+      );
+  }
+});
+
+test("bot overcalls use the dominant printed suit, including the level cards", () => {
+  const levelPair = pair("H", 7);
+  const hand = [
+    ...levelPair,
+    card("H", 4),
+    card("H", 8),
+    card("D", 7),
+    104,
+    105,
+  ];
+  const bid = { seat: 1, cards: [card("C", 7)], strength: 1, suit: "C" };
+  const g = { phase: "calling", bid, trump: { suit: "C", rank: 7 }, trick: [] };
+  assert.deepEqual(botAction(g, hand, 0), { type: "bid", cards: levelPair });
+  assert.deepEqual(botAction(g, [...hand, card("D", 8)], 0), { type: "pass" });
+  // A joker pair can legally beat this bid, but has no printed suit to qualify.
+  assert.deepEqual(
+    botAction(
+      { ...g, bid: { ...bid, cards: pair("C", 7), strength: 2 } },
+      hand,
+      0,
+    ),
+    { type: "pass" },
+  );
+  // The only suited level card here belongs to the minority suit.
+  assert.deepEqual(
+    botAction(
+      { ...g, bid: null },
+      [card("D", 7), ...[3, 4, 5, 6].map((r) => card("H", r))],
+      0,
+    ),
+    { type: "pass" },
+  );
+});
+
 test("simultaneous calls resolve in acceptance order; stronger calls still overcall", () => {
   const deck = Array.from({ length: 108 }, (_, i) => i);
   const wanted = [
