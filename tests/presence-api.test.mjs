@@ -142,7 +142,7 @@ try {
   assert.equal(v.leaderSeat, 1);
   assert.deepEqual(
     v.seats.map((s) => s.kind),
-    ["heuristic", "human", "human", "heuristic"],
+    ["v1", "human", "human", "v1"],
   );
   assert.deepEqual(
     v.seats.slice(1, 3).map((s) => s.name),

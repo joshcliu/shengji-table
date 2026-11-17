@@ -38,12 +38,24 @@ assert(
 // Exercise races in an isolated local table, preserving the shared preview.
 let setup = await call("/api/rooms", keys[0], { name: "Setup" }, 201);
 const setupPath = "/api/rooms/" + setup.code;
-assert.equal(setup.seats.filter((s) => s.kind === "heuristic").length, 3);
+assert.equal(setup.seats.filter((s) => s.kind === "v1").length, 3);
+for (const style of ["heuristic", "v1"]) {
+  setup = await call(setupPath, keys[0], {
+    type: "set-bot-style",
+    style,
+    version: setup.version,
+  });
+  assert.equal(setup.botStyle, style);
+  assert.deepEqual(
+    setup.seats.map((s) => s.kind),
+    ["human", style, style, style],
+  );
+}
 setup = await call(setupPath, keys[0], {
   type: "leave",
   version: setup.version,
 });
-assert(setup.seats.every((s) => s.kind === "heuristic"));
+assert(setup.seats.every((s) => s.kind === "v1"));
 const joins = await Promise.all(
   keys.slice(0, 2).map((key, i) =>
     fetch(base + setupPath, {
@@ -376,7 +388,7 @@ await delay(2100);
 v = await call(path, keys[0], { type: "tick", version: v.version });
 const oldHand = (await call(path, keys[2])).game.hand;
 v = await call(path, keys[2], { type: "leave", version: v.version });
-assert.equal(v.seats[2].kind, "heuristic");
+assert.equal(v.seats[2].kind, "v1");
 assert.deepEqual(v.game.hand, []);
 const newcomer = randomBytes(32).toString("hex");
 v = await call(path, newcomer, {

@@ -11,9 +11,17 @@ import {
   type Game,
   type GameAction,
 } from "./engine.ts";
+import { observeCardPlay } from "../inference/card-belief.ts";
+import {
+  cardPlayCandidates,
+  searchCardPlay,
+} from "../inference/card-search.ts";
+
+export type TableBot = "v1" | "heuristic";
+const DEFAULT_BOT: TableBot = "v1";
 export type Seat = {
   name: string;
-  kind: "human" | "heuristic" | "random";
+  kind: "human" | TableBot | "random";
   key: string | null;
   botCover?: boolean;
   ready?: boolean;
@@ -26,6 +34,7 @@ export type Room = {
   previous: Game | null;
   createdAt: number;
   seatSwaps?: SeatSwap[];
+  botStyle?: TableBot;
 };
 type SeatSwap = {
   id: string;
@@ -96,22 +105,33 @@ function syncPresence(room: Room, presence: Presence, now: number) {
   });
 }
 export const SHARED_TABLE_CODE = "SHARED88";
-export function defaultBot(seat: number, style = "heuristic"): Seat {
+export function defaultBot(
+  seat: number,
+  style: TableBot | "random" = DEFAULT_BOT,
+): Seat {
   return {
     name: ["Cedar", "Pine", "Bamboo", "Lotus"][seat],
-    kind: style === "random" ? "random" : "heuristic",
+    kind: style,
     key: null,
   };
 }
 /** Also fills vacant seats in tables saved before bots became the default. */
 export function fillBotSeats(room: Room) {
-  room.seats = room.seats.map((player, seat) => player ?? defaultBot(seat));
+  if (!room.botStyle) {
+    room.botStyle = DEFAULT_BOT;
+    for (const player of room.seats)
+      if (player?.kind === "heuristic") player.kind = DEFAULT_BOT;
+  }
+  room.seats = room.seats.map(
+    (player, seat) => player ?? defaultBot(seat, room.botStyle),
+  );
   return room;
 }
 export function createSharedTable(): Room {
   return {
     code: SHARED_TABLE_CODE,
     hostKey: "",
+    botStyle: DEFAULT_BOT,
     seats: [0, 1, 2, 3].map((seat) => defaultBot(seat)),
     game: null,
     previous: null,
@@ -166,6 +186,7 @@ export function createRoom(code: string, name: string, key: string): Room {
   return {
     code,
     hostKey: key,
+    botStyle: DEFAULT_BOT,
     seats: [
       { name: cleanName(name), kind: "human", key },
       ...[1, 2, 3].map((seat) => defaultBot(seat)),
@@ -175,6 +196,36 @@ export function createRoom(code: string, name: string, key: string): Room {
     createdAt: Date.now(),
   };
 }
+function tableBotAction(game: Game, style: TableBot | "random"): GameAction {
+  if (style === "v1" && game.phase === "play") {
+    const observation = observeCardPlay(game);
+    const { moves } = cardPlayCandidates(observation, 32);
+    if (moves.length === 1) return { type: "play", cards: moves[0] };
+    const played = game.tricks.reduce(
+      (total, t) => total + t.plays.length,
+      game.trick.length,
+    );
+    try {
+      const decision = searchCardPlay(observation, {
+        samples: 64,
+        seed: 9871 + played,
+      });
+      return { type: "play", cards: decision.choice };
+    } catch (error) {
+      // A rare public throw can exhaust the sampler. Keep the table moving.
+      if (!(error instanceof Error) || !error.message.startsWith("Accepted "))
+        throw error;
+      console.warn("V1 sampling budget exhausted; playing the heuristic move.");
+    }
+  }
+  return botAction(
+    game,
+    game.hands[game.turn],
+    game.turn,
+    style === "random" ? "random" : "heuristic",
+  );
+}
+
 export function updateRoom(
   room: Room,
   key: string,
@@ -264,7 +315,7 @@ export function updateRoom(
     clearReadiness(room);
     // Move identities together, so both people keep their connection and leadership.
     [room.seats[seat], room.seats[target]] = [
-      room.seats[target] ?? defaultBot(target),
+      room.seats[target] ?? defaultBot(target, room.botStyle),
       room.seats[seat],
     ];
     return;
@@ -310,6 +361,18 @@ export function updateRoom(
     room.hostKey = player.key;
     return;
   }
+  if (action.type === "set-bot-style") {
+    if (!host)
+      throw new Error("Only the room leader can choose the table bots.");
+    if (room.game && room.game.phase !== "complete")
+      throw new Error("Choose the table bots before starting a round.");
+    if (action.style !== "heuristic" && action.style !== "v1")
+      throw new Error("Choose Heuristic or V1.");
+    room.botStyle = action.style;
+    for (const player of room.seats)
+      if (player && player.kind !== "human") player.kind = action.style;
+    return;
+  }
   if (action.type === "bot" || action.type === "remove") {
     if (!host) throw new Error("Only the room leader can change seats.");
     if (room.game && room.game.phase !== "complete")
@@ -321,7 +384,12 @@ export function updateRoom(
       throw new Error("A human is already in that seat.");
     room.seats[at] = defaultBot(
       at,
-      action.type === "remove" ? "heuristic" : action.style,
+      action.type === "bot" &&
+        (action.style === "random" ||
+          action.style === "heuristic" ||
+          action.style === "v1")
+        ? action.style
+        : room.botStyle,
     );
     return;
   }
@@ -329,7 +397,7 @@ export function updateRoom(
     clearSeatSwaps(room, [key]);
     clearReadiness(room);
     const name = room.seats[seat]!.name;
-    room.seats[seat] = defaultBot(seat);
+    room.seats[seat] = defaultBot(seat, room.botStyle);
     if (room.game && room.game.phase !== "complete")
       room.game.events.push({
         type: "seat-change",
@@ -350,7 +418,7 @@ export function updateRoom(
     if (room.game?.phase === "complete") room.previous = room.game;
     room.seats = room.seats.map((player, index) =>
       player?.key !== key && isDisconnected(player, presence, now)
-        ? defaultBot(index)
+        ? defaultBot(index, room.botStyle)
         : player,
     );
     // The reset requester is connected; hand them leadership if its holder was cleared.
@@ -411,7 +479,7 @@ export function updateRoom(
             game,
             game.hands[caller],
             caller,
-            player.kind === "human" ? "heuristic" : player.kind,
+            player.kind === "random" ? "random" : "heuristic",
           );
           if (move.type === "bid") {
             applyAction(game, caller, move, now);
@@ -434,17 +502,13 @@ export function updateRoom(
         detail: `${actor.name} used ${turnLimit(game) / 1000} seconds; a legal move was played automatically.`,
       });
     }
-    applyAction(
-      game,
-      game.turn,
-      botAction(
-        game,
-        game.hands[game.turn],
-        game.turn,
-        actor.kind === "human" ? "heuristic" : actor.kind,
-      ),
-      now,
-    );
+    const style =
+      actor.kind === "human"
+        ? isDisconnected(actor, presence, now)
+          ? (room.botStyle ?? DEFAULT_BOT)
+          : "heuristic"
+        : actor.kind;
+    applyAction(game, game.turn, tableBotAction(game, style), now);
     return;
   }
   const deadline = turnDeadline(game);
@@ -484,6 +548,7 @@ export function viewRoom(
         : null;
   return {
     code: room.code,
+    botStyle: room.botStyle ?? DEFAULT_BOT,
     version,
     needsPresenceSync: presenceChanged(room, presence, now),
     you: seat,

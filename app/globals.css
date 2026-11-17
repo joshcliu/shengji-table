@@ -583,12 +583,6 @@ input::placeholder {
   border-radius: 4px;
   color: #d2ba75;
 }
-.remove-bot {
-  background: transparent;
-  color: #b2c1a6;
-  border: 0;
-  padding: 4px;
-}
 .table-caption {
   position: absolute;
   bottom: 10px;
@@ -1835,6 +1829,22 @@ input::placeholder {
   flex-wrap: wrap;
   gap: 7px;
 }
+.bot-setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.bot-setting p {
+  width: 100%;
+}
+.bot-setting label {
+  margin: 0;
+}
+.bot-setting select {
+  max-width: 125px;
+}
+.bot-setting select,
 .leader-transfer select {
   min-width: 0;
   flex: 1 1 110px;

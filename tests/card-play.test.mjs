@@ -1,3 +1,9 @@
+import {
+  createRoom,
+  fillBotSeats,
+  updateRoom,
+  viewRoom,
+} from "../lib/game/room.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -206,4 +212,61 @@ test("opening and mid-trick decisions work on a two-deck replay prefix", () => {
   assert(exhaustive);
   for (const cards of moves)
     validateFollow(o.hand, cards, o.trick[0].cards, o.trump);
+});
+
+test("live table bots choose the search move at 64 samples or the leader's heuristic", () => {
+  const g = seededPosition(966, 46);
+  const baseline = botAction(g, g.hands[g.turn], g.turn).cards;
+  const v1 = searchCardPlay(observeCardPlay(g), {
+    samples: 64,
+    seed: 9871 + 46,
+  }).choice;
+  assert.notDeepEqual(v1, baseline);
+  for (const [style, expected] of [
+    ["v1", v1],
+    ["heuristic", baseline],
+  ]) {
+    const room = createRoom("ABCDEFGH", "Host", "host");
+    if (style === "heuristic")
+      updateRoom(room, "host", { type: "set-bot-style", style });
+    room.game = structuredClone(g);
+    assert.throws(
+      () => updateRoom(room, "host", { type: "set-bot-style", style }),
+      /before starting/,
+    );
+    updateRoom(room, "host", { type: "tick" }, g.nextAt);
+    assert.deepEqual(
+      room.game.events.findLast((e) => e.type === "play").cards,
+      expected,
+    );
+  }
+});
+
+test("bot preference is shared, survives seat replacement, and upgrades old default bots", () => {
+  const room = createRoom("ABCDEFGH", "Host", "host");
+  delete room.botStyle;
+  room.seats[1].kind = "heuristic";
+  room.seats[2] = null;
+  fillBotSeats(room);
+  assert.equal(room.seats[1].kind, "v1");
+  assert.equal(room.seats[2].kind, "v1");
+  updateRoom(room, "friend", { type: "join", name: "Friend", seat: 1 });
+  assert.throws(
+    () =>
+      updateRoom(room, "friend", { type: "set-bot-style", style: "heuristic" }),
+    /leader/,
+  );
+  assert.throws(
+    () => updateRoom(room, "host", { type: "set-bot-style", style: "bad" }),
+    /Choose Heuristic or V1/,
+  );
+  updateRoom(room, "host", { type: "set-bot-style", style: "heuristic" });
+  updateRoom(room, "friend", { type: "leave" });
+  fillBotSeats(room);
+  const publicView = viewRoom(room, "guest", 0);
+  assert.equal(publicView.botStyle, "heuristic");
+  assert.deepEqual(
+    publicView.seats.map((s) => s.kind),
+    ["human", "heuristic", "heuristic", "heuristic"],
+  );
 });

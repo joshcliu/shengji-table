@@ -1,6 +1,6 @@
 # Choosing cards during trick play
 
-The research bot acts after the dealer buries the bottom. It chooses which cards to lead or follow on each turn of a full 108-card Shengji round. Calling and burying use the existing table policies in the experiments below.
+V1, the default table bot, uses 64 sampled deals on card-play decisions with multiple candidates. The room leader can switch the table to Heuristic before the next round. The research bot acts after the dealer buries the bottom. It chooses which cards to lead or follow on each turn of a full 108-card Shengji round. Calling and burying use the existing table policies in the experiments below.
 
 ## Run a decision or play a round
 
@@ -42,7 +42,7 @@ Regression checks compare sampled deals and move values against exhaustive enume
 
 ## Win rate by samples per move
 
-The card-play search partnership played the heuristic on 128 fresh level-2 opening deals. Each deal was played twice per budget, with the partnerships swapped, for 1,280 full rounds. Across all five budgets the bots started with the same hands, trump and buried bottom for each deal. Only the number of sampled hidden deals per card-play decision varied.
+The card-play search partnership played the heuristic on 128 fresh level-2 opening deals. Each deal was played twice per budget, with the partnerships swapped, for 1,792 full rounds. Across all seven budgets the bots started with the same hands, trump and buried bottom for each deal. Only the number of sampled hidden deals per card-play decision varied.
 
 | Samples per move | Search round wins | Win rate | 95% interval | Mean net levels per round |
 | ---: | ---: | ---: | ---: | ---: |
@@ -51,17 +51,21 @@ The card-play search partnership played the heuristic on 128 fresh level-2 openi
 | 12 | 169/256 | 66.0% | 61.7–70.7% | +0.297 |
 | 32 | 175/256 | 68.4% | 63.3–73.4% | +0.371 |
 | 64 | 191/256 | 74.6% | 69.5–79.3% | +0.477 |
+| 128 | 195/256 | 76.2% | 71.1–81.2% | +0.496 |
+| 256 | 203/256 | 79.3% | 74.6–83.6% | +0.578 |
 
 ![Search win rates by sampling budget, with 95% intervals](results/card-play-sample-sweep.png)
 
-Going from 4 to 12 samples produced the largest observed step, +15.6 percentage points (paired 95% interval +9.8 to +21.5). The step from 12 to 32 was +2.3 points (−3.1 to +7.8). Using 64 instead of 32 produced 16 additional wins, +6.25 points (+0.4 to +11.7). Across 12 to 64 the gain was +8.6 points (+2.7 to +14.1). Intervals use 10,000 paired bootstrap replicates of whole deals, keeping both seat assignments and all budgets together. Each interval covers its individual comparison.
+Going from 4 to 12 samples produced the largest observed step, +15.6 percentage points (paired 95% interval +9.8 to +21.5). The step from 12 to 32 was +2.3 points (−3.1 to +7.8). Using 64 instead of 32 produced 16 additional wins, +6.25 points (+0.4 to +11.7). Across 12 to 64 the gain was +8.6 points (+2.7 to +14.1). Above 64 samples, 128 added four wins (+1.6 percentage points, paired 95% interval −4.3 to +7.0). Doubling from 128 to 256 turned 24 losses into wins and 16 wins into losses, for eight net wins (+3.1 points, −2.0 to +8.2). The gain from 64 to 256 was +4.7 points (−0.8 to +9.8). The observed win rate continued upward, with considerable uncertainty about the size of the gain at these budgets.
+
+Intervals use 10,000 paired bootstrap replicates of whole deals, keeping both seat assignments and all budgets together. Each interval covers its individual comparison.
 
 The runner used experiment IDs 590000–590127, deterministically mapped to distinct deck seeds, and the existing per-turn search seed and move generator. Candidates share sampled deals within a decision. The candidate budget, heuristic continuation, and objective of expected net levels were fixed. All decisions completed their requested samples. This experiment measures opening-round wins against the current heuristic.
 
 [Per-deal results and deck seeds](results/card-play-sample-sweep.csv). To reproduce the sweep and summarize its CSV, run the following from the project root. Plotting also accepts `--plot path.png` with Matplotlib installed.
 
 ```sh
-node --experimental-strip-types scripts/card-play-sweep.mjs 128 590000 1,4,12,32,64 8 > sweep.csv
+node --experimental-strip-types scripts/card-play-sweep.mjs 128 590000 1,4,12,32,64,128,256 8 > sweep.csv
 python3 scripts/summarize-card-play-sweep.py sweep.csv
 ```
 

@@ -62,8 +62,9 @@ def summarize(budgets, deals):
     comparisons = [(i - 1, i) for i in range(1, len(budgets))]
     if len(budgets) > 2:
         comparisons.append((0, len(budgets) - 1))
-    if 12 in budgets and budgets[-1] > 12:
-        comparisons.append((budgets.index(12), len(budgets) - 1))
+    for reference in (12, 64):
+        if reference in budgets and reference < budgets[-1]:
+            comparisons.append((budgets.index(reference), len(budgets) - 1))
     for i, j in dict.fromkeys(comparisons):
         diff = means[j] - means[i]
         lo, hi = percentile_interval(b - a for a, b in zip(resampled[i], resampled[j]))

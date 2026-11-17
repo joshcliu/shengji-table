@@ -13,7 +13,6 @@ import {
   LoaderCircle,
   Plus,
   RotateCcw,
-  Shuffle,
   X,
   Zap,
 } from "lucide-react";
@@ -760,6 +759,36 @@ export default function Home() {
                     </>
                   )}
               </section>
+              <section
+                className="leader-panel bot-setting"
+                aria-label="Table bots"
+              >
+                {room.host && (!g || g.phase === "complete") ? (
+                  <>
+                    <label className="label" htmlFor="table-bots">
+                      Table bots
+                    </label>
+                    <select
+                      id="table-bots"
+                      value={room.botStyle}
+                      disabled={busy}
+                      onChange={(e) =>
+                        act({ type: "set-bot-style", style: e.target.value })
+                      }
+                    >
+                      <option value="v1">V1</option>
+                      <option value="heuristic">Heuristic</option>
+                    </select>
+                  </>
+                ) : (
+                  <p>
+                    <span className="label">Table bots</span>
+                    <strong>
+                      {room.botStyle === "heuristic" ? "Heuristic" : "V1"}
+                    </strong>
+                  </p>
+                )}
+              </section>
               <div className="sidebar-actions">
                 {room.canExport && (
                   <button className="text-button" onClick={download}>
@@ -978,9 +1007,11 @@ export default function Home() {
                       : g
                         ? ""
                         : "Player"
-                    : player?.kind === "random"
-                      ? "Random bot"
-                      : "Heuristic bot",
+                    : player?.kind === "v1"
+                      ? "V1 bot"
+                      : player?.kind === "random"
+                        ? "Random bot"
+                        : "Heuristic bot",
                 playerDetails = [
                   playerRole,
                   g
@@ -1128,27 +1159,6 @@ export default function Home() {
                       </button>
                     </div>
                   )}
-                  {room?.host &&
-                    player &&
-                    player.kind !== "human" &&
-                    (!g || g.phase === "complete") && (
-                      <button
-                        className="remove-bot"
-                        disabled={busy}
-                        aria-label={`Use ${player.kind === "random" ? "heuristic" : "random"} bot in seat ${seat + 1}`}
-                        title={`Use ${player.kind === "random" ? "heuristic" : "random"} bot`}
-                        onClick={() =>
-                          act({
-                            type: "bot",
-                            seat,
-                            style:
-                              player.kind === "random" ? "heuristic" : "random",
-                          })
-                        }
-                      >
-                        <Shuffle size={12} />
-                      </button>
-                    )}
                 </div>
               );
             })}
