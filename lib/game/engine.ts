@@ -67,6 +67,7 @@ export const TURN_LIMIT_MS = 60_000;
 export const DEAL_INTERVAL_MS = 2_000;
 export const FINAL_CALL_MS = 10_000;
 const BOT_FLIP_MARGIN = 3;
+export const BOT_SHORT_SUIT_MARGIN = 5;
 export const BURY_LIMIT_MS = 5 * 60_000;
 export function turnLimit(g: Game): number {
   return g.phase === "bury" ? BURY_LIMIT_MS : TURN_LIMIT_MS;
@@ -680,6 +681,38 @@ export function candidatePlays(
         if (run.length === n) add(run);
   return out;
 }
+/** Pass null for the previous longest-vs-runner-up policy in paired experiments. */
+export function chooseBotDeclaration(
+  hand: number[],
+  trump: Trump,
+  previous: Bid | null,
+  seat: number,
+  shortSuitMargin: number | null = BOT_SHORT_SUIT_MARGIN,
+): GameAction {
+  const counts: Record<Suit, number> = { S: 0, H: 0, D: 0, C: 0 };
+  for (const card of hand) {
+    const printed = suit(card);
+    if (printed) counts[printed]++;
+  }
+  const [longest, second, , shortest] = Object.values(counts).sort(
+    (a, b) => b - a,
+  );
+  const clearLead = longest - second >= BOT_FLIP_MARGIN;
+  // A preempt heads off an opening call; don't displace an existing caller on this weaker signal.
+  const protect =
+    (!previous || previous.seat === seat) &&
+    shortSuitMargin !== null &&
+    longest - shortest >= shortSuitMargin;
+  if (!clearLead && !protect) return { type: "pass" };
+  const best = bidOptions(hand, trump, previous, seat)
+    .filter(([card]) => {
+      const s = suit(card);
+      return s !== null && counts[s] === longest;
+    })
+    .sort((a, b) => b.length - a.length)[0];
+  return best ? { type: "bid", cards: best } : { type: "pass" };
+}
+
 export function botAction(
   g: Pick<Game, "phase" | "trump" | "bid" | "trick">,
   hand: number[],
@@ -688,18 +721,7 @@ export function botAction(
   random = Math.random,
 ): GameAction {
   if (g.phase === "bidding" || g.phase === "dealing" || g.phase === "calling") {
-    const counts: Record<Suit, number> = { S: 0, H: 0, D: 0, C: 0 };
-    for (const card of hand) {
-      const printedSuit = suit(card);
-      if (printedSuit) counts[printedSuit]++;
-    }
-    const [first, second] = [...SUITS].sort((a, b) => counts[b] - counts[a]);
-    if (counts[first] - counts[second] < BOT_FLIP_MARGIN)
-      return { type: "pass" };
-    const best = bidOptions(hand, g.trump, g.bid, seat)
-      .filter((cards) => suit(cards[0]) === first)
-      .sort((a, b) => b.length - a.length)[0];
-    return best ? { type: "bid", cards: best } : { type: "pass" };
+    return chooseBotDeclaration(hand, g.trump, g.bid, seat);
   }
   if (g.phase === "bury")
     return {

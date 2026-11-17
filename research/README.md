@@ -106,3 +106,5 @@ Aggregate scores are weighted by the number of queries. Completed games with no 
 The current 24 generated cases contain five pair-lead histories, but the pair constraints do not further reduce their suit-consistent supports; the explicit broken-pair fixture does distinguish those models. These are correctness and smoke tests, not evidence about human cognition or comparative strength. Moreover, the scenario generator has an action policy while the inference models deliberately ignore action-choice likelihoods. Do not interpret this batch as a calibration guarantee or tune the model on these fixtures.
 
 The deliberately designed [pair comparison](PAIR_COMPARISON.md) supplements this random batch. Next steps include reviewing scenarios for a human pilot, adding independent held-out cases, and comparing a scalable sampler against the exact reference.
+
+For sampled deals, expected move values, and paired flipping experiments, see [Inference and search for the full table](SEARCH.md).

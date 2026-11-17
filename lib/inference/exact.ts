@@ -57,10 +57,9 @@ type Prepared = {
   unknown: number[];
   faces: number[];
   hiddenSeats: number[];
-  candidateDeals: number;
 };
 
-function prepare(observation: Observation, options: ExactOptions): Prepared {
+function prepare(observation: Observation): Prepared {
   const { deck, trump, observer, hand, handSizes, history } = observation;
   check(isSeat(observer), "Observer must be a seat from 0 to 3.");
   check(
@@ -154,6 +153,16 @@ function prepare(observation: Observation, options: ExactOptions): Prepared {
     .sort((a, b) => a - b);
   const unknown = remaining.filter((c) => !hand.includes(c));
   const hiddenSeats = [0, 1, 2, 3].filter((seat) => seat !== observer);
+  return {
+    observation,
+    remaining,
+    unknown,
+    hiddenSeats,
+    faces: [...new Set(remaining.map(face))],
+  };
+}
+
+function exactSize(p: Prepared, options: ExactOptions): number {
   const maxDeals = options.maxDeals ?? 1_000_000;
   check(
     Number.isSafeInteger(maxDeals) && maxDeals > 0,
@@ -165,18 +174,12 @@ function prepare(observation: Observation, options: ExactOptions): Prepared {
     for (let i = 2; i <= n; i++) f *= BigInt(i);
     return f;
   };
-  let count = factorial(unknown.length);
-  for (const seat of hiddenSeats) count /= factorial(handSizes[seat]);
+  let count = factorial(p.unknown.length);
+  for (const seat of p.hiddenSeats)
+    count /= factorial(p.observation.handSizes[seat]);
   if (count > BigInt(maxDeals))
     throw new EnumerationLimitError(count, maxDeals);
-  return {
-    observation,
-    remaining,
-    unknown,
-    hiddenSeats,
-    candidateDeals: Number(count),
-    faces: [...new Set(remaining.map(face))],
-  };
+  return Number(count);
 }
 
 /** Yields a mutable scratch deal; internal callers must consume it before advancing. */
@@ -243,7 +246,8 @@ export function* enumerateConsistentDeals(
   options: ExactOptions = {},
 ): Generator<Deal> {
   check(MODELS.includes(model), "Unknown inference model.");
-  const p = prepare(observation, options);
+  const p = prepare(observation);
+  exactSize(p, options);
   for (const hands of allocations(p)) {
     if (
       model === "frequency" ||
@@ -253,17 +257,75 @@ export function* enumerateConsistentDeals(
   }
 }
 
+/** Uniform proposals over capacity-respecting physical deals, conditioned on public legality.
+ * Failure to fill the budget does not prove that the observation is impossible. */
+export function sampleConsistentDeals(
+  observation: Observation,
+  model: InferenceModel,
+  samples: number,
+  maxAttempts: number,
+  random: () => number,
+) {
+  check(MODELS.includes(model), "Unknown inference model.");
+  check(
+    Number.isSafeInteger(samples) &&
+      samples > 0 &&
+      Number.isSafeInteger(maxAttempts) &&
+      maxAttempts >= samples,
+    "Supply a positive sample count and an attempt limit at least as large.",
+  );
+  const p = prepare(observation);
+  const stats = { attempts: 0, accepted: 0 };
+  function* draw(): Generator<Deal> {
+    while (stats.accepted < samples && stats.attempts < maxAttempts) {
+      stats.attempts++;
+      const shuffled = [...p.unknown];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      const hands: Deal = [[], [], [], []];
+      hands[observation.observer] = [...observation.hand];
+      let offset = 0;
+      for (const seat of p.hiddenSeats) {
+        const size = observation.handSizes[seat];
+        hands[seat] = shuffled.slice(offset, offset + size);
+        offset += size;
+      }
+      if (
+        model !== "frequency" &&
+        !accepts(model, constraints(observation, hands))
+      )
+        continue;
+      stats.accepted++;
+      yield hands;
+    }
+    if (stats.accepted < samples)
+      throw new Error(
+        "Sampling budget exhausted: accepted " +
+          stats.accepted +
+          "/" +
+          samples +
+          " deals in " +
+          stats.attempts +
+          " attempts.",
+      );
+  }
+  return { deals: draw(), stats };
+}
+
 function run(
   observation: Observation,
   models: readonly InferenceModel[],
   options: ExactOptions,
 ): Posterior[] {
-  const p = prepare(observation, options);
+  const p = prepare(observation);
+  const candidateDeals = exactSize(p, options);
   const results = models.map(
     (model) =>
       ({
         model,
-        candidateDeals: p.candidateDeals,
+        candidateDeals,
         consistentDeals: 0,
         cardOwnership: Object.fromEntries(
           p.remaining.map((c) => [c, [0, 0, 0, 0]]),
@@ -331,7 +393,7 @@ export function scoreHiddenFaces(
   posterior: Posterior,
   truth: readonly (readonly number[])[],
 ) {
-  const p = prepare(observation, { maxDeals: Number.MAX_SAFE_INTEGER });
+  const p = prepare(observation);
   check(
     truth.length === 4 &&
       truth.every((h, s) => h.length === observation.handSizes[s]),

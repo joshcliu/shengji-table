@@ -2,10 +2,11 @@ import { chooseHeuristicPlay, face, points, winner } from "../game/engine.ts";
 import type { Play, Trump } from "../game/engine.ts";
 import {
   enumerateConsistentDeals,
+  sampleConsistentDeals,
   InconsistentObservationError,
 } from "./exact.ts";
 import type { Deal, ExactOptions, Observation } from "./exact.ts";
-import { smallLegalPlays } from "./scenarios.ts";
+import { seededRandom, smallLegalPlays } from "./scenarios.ts";
 
 /** One representative per playable set of faces. Physical copies still count
  * separately in the posterior. Canonical hand order also settles heuristic ties. */
@@ -55,11 +56,53 @@ export function evaluateRollout(
   observation: Observation,
   { openingSeat = 0, ...limits }: ExactOptions & { openingSeat?: number } = {},
 ) {
+  const deals = enumerateConsistentDeals(observation, "suit-pair", limits);
+  const { evaluatedDeals: consistentDeals, ...result } = scoreDeals(
+    observation,
+    openingSeat,
+    deals,
+  );
+  return { ...result, consistentDeals };
+}
+
+/** Fixed-budget Monte Carlo; all root moves share every draw. No enumeration. */
+export function evaluateSampledRollout(
+  observation: Observation,
+  {
+    samples = 128,
+    maxAttempts = samples * 1000,
+    seed = 966,
+    openingSeat = 0,
+  }: {
+    samples?: number;
+    maxAttempts?: number;
+    seed?: number;
+    openingSeat?: number;
+  } = {},
+) {
+  const { deals, stats } = sampleConsistentDeals(
+    observation,
+    "suit-pair",
+    samples,
+    maxAttempts,
+    seededRandom(seed),
+  );
+  const { evaluatedDeals: sampledDeals, ...result } = scoreDeals(
+    observation,
+    openingSeat,
+    deals,
+  );
+  return { ...result, sampledDeals, attempts: stats.attempts };
+}
+
+function scoreDeals(
+  observation: Observation,
+  openingSeat: number,
+  deals: Generator<Deal>,
+) {
   const { observer, hand, trump, history } = observation;
   if (!Number.isInteger(openingSeat) || openingSeat < 0 || openingSeat > 3)
     throw new Error("Opening seat must be a seat from 0 to 3.");
-  // The enumerator validates the public history and card accounting on first use.
-  const deals = enumerateConsistentDeals(observation, "suit-pair", limits);
   let deal = deals.next();
   if (deal.done) throw new InconsistentObservationError("suit-pair");
 
@@ -86,7 +129,7 @@ export function evaluateRollout(
 
   const moves = legalMoves([...hand], currentTrick, trump);
   const totals = moves.map(() => 0);
-  let consistentDeals = 0;
+  let evaluatedDeals = 0;
   while (!deal.done) {
     for (const [index, move] of moves.entries()) {
       totals[index] += playToEnd(
@@ -97,14 +140,14 @@ export function evaluateRollout(
         trump,
       );
     }
-    consistentDeals++;
+    evaluatedDeals++;
     deal = deals.next();
   }
   const scores = moves.map((cards, index) => ({
     cards,
-    expectedTeamScore: alreadyCaptured + totals[index] / consistentDeals,
+    expectedTeamScore: alreadyCaptured + totals[index] / evaluatedDeals,
   }));
   // Use exact integer totals for ties. Choose the first canonical legal move.
   const best = totals.indexOf(Math.max(...totals));
-  return { choice: moves[best], scores, alreadyCaptured, consistentDeals };
+  return { choice: moves[best], scores, alreadyCaptured, evaluatedDeals };
 }

@@ -16,6 +16,8 @@
     "test:inference": "node --experimental-strip-types --test tests/inference.test.mjs tests/pair-inference.test.mjs",
     "research:inference": "node --experimental-strip-types scripts/inference-demo.mjs",
     "research:pairs": "node --experimental-strip-types scripts/pair-inference-demo.mjs",
+    "research:flips": "node --experimental-strip-types scripts/flip-comparison.mjs",
+    "research:search": "node --experimental-strip-types scripts/search-demo.mjs",
     "research:rollout": "node --experimental-strip-types scripts/rollout-demo.mjs",
     "test:api": "node tests/api.test.mjs",
     "test:presence": "node tests/presence-api.test.mjs",

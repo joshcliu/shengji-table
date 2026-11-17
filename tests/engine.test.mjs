@@ -522,6 +522,58 @@ test("bot overcalls use the dominant printed suit, including the level cards", (
   );
 });
 
+test("a long callable suit can preempt a short suit without a clear lead over second", () => {
+  const g = {
+    phase: "dealing",
+    trump: { rank: 2, suit: null },
+    bid: null,
+    trick: [],
+  };
+  const ranks = (s, ...rs) => rs.map((r) => card(s, r));
+  const hand = [
+    ...ranks("H", 2, 3, 4, 5, 6, 7),
+    ...ranks("S", 3, 4, 5, 6, 7),
+    ...ranks("D", 3, 4, 5),
+    card("C", 3),
+  ];
+  assert.deepEqual(botAction(g, hand, 0), {
+    type: "bid",
+    cards: [card("H", 2)],
+  }); // 6-5-3-1
+  assert.deepEqual(botAction(g, [...hand, card("C", 4)], 0), { type: "pass" }); // 6-5-3-2
+  assert.deepEqual(botAction(g, [...hand, card("S", 8)], 0), {
+    type: "bid",
+    cards: [card("H", 2)],
+  }); // tied longest
+  assert.deepEqual(
+    botAction(
+      g,
+      hand.map((c) =>
+        c === card("H", 2)
+          ? card("H", 9)
+          : c === card("D", 3)
+            ? card("D", 2)
+            : c,
+      ),
+      0,
+    ),
+    { type: "pass" },
+  );
+  const paired = [...hand.filter((c) => c !== card("H", 3)), card("H", 2, 1)];
+  const other = { seat: 1, strength: 1, suit: "S", cards: [card("S", 2)] };
+  assert.deepEqual(botAction({ ...g, bid: other }, paired, 0), {
+    type: "pass",
+  });
+  assert.deepEqual(
+    botAction(
+      { ...g, bid: { ...other, seat: 0, suit: "H", cards: [card("H", 2)] } },
+      paired,
+      0,
+    ),
+    { type: "bid", cards: pair("H", 2) },
+  );
+});
+
 test("simultaneous calls resolve in acceptance order; stronger calls still overcall", () => {
   const deck = Array.from({ length: 108 }, (_, i) => i);
   const wanted = [

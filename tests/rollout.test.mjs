@@ -1,9 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { card, generateSmallScenario } from "../lib/inference/scenarios.ts";
-import { evaluateRollout } from "../lib/inference/rollout.ts";
+import {
+  card,
+  generateSmallScenario,
+  seededRandom,
+} from "../lib/inference/scenarios.ts";
+import {
+  evaluateRollout,
+  evaluateSampledRollout,
+} from "../lib/inference/rollout.ts";
 import { rolloutPositions } from "../lib/inference/rollout-positions.ts";
 import {
+  enumerateConsistentDeals,
+  sampleConsistentDeals,
   EnumerationLimitError,
   InconsistentObservationError,
 } from "../lib/inference/exact.ts";
@@ -123,4 +132,58 @@ test("rollout policy plays every observer turn in a complete seeded runner hand"
   assert.ok(decisions >= 2);
   assert.deepEqual(result.observation.handSizes, [0, 0, 0, 0]);
   assert.equal(result.observation.history.length, decisions);
+});
+
+test("sampling respects pair evidence and reproduces exact physical-deal weights", () => {
+  const obs = rolloutPositions[2].observation;
+  const key = (deal) =>
+    deal.map((hand) => [...hand].sort((a, b) => a - b).join(",")).join("/");
+  const support = new Map(
+    [...enumerateConsistentDeals(obs, "suit-pair")].map((d) => [key(d), 0]),
+  );
+  const { deals, stats } = sampleConsistentDeals(
+    obs,
+    "suit-pair",
+    3800,
+    50000,
+    seededRandom(511),
+  );
+  for (const d of deals) {
+    const k = key(d);
+    assert(support.has(k));
+    support.set(k, support.get(k) + 1);
+  }
+  assert(stats.attempts > stats.accepted);
+  for (const count of support.values()) assert(Math.abs(count - 200) < 60);
+  const sampled = evaluateSampledRollout(obs, { samples: 512, seed: 234 });
+  const exact = evaluateRollout(obs);
+  assert.deepEqual(sampled.choice, exact.choice);
+  for (const [i, s] of sampled.scores.entries())
+    assert(
+      Math.abs(s.expectedTeamScore - exact.scores[i].expectedTeamScore) < 1.5,
+    );
+});
+
+test("sampling avoids the enumeration ceiling and reports a depleted attempt budget", () => {
+  const obs = {
+    deck: Array.from({ length: 28 }, (_, i) => i),
+    observer: 0,
+    hand: [0, 1, 2, 3, 4, 5, 6],
+    handSizes: [7, 7, 7, 7],
+    trump: { rank: 2, suit: "C" },
+    history: [],
+  };
+  assert.throws(() => evaluateRollout(obs), EnumerationLimitError);
+  const result = evaluateSampledRollout(obs, { samples: 4, maxAttempts: 4 });
+  assert.equal(result.sampledDeals, 4);
+  assert.equal(result.attempts, 4);
+  assert.throws(
+    () =>
+      evaluateSampledRollout(rolloutPositions[2].observation, {
+        samples: 32,
+        maxAttempts: 32,
+        seed: 1,
+      }),
+    /budget exhausted/,
+  );
 });
