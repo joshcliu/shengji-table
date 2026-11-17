@@ -1,0 +1,209 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  applyAction,
+  botAction,
+  effectiveSuit,
+  resolveThrow,
+  shape,
+  validateFollow,
+} from "../lib/game/engine.ts";
+import {
+  observeCardPlay,
+  prepareCardSampler,
+} from "../lib/inference/card-belief.ts";
+import {
+  cardPlayCandidates,
+  searchCardPlay,
+} from "../lib/inference/card-search.ts";
+import { seededRandom } from "../lib/inference/scenarios.ts";
+import {
+  replayPosition,
+  seededPosition,
+  startRound,
+} from "../scripts/card-play-demo.mjs";
+
+const canonical = (cards) => [...cards].sort((a, b) => a - b);
+const dealKey = (hands) => hands.map((h) => canonical(h).join(",")).join("/");
+function checkHistory(o, { hands, bottom }) {
+  const history = [...o.tricks.map((t) => t.plays), o.trick];
+  const initial = hands.map((h) => [...h]);
+  for (const p of history.flat()) initial[p.seat].push(...p.cards);
+  assert(initial.every((h) => h.length === 25));
+  assert.equal(bottom.length, 8);
+  assert.equal(new Set([...initial.flat(), ...bottom]).size, 108);
+  for (const { seat, cards } of o.calls)
+    for (const card of cards)
+      assert(
+        initial[seat].includes(card) ||
+          (seat === o.dealer && bottom.includes(card)),
+      );
+  for (const card of o.exposedKitty)
+    assert(initial[o.dealer].includes(card) || bottom.includes(card));
+  if (o.knownBottom)
+    assert.deepEqual(canonical(bottom), canonical(o.knownBottom));
+  for (const trick of history)
+    for (const [i, p] of trick.entries()) {
+      const h = initial[p.seat];
+      assert(p.cards.every((c) => h.includes(c)));
+      if (i) validateFollow(h, p.cards, trick[0].cards, o.trump);
+      else {
+        const attempt = o.failedThrows[p.cards[0]] ?? p.cards;
+        if (shape(attempt, o.trump) === "throw") {
+          assert(attempt.every((c) => h.includes(c)));
+          assert.deepEqual(
+            canonical(resolveThrow(attempt, initial, p.seat, o.trump)),
+            canonical(p.cards),
+          );
+        }
+      }
+      initial[p.seat] = h.filter((c) => !p.cards.includes(c));
+    }
+}
+
+test("sampled full deals replay all public obligations, including a reduced throw", () => {
+  const g = startRound(966);
+  const seat = g.turn;
+  const spades = g.hands[seat].filter((c) => effectiveSuit(c, g.trump) === "S");
+  let attempt;
+  for (const a of spades)
+    for (const b of spades)
+      if (
+        a !== b &&
+        shape([a, b], g.trump) === "throw" &&
+        resolveThrow([a, b], g.hands, seat, g.trump).length === 1
+      )
+        attempt = [a, b];
+  assert(attempt);
+  applyAction(g, seat, { type: "play", cards: attempt }, 0);
+  assert(g.events.some((e) => e.type === "failed-throw"));
+  const rng = seededRandom(44);
+  for (const game of [
+    g,
+    seededPosition(966, 1),
+    seededPosition(966, 17),
+    seededPosition(966, 46),
+  ]) {
+    const o = observeCardPlay(game),
+      draw = prepareCardSampler(o);
+    let accepted = 0;
+    for (let i = 0; i < 1000 && accepted < 24; i++) {
+      const world = draw(rng);
+      if (world) {
+        checkHistory(o, world);
+        accepted++;
+      }
+    }
+    assert.equal(accepted, 24);
+  }
+});
+
+test("a hidden-hand or bottom change cannot change a nondealer's decision", () => {
+  const g = seededPosition(966, 46),
+    o = observeCardPlay(g);
+  assert.notEqual(o.turn, o.dealer);
+  const secret = g.hands[o.dealer][0];
+  g.hands[o.dealer][0] = g.kitty[0];
+  g.kitty[0] = secret;
+  g.initialHands = [];
+  g.originalKitty = [];
+  g.events.find((e) => e.type === "bury").cards = [...g.kitty];
+  const other = observeCardPlay(g);
+  assert.deepEqual(o, other);
+  assert.equal(o.knownBottom, null);
+  const before = structuredClone(o);
+  assert.deepEqual(
+    searchCardPlay(o, { samples: 8 }),
+    searchCardPlay(other, { samples: 8 }),
+  );
+  assert.deepEqual(o, before);
+});
+
+test("endgame samples match enumeration and full-engine move values including the bottom", () => {
+  const g = seededPosition(965, 64),
+    o = observeCardPlay(g);
+  assert.equal(o.turn, o.dealer);
+  assert.deepEqual(o.sizes, [2, 2, 2, 2]);
+  const hidden = [0, 1, 2, 3].filter((seat) => seat !== o.turn);
+  // Only the set of six unseen cards is used to enumerate the 90 possible assignments.
+  const unseen = hidden.flatMap((s) => g.hands[s]);
+  const deals = [];
+  function enumerate(i, hands) {
+    if (i === unseen.length) {
+      const world = { hands, bottom: o.knownBottom };
+      try {
+        checkHistory(o, world);
+      } catch {
+        return;
+      }
+      deals.push(hands.map((h) => canonical(h)));
+      return;
+    }
+    for (const seat of hidden)
+      if (hands[seat].length < 2) {
+        hands[seat].push(unseen[i]);
+        enumerate(i + 1, hands);
+        hands[seat].pop();
+      }
+  }
+  const initial = [[], [], [], []];
+  initial[o.turn] = [...o.hand];
+  enumerate(0, initial);
+  assert(deals.length > 1);
+  const draw = prepareCardSampler(o),
+    rng = seededRandom(4321);
+  const counts = new Map(deals.map((d) => [dealKey(d), 0]));
+  for (let i = 0; i < 5000; i++) {
+    const key = dealKey(draw(rng).hands);
+    assert(counts.has(key));
+    counts.set(key, counts.get(key) + 1);
+  }
+  const expected = 5000 / deals.length;
+  for (const n of counts.values())
+    assert(Math.abs(n - expected) < 5 * Math.sqrt(expected));
+  const result = searchCardPlay(o, { samples: 1024 });
+  assert(result.exhaustive);
+  for (const row of result.scores) {
+    let total = 0;
+    for (const hands of deals) {
+      const game = structuredClone(g);
+      game.hands = structuredClone(hands);
+      applyAction(game, game.turn, { type: "play", cards: row.cards }, 0);
+      while (game.phase === "play")
+        applyAction(
+          game,
+          game.turn,
+          botAction(game, game.hands[game.turn], game.turn),
+          0,
+        );
+      total += game.result.points;
+    }
+    assert(Math.abs(row.expectedAttackingPoints - total / deals.length) < 2);
+  }
+});
+
+test("opening and mid-trick decisions work on a two-deck replay prefix", () => {
+  const g = startRound(966);
+  const atStart = observeCardPlay(g);
+  const opening = searchCardPlay(atStart, { samples: 2 });
+  assert(!opening.exhaustive);
+  assert(
+    opening.scores.some((row) => shape(row.cards, atStart.trump) === "tractor"),
+  );
+  assert(
+    opening.scores.some((row) => shape(row.cards, atStart.trump) === "throw"),
+  );
+  while (g.phase === "play")
+    applyAction(g, g.turn, botAction(g, g.hands[g.turn], g.turn), g.nextAt);
+  const recovered = replayPosition(
+    { format: "shengji-table-replay", game: g },
+    46,
+  );
+  const original = seededPosition(966, 46);
+  assert.deepEqual(observeCardPlay(recovered), observeCardPlay(original));
+  const o = observeCardPlay(recovered),
+    { moves, exhaustive } = cardPlayCandidates(o, 32);
+  assert(exhaustive);
+  for (const cards of moves)
+    validateFollow(o.hand, cards, o.trick[0].cards, o.trump);
+});

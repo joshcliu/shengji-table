@@ -20,7 +20,7 @@ Read [RULES.md](RULES.md) before playing. This is a full-deck variant, with live
 ## Structure
 
 - `lib/game/engine.ts`: deterministic cards, declarations, follow validation, tricks, scoring, levels, and bot policy. No UI or database dependency.
-- `lib/inference/`: exact frequency, suit-only, and suit-plus-pair hidden-hand models, with reduced-hand scenario generation. See [research/README.md](research/README.md) for assumptions, API, and evaluation. The [sampling and search experiments](research/SEARCH.md) compare move values against exact results and bot flipping policies across complete matches.
+- `lib/inference/`: exact frequency, suit-only, and suit-plus-pair hidden-hand models, with reduced-hand scenario generation. See [research/README.md](research/README.md) for assumptions, API, and evaluation. The [sampling and search experiments](research/SEARCH.md) include a full-rule card-play runner. Use `npm run research:play -- 966 46 256` to inspect a trick decision.
 - `lib/game/room.ts`: seats, leader permissions, state transitions, redacted player/spectator projections, replay export.
 - `lib/rooms-server.ts`, `app/api/table/`, and `app/api/rooms/`: D1 persistence and optimistic concurrency. Every mutation includes the last observed version; conflicting moves return 409.
 - `app/page.tsx`, `app/globals.css`: responsive React shared table, reconnect, turn controls, trick history, and downloads.
@@ -64,7 +64,7 @@ During a trick, the strongest cards have a gold outline and one **Currently Winn
 
 1. Review the chosen rule profile with experienced players and add fixtures for their edge cases.
 2. Add an unassisted experiment mode with explicit player consent and condition metadata.
-3. Extend the exact reduced-hand inference reference to a scalable sampler and a full-game observation adapter; never hand initial hidden deals to agents.
+3. Evaluate the full-rule card-play search on held-out deals and compare the effect of suit and pair evidence on move quality.
 4. Add a bot-provider interface for Python inference and LLM selection, then compare on matched deals.
 
 AI assistance was used to implement this initial application and tests. Project authors should review the engine and document their use as required by the course. This README is engineering documentation, not a submitted project writeup.

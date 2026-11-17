@@ -422,6 +422,40 @@ export type GameAction = {
   type: "bid" | "pass" | "bury" | "play";
   cards?: number[];
 };
+export function throwComponents(cards: number[], trump: Trump) {
+  const paired = pairs(cards);
+  const inPair = new Set(paired.flat());
+  return [
+    ...paired,
+    ...cards.filter((c) => !inPair.has(c)).map((c) => [c]),
+  ].sort(
+    (a, b) =>
+      a.length - b.length || strength(a[0], trump) - strength(b[0], trump),
+  );
+}
+
+/** Resolve an attempted mixed throw against the four hands at the time of the lead. */
+export function resolveThrow(
+  cards: number[],
+  hands: number[][],
+  seat: number,
+  trump: Trump,
+) {
+  return (
+    throwComponents(cards, trump).find((unit) =>
+      hands.some(
+        (hand, s) =>
+          s !== seat &&
+          (unit.length === 2 ? pairs(hand).map((p) => p[0]) : hand).some(
+            (c) =>
+              effectiveSuit(c, trump) === effectiveSuit(unit[0], trump) &&
+              strength(c, trump) > strength(unit[0], trump),
+          ),
+      ),
+    ) ?? cards
+  );
+}
+
 export function applyAction(
   g: Game,
   seat: number,
@@ -503,30 +537,8 @@ export function applyAction(
         "A lead must be entirely one effective suit.",
       );
       if (shape(actual, g.trump) === "throw") {
-        const pp = pairs(actual),
-          paired = new Set(pp.flat()),
-          units = [
-            ...pp,
-            ...actual.filter((c) => !paired.has(c)).map((c) => [c]),
-          ];
-        const beatable = units.filter((unit) =>
-          g.hands.some(
-            (hand, s) =>
-              s !== seat &&
-              (unit.length === 2 ? pairs(hand).map((p) => p[0]) : hand).some(
-                (c) =>
-                  effectiveSuit(c, g.trump) ===
-                    effectiveSuit(unit[0], g.trump) &&
-                  strength(c, g.trump) > strength(unit[0], g.trump),
-              ),
-          ),
-        );
-        if (beatable.length) {
-          actual = beatable.sort(
-            (a, b) =>
-              a.length - b.length ||
-              strength(a[0], g.trump) - strength(b[0], g.trump),
-          )[0];
+        actual = resolveThrow(cards, g.hands, seat, g.trump);
+        if (actual.length < cards.length) {
           log(
             g,
             "failed-throw",
