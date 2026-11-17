@@ -40,6 +40,31 @@ In the complete-round run above, search made 712 decisions with a choice of play
 
 Regression checks compare sampled deals and move values against exhaustive enumeration in a two-card full-rule endgame. Separate cases replay public pair and throw obligations and verify that changing concealed server cards leaves the acting seat's input and decision unchanged.
 
+## Win rate by samples per move
+
+The card-play search partnership played the heuristic on 128 fresh level-2 opening deals. Each deal was played twice per budget, with the partnerships swapped, for 1,280 full rounds. Across all five budgets the bots started with the same hands, trump and buried bottom for each deal. Only the number of sampled hidden deals per card-play decision varied.
+
+| Samples per move | Search round wins | Win rate | 95% interval | Mean net levels per round |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 119/256 | 46.5% | 40.6–52.3% | −0.082 |
+| 4 | 129/256 | 50.4% | 44.5–55.9% | +0.023 |
+| 12 | 169/256 | 66.0% | 61.7–70.7% | +0.297 |
+| 32 | 175/256 | 68.4% | 63.3–73.4% | +0.371 |
+| 64 | 191/256 | 74.6% | 69.5–79.3% | +0.477 |
+
+![Search win rates by sampling budget, with 95% intervals](results/card-play-sample-sweep.png)
+
+Going from 4 to 12 samples produced the largest observed step, +15.6 percentage points (paired 95% interval +9.8 to +21.5). The step from 12 to 32 was +2.3 points (−3.1 to +7.8). Using 64 instead of 32 produced 16 additional wins, +6.25 points (+0.4 to +11.7). Across 12 to 64 the gain was +8.6 points (+2.7 to +14.1). Intervals use 10,000 paired bootstrap replicates of whole deals, keeping both seat assignments and all budgets together. Each interval covers its individual comparison.
+
+The runner used experiment IDs 590000–590127, deterministically mapped to distinct deck seeds, and the existing per-turn search seed and move generator. Candidates share sampled deals within a decision. The candidate budget, heuristic continuation, and objective of expected net levels were fixed. All decisions completed their requested samples. This experiment measures opening-round wins against the current heuristic.
+
+[Per-deal results and deck seeds](results/card-play-sample-sweep.csv). To reproduce the sweep and summarize its CSV, run the following from the project root. Plotting also accepts `--plot path.png` with Matplotlib installed.
+
+```sh
+node --experimental-strip-types scripts/card-play-sweep.mjs 128 590000 1,4,12,32,64 8 > sweep.csv
+python3 scripts/summarize-card-play-sweep.py sweep.csv
+```
+
 ## Next research comparison
 
 Use matched post-bury deals, swap partnerships, and measure round wins, net levels and decision time as the sample budget increases. Draw the comparison deals separately from any cases used to choose parameters. Comparing the same move search under weaker and stronger beliefs isolates what suit and pair inference contribute. An LLM policy could receive the same legal candidates and public belief summary for a matched comparison. For deeper planning, information-set Monte Carlo tree search can build on the same observation and sampler. [Information Set Monte Carlo Tree Search](https://eprints.whiterose.ac.uk/id/eprint/75048/1/CowlingPowleyWhitehouse2012.pdf)
