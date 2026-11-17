@@ -7,6 +7,8 @@ import {
   face,
   effectiveSuit,
   RULES_VERSION,
+  resolveThrow,
+  shape,
   strength,
 } from "../game/engine.ts";
 import type { Game } from "../game/engine.ts";
@@ -86,7 +88,8 @@ function playOut(
     turn: o.turn,
     levels: [...o.levels],
     trump: o.trump,
-    hands: hands.map((h) => [...h].sort((a, b) => a - b)),
+    // The engine replaces a played hand with its remaining cards.
+    hands: [...hands],
     initialHands: [],
     kitty: bottom,
     originalKitty: [],
@@ -141,6 +144,11 @@ export function searchCardPlay(
     random = seededRandom(seed);
   const team = o.turn % 2,
     attacking = team !== o.dealer % 2;
+  const throws = new Set(
+    moves.filter(
+      (cards) => !o.trick.length && shape(cards, o.trump) === "throw",
+    ),
+  );
   let accepted = 0,
     attempts = 0;
   while (accepted < samples && attempts < maxAttempts) {
@@ -148,8 +156,20 @@ export function searchCardPlay(
     const world = draw(random);
     if (!world) continue;
     accepted++;
+    for (const hand of world.hands) hand.sort((a, b) => a - b);
+    // Several failed throws can reduce to the same lead in this deal. Their
+    // continuation policies see the same hands and trick and score identically.
+    const results = new Map<string, NonNullable<Game["result"]>>();
     for (const row of rows) {
-      const r = playOut(o, world.hands, world.bottom, row.cards);
+      const cards = throws.has(row.cards)
+        ? resolveThrow(row.cards, world.hands, o.turn, o.trump)
+        : row.cards;
+      const key = cards.join(",");
+      let r = results.get(key);
+      if (!r) {
+        r = playOut(o, world.hands, world.bottom, cards);
+        results.set(key, r);
+      }
       const won = r.winner === team;
       row.expectedNetLevels += won ? r.advance : -r.advance;
       row.roundWinProbability += Number(won);

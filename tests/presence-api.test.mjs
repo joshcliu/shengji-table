@@ -79,11 +79,8 @@ try {
     1,
   );
   assert.equal(v.game.kitty.length, 0, "other players cannot see the bottom");
-  assert.equal(
-    v.leaderSeat,
-    0,
-    "disconnection does not surrender leadership or seat",
-  );
+  const successor = v.leaderSeat;
+  assert([1, 2, 3].includes(successor));
   const reservedVersion = v.version;
   // Reconnect using the same capability: no join, no new deal, no replacement seat.
   activeKeys = [...keys];
@@ -94,6 +91,8 @@ try {
   assert.equal(v.seats[0].disconnected, false);
   assert.equal(v.seats[0].botControlled, false);
   v = await call(path, keys[0], { type: "tick", version: v.version });
+  assert.equal(v.leaderSeat, successor);
+  assert.equal(v.host, false);
   assert.equal(v.game.id, id);
   assert.equal(v.game.turn, 0);
   assert.equal(v.game.hand.length, 25);
@@ -125,7 +124,12 @@ try {
     v.seats.map((s) => s.name),
     seats,
   );
-  // Clear the waiting table after two players (including its leader) disconnect.
+  // Give seat zero leadership again to exercise a second handoff in the lobby.
+  v = await call(path, keys[successor], {
+    type: "transfer-leader",
+    seat: 0,
+    version: v.version,
+  });
   activeKeys = keys.slice(1, 3);
   const cleanupDeadline = Date.now() + 22000;
   do {
@@ -136,10 +140,13 @@ try {
       "waiting-table disconnect detection timed out",
     );
   } while (!v.seats[0].disconnected || !v.seats[3].disconnected);
+  assert(v.needsPresenceSync);
+  v = await call(path, keys[1], { type: "tick", version: v.version });
+  const lobbyLeader = v.leaderSeat;
+  assert([1, 2].includes(lobbyLeader));
   v = await call(path, keys[1], { type: "reset", version: v.version });
   assert.equal(v.game, null);
-  assert.equal(v.host, true);
-  assert.equal(v.leaderSeat, 1);
+  assert.equal(v.leaderSeat, lobbyLeader);
   assert.deepEqual(
     v.seats.map((s) => s.kind),
     ["v1", "human", "human", "v1"],
@@ -169,7 +176,7 @@ try {
       checks: [
         "heartbeats do not change game version",
         "15-second disconnect detection",
-        "reserved seat and leader",
+        "reserved seat and connected successor in play and the lobby",
         "bot buries for absent dealer",
         "same-seat reconnect and fresh turn timer",
         "hidden cards stay private",

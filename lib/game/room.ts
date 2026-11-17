@@ -73,6 +73,20 @@ function botControlled(player: Seat | null, presence: Presence, now: number) {
     (player.kind !== "human" || isDisconnected(player, presence, now))
   );
 }
+function connectedHumanKeys(room: Room, presence: Presence, now: number) {
+  return room.seats.flatMap((player) =>
+    player?.kind === "human" &&
+    player.key &&
+    !isDisconnected(player, presence, now)
+      ? [player.key]
+      : [],
+  );
+}
+function needsLeaderChange(room: Room, connected: string[]) {
+  return room.hostKey
+    ? !connected.includes(room.hostKey)
+    : connected.length > 0;
+}
 function presenceChanged(room: Room, presence: Presence, now: number) {
   return room.seats.some(
     (player) =>
@@ -233,6 +247,22 @@ export function updateRoom(
   now = Date.now(),
   presence: Presence = {},
 ) {
+  applyRoomAction(room, key, action, now, presence);
+  const connected = connectedHumanKeys(room, presence, now);
+  if (needsLeaderChange(room, connected)) {
+    room.hostKey = connected.length
+      ? connected[Math.floor(Math.random() * connected.length)]
+      : "";
+  }
+}
+
+function applyRoomAction(
+  room: Room,
+  key: string,
+  action: RoomAction,
+  now: number,
+  presence: Presence,
+) {
   const seat = seatFor(room, key),
     host = key === room.hostKey;
   if (action.type === "join") {
@@ -264,7 +294,6 @@ export function updateRoom(
         at: now,
         detail: `${room.seats[at]!.name} joined, replacing ${previous?.name ?? "an empty seat"}.`,
       });
-    if (!room.hostKey) room.hostKey = key;
     return;
   }
   if (seat < 0) throw new Error("Join this table before playing.");
@@ -358,6 +387,8 @@ export function updateRoom(
     const player = room.seats[target];
     if (player?.kind !== "human" || !player.key)
       throw new Error("Leadership can only be passed to another human player.");
+    if (isDisconnected(player, presence, now))
+      throw new Error("Choose a player who is connected.");
     room.hostKey = player.key;
     return;
   }
@@ -405,10 +436,6 @@ export function updateRoom(
         at: now,
         detail: `${name} left; ${room.seats[seat]!.name} took over as a bot.`,
       });
-    if (host) {
-      const next = room.seats.find((s) => s?.kind === "human");
-      room.hostKey = next?.key || "";
-    }
     return;
   }
   if (action.type === "reset" || action.type === "restart") {
@@ -421,8 +448,6 @@ export function updateRoom(
         ? defaultBot(index, room.botStyle)
         : player,
     );
-    // The reset requester is connected; hand them leadership if its holder was cleared.
-    if (seatFor(room, room.hostKey) < 0) room.hostKey = key;
     fillBotSeats(room);
     clearReadiness(room);
     // A restart also returns to the lobby: it must not bypass ready-up or leader-only start.
@@ -550,7 +575,9 @@ export function viewRoom(
     code: room.code,
     botStyle: room.botStyle ?? DEFAULT_BOT,
     version,
-    needsPresenceSync: presenceChanged(room, presence, now),
+    needsPresenceSync:
+      presenceChanged(room, presence, now) ||
+      needsLeaderChange(room, connectedHumanKeys(room, presence, now)),
     you: seat,
     host: seat >= 0 && room.hostKey === key,
     leaderSeat: seatFor(room, room.hostKey),
@@ -639,6 +666,7 @@ export function viewRoom(
             (deadline !== null && now >= deadline) ||
             presenceChanged(room, presence, now) ||
             (g.phase !== "complete" &&
+              now >= g.nextAt &&
               botControlled(room.seats[g.turn], presence, now)),
         }
       : null,

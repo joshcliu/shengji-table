@@ -217,18 +217,18 @@ function Rules({ close }: { close: () => void }) {
             gives you control again. Autoplay makes a legal move for your own
             seat; it never reveals another hand. Leaving returns your seat to a
             bot. The first human to join is the room leader. Only the leader can
-            start games, and they can pass leadership to another player. Every
-            human, including the leader, must click Ready before a new game.
-            Between rounds of that game, the leader can start the next round
-            without another ready-up. Bots are always ready. Seat changes clear
-            everyone's ready status. Any seated player can reset the game,
+            start games, and they can pass leadership to another connected
+            player. If the leader disconnects, a random connected player becomes
+            leader. Every human, including the leader, must click Ready before a
+            new game. Between rounds of that game, the leader can start the next
+            round without another ready-up. Bots are always ready. Seat changes
+            clear everyone's ready status. Any seated player can reset the game,
             keeping connected players and saved rounds, replacing disconnected
             players with bots, and returning to the waiting table to ready up
-            again at level 2. If the leader was disconnected, the player who
-            reset becomes leader. Reset also works on the waiting table. Each
-            human gets five minutes to bury the bottom and one minute per card
-            play. At expiry, the timer makes one legal move automatically. Each
-            new turn receives its full time allowance.
+            again at level 2. Reset also works on the waiting table. Each human
+            gets five minutes to bury the bottom and one minute per card play.
+            At expiry, the timer makes one legal move automatically. Each new
+            turn receives its full time allowance.
           </dd>
           <dt>Saved games</dt>
           <dd>
@@ -541,6 +541,12 @@ export default function Home() {
       (liveCalling || g.turn === you) &&
       g.phase !== "complete";
   const canBury = !!g && g.phase === "bury" && you === g.dealer && myTurn;
+  const leadershipTargets =
+    room?.seats.flatMap((player, seat) =>
+      player?.kind === "human" && !player.disconnected && seat !== you
+        ? [{ name: player.name, seat }]
+        : [],
+    ) ?? [];
   const teamNames = [0, 1].map((team) =>
     [team, team + 2]
       .map((seat) => room?.seats[seat]?.name || "Open seat")
@@ -717,47 +723,44 @@ export default function Home() {
                     {room.host ? " (you)" : ""}
                   </strong>
                 </p>
-                {room.host &&
-                  room.seats.some(
-                    (player, seat) => player?.kind === "human" && seat !== you,
-                  ) && (
-                    <>
-                      <label htmlFor="leader-target">Pass leadership to</label>
-                      <div className="leader-transfer">
-                        <select
-                          id="leader-target"
-                          value={leaderTarget}
-                          disabled={busy}
-                          onChange={(e) => setLeaderTarget(e.target.value)}
-                        >
-                          <option value="">Choose a player</option>
-                          {room.seats.map((player, seat) =>
-                            player?.kind === "human" && seat !== you ? (
-                              <option key={seat} value={seat}>
-                                {player.name}
-                              </option>
-                            ) : null,
-                          )}
-                        </select>
-                        <button
-                          className="secondary"
-                          disabled={
-                            busy ||
-                            leaderTarget === "" ||
-                            room.seats[Number(leaderTarget)]?.kind !== "human"
-                          }
-                          onClick={() =>
-                            act({
-                              type: "transfer-leader",
-                              seat: Number(leaderTarget),
-                            })
-                          }
-                        >
-                          Pass leadership
-                        </button>
-                      </div>
-                    </>
-                  )}
+                {room.host && leadershipTargets.length > 0 && (
+                  <>
+                    <label htmlFor="leader-target">Pass leadership to</label>
+                    <div className="leader-transfer">
+                      <select
+                        id="leader-target"
+                        value={leaderTarget}
+                        disabled={busy}
+                        onChange={(e) => setLeaderTarget(e.target.value)}
+                      >
+                        <option value="">Choose a player</option>
+                        {leadershipTargets.map(({ name, seat }) => (
+                          <option key={seat} value={seat}>
+                            {name}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        className="secondary"
+                        disabled={
+                          busy ||
+                          leaderTarget === "" ||
+                          !leadershipTargets.some(
+                            ({ seat }) => String(seat) === leaderTarget,
+                          )
+                        }
+                        onClick={() =>
+                          act({
+                            type: "transfer-leader",
+                            seat: Number(leaderTarget),
+                          })
+                        }
+                      >
+                        Pass leadership
+                      </button>
+                    </div>
+                  </>
+                )}
               </section>
               <section
                 className="leader-panel bot-setting"

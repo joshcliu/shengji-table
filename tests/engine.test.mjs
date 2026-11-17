@@ -1330,12 +1330,14 @@ test("disconnect grace reserves the human seat and lets a bot bury before the fi
   assert.equal(g.phase, "play");
   assert.equal(g.hands[0].length, 25);
   assert.equal(room.seats[0].key, "host");
-  assert.equal(room.hostKey, "host");
+  const successor = room.hostKey;
+  assert(["player1", "player2", "player3"].includes(successor));
   assert.equal(g.events.filter((e) => e.type === "disconnected").length, 1);
   assert.equal(g.events.filter((e) => e.type === "timeout").length, 0);
   const hand = [...g.hands[0]];
   presence.host = 46000;
   updateRoom(room, "host", { type: "tick" }, 46000, presence);
+  assert.equal(room.hostKey, successor);
   assert.equal(room.seats[0].botCover, false);
   assert.deepEqual(g.hands[0], hand);
   assert.equal(turnDeadline(g), 46000 + TURN_LIMIT_MS);
@@ -1386,9 +1388,9 @@ test("reset and restart clear disconnected humans, preserve connected seats, and
       room.seats.map((s) => s.key),
       [null, "player1", "player2", null],
     );
-    assert.equal(room.hostKey, "player1");
+    assert(["player1", "player2"].includes(room.hostKey));
     assert.equal(viewRoom(room, "host", 0, 20000, presence).you, -1);
-    assert.equal(viewRoom(room, "player1", 0, 20000, presence).host, true);
+    assert.equal(viewRoom(room, room.hostKey, 0, 20000, presence).host, true);
     assert.equal(viewRoom(room, "player1", 0, 20000, presence).allReady, false);
     updateRoom(
       room,
@@ -1402,6 +1404,49 @@ test("reset and restart clear disconnected humans, preserve connected seats, and
       /Join/,
     );
   }
+});
+
+test("lobby leadership is drawn from connected humans, even for an already covered offline leader", (t) => {
+  const room = createRoom("ABCDEFGH", "Joshua", "host");
+  for (const [seat, key] of [
+    [1, "first"],
+    [3, "second"],
+  ])
+    updateRoom(room, key, { type: "join", name: key, seat });
+  room.seats[0].botCover = true;
+  const presence = { host: 0, first: 15000, second: 15000 };
+  const random = t.mock.method(Math, "random", () => 0);
+  for (const [draw, expected] of [
+    [0, "first"],
+    [0.999, "second"],
+  ]) {
+    const table = structuredClone(room);
+    random.mock.mockImplementation(() => draw);
+    assert(viewRoom(table, "first", 0, 15000, presence).needsPresenceSync);
+    updateRoom(table, "first", { type: "tick" }, 15000, presence);
+    assert.equal(table.hostKey, expected);
+    assert.equal(table.seats[0].key, "host");
+    assert(!viewRoom(table, "first", 1, 15000, presence).needsPresenceSync);
+    assert.throws(
+      () =>
+        updateRoom(
+          table,
+          expected,
+          { type: "transfer-leader", seat: 0 },
+          15000,
+          presence,
+        ),
+      /connected/,
+    );
+  }
+  // Once the last connected leader leaves, an offline human's seat is still reserved.
+  const alone = { host: 0, first: 15000, second: 0 };
+  updateRoom(room, "first", { type: "tick" }, 15000, alone);
+  updateRoom(room, "first", { type: "leave" }, 15000, alone);
+  assert.equal(room.hostKey, "");
+  alone.second = 16000;
+  updateRoom(room, "second", { type: "tick" }, 16000, alone);
+  assert.equal(room.hostKey, "second");
 });
 
 test("waiting-table reset clears offline seats and pending swaps but uses fresh presence", () => {

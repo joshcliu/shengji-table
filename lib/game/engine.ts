@@ -109,10 +109,11 @@ export function cardName(card: number) {
     : rankName(rank(card));
 }
 export function points(cards: number[]) {
-  return cards.reduce(
-    (n, c) => n + (rank(c) === 5 ? 5 : [10, 13].includes(rank(c)) ? 10 : 0),
-    0,
-  );
+  return cards.reduce((sum, c) => sum + cardPoints(c), 0);
+}
+function cardPoints(card: number) {
+  const r = rank(card);
+  return r === 5 ? 5 : r === 10 || r === 13 ? 10 : 0;
 }
 export function effectiveSuit(c: number, t: Trump): string {
   return suit(c) === null || rank(c) === t.rank || suit(c) === t.suit
@@ -138,9 +139,14 @@ export function sorted(cards: number[], t: Trump) {
   });
 }
 export function pairs(cards: number[]): number[][] {
+  if (cards.length < 2) return [];
   const groups = new Map<number, number[]>();
-  for (const c of cards)
-    groups.set(face(c), [...(groups.get(face(c)) || []), c]);
+  for (const c of cards) {
+    const f = face(c);
+    const group = groups.get(f);
+    if (group) group.push(c);
+    else groups.set(f, [c]);
+  }
   return [...groups.values()].filter((g) => g.length === 2);
 }
 export function isTractor(cards: number[], t: Trump) {
@@ -277,20 +283,26 @@ function high(cards: number[], lead: number[], t: Trump) {
       : cards.map((c) => strength(c, t))),
   );
 }
-export function winner(plays: Play[], t: Trump) {
+function beats(cards: number[], best: number[], lead: number[], t: Trump) {
+  const suit = effectiveSuit(cards[0], t);
+  const winningSuit = effectiveSuit(best[0], t);
+  if (suit !== winningSuit && suit !== "T") return false;
+  if (lead.length === 1 && cards.length === 1 && best.length === 1)
+    return suit !== winningSuit || strength(cards[0], t) > strength(best[0], t);
+  return (
+    qualifies(cards, lead, t) &&
+    (suit !== winningSuit || high(cards, lead, t) > high(best, lead, t))
+  );
+}
+function winningPlay(plays: Play[], t: Trump) {
   const lead = plays[0].cards;
   let best = plays[0];
-  for (const p of plays.slice(1)) {
-    if (!qualifies(p.cards, lead, t)) continue;
-    const ps = effectiveSuit(p.cards[0], t),
-      bs = effectiveSuit(best.cards[0], t);
-    if (
-      (ps === "T" && bs !== "T") ||
-      (ps === bs && high(p.cards, lead, t) > high(best.cards, lead, t))
-    )
-      best = p;
-  }
-  return best.seat;
+  for (let i = 1; i < plays.length; i++)
+    if (beats(plays[i].cards, best.cards, lead, t)) best = plays[i];
+  return best;
+}
+export function winner(plays: Play[], t: Trump) {
+  return winningPlay(plays, t).seat;
 }
 export function bidOptions(
   hand: number[],
@@ -626,6 +638,7 @@ export function candidatePlays(
   trick: Play[],
   t: Trump,
 ): number[][] {
+  if (!hand.length) return [];
   if (!trick.length) {
     const out = hand.map((c) => [c]);
     for (const s of [...SUITS, "T"]) {
@@ -640,11 +653,38 @@ export function candidatePlays(
     follow = sorted(
       hand.filter((c) => effectiveSuit(c, t) === ls),
       t,
-    ),
-    others = sorted(
-      hand.filter((c) => effectiveSuit(c, t) !== ls),
-      t,
     );
+  if (n === 1) {
+    // Preserve the heuristic's four tie-breaking preferences in candidate order.
+    const pool = follow.length ? follow : sorted(hand, t);
+    let low = pool[0],
+      high = low,
+      cheap = low,
+      valuable = low;
+    for (const card of pool) {
+      const power = strength(card, t),
+        value = cardPoints(card);
+      if (power < strength(low, t)) low = card;
+      if (power > strength(high, t)) high = card;
+      if ((value - cardPoints(cheap) || power - strength(cheap, t)) < 0)
+        cheap = card;
+      if ((value - cardPoints(valuable) || power - strength(valuable, t)) > 0)
+        valuable = card;
+    }
+    return [
+      ...new Set([
+        low,
+        high,
+        cheap,
+        valuable,
+        ...(follow.length ? follow : hand),
+      ]),
+    ].map((c) => [c]);
+  }
+  const others = sorted(
+    hand.filter((c) => effectiveSuit(c, t) !== ls),
+    t,
+  );
   const out: number[][] = [];
   const add = (c: number[]) => {
     try {
@@ -682,7 +722,6 @@ export function candidatePlays(
         .slice(0, n - pp.length),
     ]);
   }
-  if (n === 1) for (const c of follow.length ? follow : hand) add([c]);
   if (n === 2) for (const p of pairs(follow.length ? follow : hand)) add(p);
   if (shape(lead, t) === "tractor")
     for (const s of [ls, "T"])
@@ -765,25 +804,39 @@ export function chooseHeuristicPlay(
   trump: Trump,
   seat: number,
 ): number[] {
-  const partnerWinning =
-    trick.length > 0 && winner(trick, trump) % 2 === seat % 2;
-  const cost = (cards: number[]) =>
-    cards.reduce(
+  const incumbent = trick.length ? winningPlay(trick, trump) : null;
+  const partnerWinning = incumbent !== null && incumbent.seat % 2 === seat % 2;
+  // Rank each option once. Following a trick only requires comparing with the
+  // current winner; the earlier plays cannot become winners again.
+  let best = options[0],
+    bestPriority = -Infinity,
+    bestPoints = -Infinity,
+    bestCost = Infinity;
+  for (const cards of options) {
+    const priority = incumbent
+      ? Number(
+          partnerWinning ||
+            beats(cards, incumbent.cards, trick[0].cards, trump),
+        )
+      : cards.length;
+    const pointValue = incumbent
+      ? points(cards) * (partnerWinning ? 1 : -1)
+      : 0;
+    const cost = cards.reduce(
       (n, c) =>
         n + strength(c, trump) + (effectiveSuit(c, trump) === "T" ? 18 : 0),
       0,
     );
-  const ordered = [...options].sort((a, b) => {
-    if (!trick.length) return b.length - a.length || cost(a) - cost(b);
-    const aw = winner([...trick, { seat, cards: a }], trump) % 2 === seat % 2,
-      bw = winner([...trick, { seat, cards: b }], trump) % 2 === seat % 2;
-    return (
-      Number(bw) - Number(aw) ||
-      (partnerWinning ? points(b) - points(a) : points(a) - points(b)) ||
-      cost(a) - cost(b)
-    );
-  });
-  return ordered[0];
+    const improvement =
+      priority - bestPriority || pointValue - bestPoints || bestCost - cost;
+    if (improvement > 0) {
+      best = cards;
+      bestPriority = priority;
+      bestPoints = pointValue;
+      bestCost = cost;
+    }
+  }
+  return best;
 }
 export function shuffledDeck(random = Math.random) {
   const deck = Array.from({ length: 108 }, (_, i) => i);
