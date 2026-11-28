@@ -272,8 +272,8 @@ function Rules({ close }: { close: () => void }) {
           [
             t("Timers, resets and saved games", "限时、重置与牌局记录"),
             t(
-              "You have five minutes to bury and one minute per play. On timeout the bot makes one move. Turn on autoplay for continuous help. Any seated player can reset to level 2. Connected players stay seated, disconnected seats return to bots, and finished rounds are kept. Seated players can export completed deals, moves, timestamps and bottom cards as JSON. Spectators see public cards only.",
-              "扣底限时五分钟，每次出牌限时一分钟。超时后机器人代操作一次；开启托管则会持续代打。任何入座玩家都能重置，从 2 重新开始。在线玩家保留座位，掉线座位交还机器人，已完成的牌局会保留。入座玩家可导出记录，包括发牌、出牌、时间和底牌。旁观者只能看到已公开的牌。",
+              "You have five minutes to bury and one minute per play. On timeout the bot makes one move. Turn on autoplay for continuous help. Any seated player can reset to level 2. Connected players stay seated, disconnected seats return to bots, and finished rounds are kept. Seated players can export completed games. The research dataset includes finished and reset human rounds, with deals, moves, player IDs and automatic play marked. Spectators see public cards only.",
+              "扣底限时五分钟，每次出牌限时一分钟。超时后机器人代操作一次；开启托管则会持续代打。任何入座玩家都能重置，从 2 重新开始。在线玩家保留座位，掉线座位交还机器人，已完成的牌局会保留。入座玩家可导出已完成的牌局。真人牌局数据集收录已结束或重置的牌局，含发牌、操作和玩家编号，并标记自动代打。旁观者只能看到已公开的牌。",
             ),
           ],
         ].map(([title, body]) => (
@@ -344,6 +344,7 @@ function Table({
     [updating, setUpdating] = useState(false);
   const key = useRef(""),
     roomRef = useRef<RoomView | null>(null),
+    hintedTurn = useRef(""),
     pending = useRef(false),
     lastVersion = useRef(-1),
     reloading = useRef(false),
@@ -591,19 +592,33 @@ function Table({
       if (navigation) clearTimeout(navigation);
     };
   }, [serverRelease]);
-  async function download() {
+  async function download(humanGames = false) {
     try {
-      const v = await request<{
+      type Archive = {
         format: string;
         version: number;
         rounds: unknown[];
-      }>("/api/table?export=all");
+        nextCursor?: string | null;
+      };
+      const v = await request<Archive>(
+        humanGames ? "/api/table?export=human" : "/api/table?export=all",
+      );
+      while (v.nextCursor) {
+        const page = await request<Archive>(
+          "/api/table?export=human&after=" + encodeURIComponent(v.nextCursor),
+        );
+        v.rounds.push(...page.rounds);
+        v.nextCursor = page.nextCursor;
+      }
+      delete v.nextCursor;
       const a = document.createElement("a");
       const u = URL.createObjectURL(
         new Blob([JSON.stringify(v, null, 2)], { type: "application/json" }),
       );
       a.href = u;
-      a.download = "shengji-games.json";
+      a.download = humanGames
+        ? "shengji-human-games.json"
+        : "shengji-games.json";
       a.click();
       URL.revokeObjectURL(u);
     } catch (e) {
@@ -620,6 +635,27 @@ function Table({
       you >= 0 &&
       (liveCalling || g.turn === you) &&
       g.phase !== "complete";
+  const turnId = g
+    ? [room?.code, g.id, you, g.tricks.length, g.trick.length].join("/")
+    : "";
+  function suggest() {
+    if (!g) return;
+    hintedTurn.current = turnId;
+    try {
+      localStorage.setItem("shengji-hint-turn", turnId);
+    } catch {
+      /* Keep the in-memory marker when browser storage is unavailable. */
+    }
+    setSelected(g.suggested);
+  }
+  function consultedHint() {
+    if (hintedTurn.current === turnId) return true;
+    try {
+      return localStorage.getItem("shengji-hint-turn") === turnId;
+    } catch {
+      return undefined;
+    }
+  }
   const canBury = !!g && g.phase === "bury" && you === g.dealer && myTurn;
   const nameAt = (seat: number) => seatName(room?.seats[seat], t);
   const leadershipTargets =
@@ -844,6 +880,12 @@ function Table({
                             "你将接替一个机器人，朋友也可以随后加入。",
                           )}
                   </p>
+                  <p className="join-help">
+                    {t(
+                      "Human games are recorded for research. Seated players can export deals and moves after a round ends or is reset. The dataset uses player IDs.",
+                      "有真人参与的牌局将用于研究。入座玩家可在结束或重置后导出发牌和操作记录；数据集以玩家编号标识。",
+                    )}
+                  </p>
                 </form>
               )}
               <section className="score-panel">
@@ -948,6 +990,9 @@ function Table({
                         }
                       >
                         <option value="v1">V1</option>
+                        <option value="v2">
+                          {t("V2 · Partnership", "V2 · 搭档策略")}
+                        </option>
                         <option value="heuristic">
                           {t("Heuristic", "规则型")}
                         </option>
@@ -961,14 +1006,31 @@ function Table({
                       <strong>
                         {room.botStyle === "heuristic"
                           ? t("Heuristic", "规则型")
-                          : "V1"}
+                          : room.botStyle === "v2"
+                            ? t("V2 · Partnership", "V2 · 搭档策略")
+                            : "V1"}
                       </strong>
                     </p>
                   )}
                 </section>
+                {you >= 0 && room.participant && (
+                  <p className="join-help">
+                    {t("My research ID", "我的研究编号")}{" "}
+                    <code>{room.participant}</code>
+                  </p>
+                )}
                 <div className="sidebar-actions">
+                  {you >= 0 && (
+                    <button
+                      className="text-button"
+                      onClick={() => download(true)}
+                    >
+                      <Download size={16} />{" "}
+                      {t("Export human games", "导出真人牌局")}
+                    </button>
+                  )}
                   {room.canExport && (
-                    <button className="text-button" onClick={download}>
+                    <button className="text-button" onClick={() => download()}>
                       <Download size={16} /> {t("Export games", "导出牌局")}
                     </button>
                   )}
@@ -1001,8 +1063,8 @@ function Table({
                     <p>
                       {g
                         ? t(
-                            "The unfinished hand will be discarded. ",
-                            "当前未完成的牌局将被清除。",
+                            "The hand will end and be recorded as interrupted. ",
+                            "本局将结束，并记为中断牌局。",
                           )
                         : ""}
                       {t(
@@ -1261,11 +1323,13 @@ function Table({
                       : g
                         ? ""
                         : t("Player", "玩家")
-                    : player?.kind === "v1"
-                      ? t("V1 bot", "V1 机器人")
-                      : player?.kind === "random"
-                        ? t("Random bot", "随机机器人")
-                        : t("Heuristic bot", "规则型机器人"),
+                    : player?.kind === "v2"
+                      ? t("V2 bot", "V2 机器人")
+                      : player?.kind === "v1"
+                        ? t("V1 bot", "V1 机器人")
+                        : player?.kind === "random"
+                          ? t("Random bot", "随机机器人")
+                          : t("Heuristic bot", "规则型机器人"),
                 playerDetails = [
                   playerRole,
                   g
@@ -1895,14 +1959,20 @@ function Table({
                           "Select a suggested move. You still choose when to play it.",
                           "选中推荐的牌，由你确认是否出牌。",
                         )}
-                        onClick={() => setSelected(g.suggested)}
+                        onClick={suggest}
                       >
                         {t("Suggest a play", "推荐出牌")}
                       </button>
                       <button
                         className="primary"
                         disabled={!canSubmitPlay || busy}
-                        onClick={() => act({ type: "play", cards: selected })}
+                        onClick={() =>
+                          act({
+                            type: "play",
+                            cards: selected,
+                            hintConsulted: consultedHint(),
+                          })
+                        }
                       >
                         {t("Play cards", "出牌")} <ArrowRight size={16} />
                       </button>

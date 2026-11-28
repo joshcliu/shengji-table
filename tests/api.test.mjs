@@ -39,7 +39,7 @@ assert(
 let setup = await call("/api/rooms", keys[0], { name: "Setup" }, 201);
 const setupPath = "/api/rooms/" + setup.code;
 assert.equal(setup.seats.filter((s) => s.kind === "v1").length, 3);
-for (const style of ["heuristic", "v1"]) {
+for (const style of ["heuristic", "v2", "v1"]) {
   setup = await call(setupPath, keys[0], {
     type: "set-bot-style",
     style,
@@ -108,10 +108,26 @@ shared = await call(setupPath, keys[second], {
 });
 assert.equal(shared.host, true);
 assert.equal(shared.game.phase, "dealing");
+assert.deepEqual(
+  (await call(setupPath + "?export=human", keys[second])).rounds,
+  [],
+);
+await call(setupPath + "?export=human", "", undefined, 400);
 shared = await call(setupPath, keys[second], {
   type: "reset",
   version: shared.version,
 });
+const resetData = await call(setupPath + "?export=human", keys[second]);
+assert.equal(resetData.rounds.length, 1);
+assert.equal(resetData.rounds[0].status, "reset");
+assert.equal(
+  resetData.rounds[0].events[0].lineup.filter((p) => p.kind === "human").length,
+  2,
+);
+assert.equal(
+  (await call(setupPath + "?export=all", keys[second])).rounds.length,
+  0,
+);
 shared = await call(setupPath, keys[second], {
   type: "transfer-leader",
   seat: first * 2,
@@ -368,11 +384,40 @@ v = await call(path, keys[0]);
 let actions = 0;
 while (v.game.phase !== "complete") {
   assert(++actions < 220);
-  v = await call(path, keys[v.game.turn], { type: "auto", version: v.version });
+  const turnKey = keys[v.game.turn];
+  if (actions <= 2) {
+    const actorView = await call(path, turnKey);
+    v = await call(path, turnKey, {
+      type: "play",
+      cards: actorView.game.suggested,
+      hintConsulted: actions === 1,
+      version: v.version,
+    });
+  } else v = await call(path, turnKey, { type: "auto", version: v.version });
 }
 const archive = await call(path + "?export=all", keys[0]);
 assert.equal(archive.rounds.length, 1);
 assert.equal(archive.rounds[0].game.phase, "complete");
+const dataset = await call(path + "?export=human", keys[0]);
+assert.equal(dataset.rounds.length, 1);
+const logged = dataset.rounds[0];
+assert.equal(logged.status, "completed");
+assert.deepEqual(logged.result, archive.rounds[0].game.result);
+assert.deepEqual(logged.initialHands, archive.rounds[0].game.initialHands);
+const moves = logged.events.filter((e) => e.type === "play");
+assert(
+  moves.every(
+    (e) =>
+      e.participant && ["manual", "autoplay", "timeout"].includes(e.source),
+  ),
+);
+assert.deepEqual(
+  moves.filter((e) => e.source === "manual").map((e) => e.hintConsulted),
+  [true, false],
+);
+assert.equal(moves.filter((e) => e.source === "timeout").length, 1);
+assert(!JSON.stringify(dataset).includes("API host"));
+assert(keys.every((k) => !JSON.stringify(dataset).includes(k)));
 assert(!JSON.stringify(archive).includes(keys[0]));
 assert.equal(archive.rounds[0].game.initialHands.flat().length, 100);
 await call(path + "?export=all", "", undefined, 400);
@@ -408,6 +453,17 @@ await call(path, "", { type: "reset", version: v.version }, 400);
 const seatsBeforeReset = v.seats;
 v = await call(path, newcomer, { type: "reset", version: v.version });
 assert.equal(v.game, null);
+const finished = await call(path + "?export=human", newcomer);
+assert.deepEqual(
+  finished.rounds.map((r) => r.status),
+  ["completed", "reset"],
+);
+const seatChanges = finished.rounds[1].events.filter(
+  (e) => e.type === "seat-change",
+);
+assert.equal(seatChanges.length, 2);
+assert.equal(seatChanges[1].lineup[2].participant, v.participant);
+assert(!JSON.stringify(finished).includes("Late joiner"));
 assert.deepEqual(
   v.seats.map(({ name, kind }) => ({ name, kind })),
   seatsBeforeReset.map(({ name, kind }) => ({ name, kind })),

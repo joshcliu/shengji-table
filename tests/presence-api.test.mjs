@@ -113,6 +113,14 @@ try {
   v = await call(path, keys[1], { type: "restart", version: v.version });
   assert.equal(v.game, null);
   assert.equal(v.allReady, false);
+  const dataset = await call(path + "?export=human", keys[1]);
+  assert.equal(dataset.rounds.length, 1);
+  const round = dataset.rounds[0];
+  assert.equal(round.status, "reset");
+  const coveredBury = round.events.find((e) => e.type === "bury");
+  assert.equal(coveredBury.source, "cover");
+  assert.equal(coveredBury.policy, "v1");
+  assert.equal(coveredBury.participant, round.finalSeats[0].participant);
   await call(path, keys[0], { type: "start", version: v.version }, 400);
   assert.deepEqual(
     v.seats.map((s) => s.name),

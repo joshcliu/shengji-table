@@ -1,7 +1,12 @@
 // Run with node --experimental-strip-types scripts/card-play-sweep.mjs 128 590000 1,4,12,32,64 8
 // stdout is per-deal CSV. Progress and errors go to stderr.
-import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
-import { pairedCardRounds } from "./card-play-matchup.mjs";
+import {
+  Worker,
+  isMainThread,
+  parentPort,
+  workerData,
+} from "node:worker_threads";
+import { CARD_MATCHUPS, pairedCardRounds } from "./card-play-matchup.mjs";
 
 // Permute sequential experiment IDs to spread them over the 32-bit deck seeds.
 function deckSeed(id) {
@@ -37,10 +42,10 @@ if (!isMainThread) {
     !Number.isSafeInteger(Number(firstId)) ||
     Number(firstId) < 0 ||
     Number(firstId) + Number(deals) > 2 ** 32 ||
-    !["v1-vs-heuristic", "win-first-vs-v1"].includes(matchup)
+    !CARD_MATCHUPS.includes(matchup)
   )
     throw Error(
-      "Usage: card-play-sweep.mjs DEALS FIRST_ID SAMPLE_BUDGETS WORKERS [v1-vs-heuristic|win-first-vs-v1]",
+      "Usage: card-play-sweep.mjs DEALS FIRST_ID SAMPLE_BUDGETS WORKERS [matchup]",
     );
   const jobs = Array.from({ length: Number(deals) }, (_, i) =>
     budgets.map((b) => [Number(firstId) + i, b]),

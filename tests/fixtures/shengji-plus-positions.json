@@ -1,0 +1,638 @@
+{
+  "5.1": {
+    "trump": {
+      "suit": null,
+      "rank": 14
+    },
+    "round": 1,
+    "dealer": 0,
+    "turn": 3,
+    "levels": [
+      14,
+      14
+    ],
+    "points": [
+      5,
+      40
+    ],
+    "trick": [],
+    "tricks": [
+      {
+        "plays": [
+          {
+            "seat": 0,
+            "cards": [
+              72,
+              73
+            ]
+          },
+          {
+            "seat": 1,
+            "cards": [
+              60,
+              52
+            ]
+          },
+          {
+            "seat": 2,
+            "cards": [
+              61,
+              56
+            ]
+          },
+          {
+            "seat": 3,
+            "cards": [
+              57,
+              53
+            ]
+          }
+        ],
+        "winner": 0,
+        "points": 0
+      },
+      {
+        "plays": [
+          {
+            "seat": 0,
+            "cards": [
+              18,
+              19
+            ]
+          },
+          {
+            "seat": 1,
+            "cards": [
+              2,
+              3
+            ]
+          },
+          {
+            "seat": 2,
+            "cards": [
+              6,
+              5
+            ]
+          },
+          {
+            "seat": 3,
+            "cards": [
+              12,
+              13
+            ]
+          }
+        ],
+        "winner": 0,
+        "points": 5
+      },
+      {
+        "plays": [
+          {
+            "seat": 0,
+            "cards": [
+              28,
+              29
+            ]
+          },
+          {
+            "seat": 1,
+            "cards": [
+              37,
+              34
+            ]
+          },
+          {
+            "seat": 2,
+            "cards": [
+              38,
+              39
+            ]
+          },
+          {
+            "seat": 3,
+            "cards": [
+              48,
+              49
+            ]
+          }
+        ],
+        "winner": 3,
+        "points": 20
+      },
+      {
+        "plays": [
+          {
+            "seat": 3,
+            "cards": [
+              32,
+              33
+            ]
+          },
+          {
+            "seat": 0,
+            "cards": [
+              36,
+              30
+            ]
+          },
+          {
+            "seat": 1,
+            "cards": [
+              42,
+              41
+            ]
+          },
+          {
+            "seat": 2,
+            "cards": [
+              44,
+              26
+            ]
+          }
+        ],
+        "winner": 3,
+        "points": 20
+      }
+    ],
+    "exposedKitty": [],
+    "hand": [
+      21,
+      17,
+      11,
+      0,
+      45,
+      43,
+      31,
+      75,
+      69,
+      93,
+      91,
+      88,
+      89,
+      87,
+      85,
+      81,
+      105
+    ],
+    "sizes": [
+      17,
+      17,
+      17,
+      17
+    ],
+    "knownBottom": null,
+    "calls": [],
+    "failedThrows": {}
+  },
+  "5.3": {
+    "trump": {
+      "suit": null,
+      "rank": 14
+    },
+    "round": 1,
+    "dealer": 0,
+    "turn": 1,
+    "levels": [
+      14,
+      14
+    ],
+    "points": [
+      5,
+      40
+    ],
+    "trick": [
+      {
+        "seat": 3,
+        "cards": [
+          75
+        ]
+      },
+      {
+        "seat": 0,
+        "cards": [
+          54
+        ]
+      }
+    ],
+    "tricks": [
+      {
+        "plays": [
+          {
+            "seat": 0,
+            "cards": [
+              72,
+              73
+            ]
+          },
+          {
+            "seat": 1,
+            "cards": [
+              60,
+              52
+            ]
+          },
+          {
+            "seat": 2,
+            "cards": [
+              61,
+              56
+            ]
+          },
+          {
+            "seat": 3,
+            "cards": [
+              57,
+              53
+            ]
+          }
+        ],
+        "winner": 0,
+        "points": 0
+      },
+      {
+        "plays": [
+          {
+            "seat": 0,
+            "cards": [
+              18,
+              19
+            ]
+          },
+          {
+            "seat": 1,
+            "cards": [
+              2,
+              3
+            ]
+          },
+          {
+            "seat": 2,
+            "cards": [
+              6,
+              5
+            ]
+          },
+          {
+            "seat": 3,
+            "cards": [
+              12,
+              13
+            ]
+          }
+        ],
+        "winner": 0,
+        "points": 5
+      },
+      {
+        "plays": [
+          {
+            "seat": 0,
+            "cards": [
+              28,
+              29
+            ]
+          },
+          {
+            "seat": 1,
+            "cards": [
+              37,
+              34
+            ]
+          },
+          {
+            "seat": 2,
+            "cards": [
+              38,
+              39
+            ]
+          },
+          {
+            "seat": 3,
+            "cards": [
+              48,
+              49
+            ]
+          }
+        ],
+        "winner": 3,
+        "points": 20
+      },
+      {
+        "plays": [
+          {
+            "seat": 3,
+            "cards": [
+              32,
+              33
+            ]
+          },
+          {
+            "seat": 0,
+            "cards": [
+              36,
+              30
+            ]
+          },
+          {
+            "seat": 1,
+            "cards": [
+              42,
+              41
+            ]
+          },
+          {
+            "seat": 2,
+            "cards": [
+              44,
+              26
+            ]
+          }
+        ],
+        "winner": 3,
+        "points": 20
+      }
+    ],
+    "exposedKitty": [],
+    "hand": [
+      25,
+      22,
+      14,
+      15,
+      10,
+      8,
+      4,
+      47,
+      68,
+      67,
+      64,
+      59,
+      55,
+      100,
+      101,
+      99,
+      95
+    ],
+    "sizes": [
+      16,
+      17,
+      17,
+      16
+    ],
+    "knownBottom": null,
+    "calls": [],
+    "failedThrows": {}
+  },
+  "7.2": {
+    "trump": {
+      "suit": null,
+      "rank": 14
+    },
+    "round": 1,
+    "dealer": 0,
+    "turn": 2,
+    "levels": [
+      14,
+      14
+    ],
+    "points": [
+      5,
+      80
+    ],
+    "trick": [
+      {
+        "seat": 1,
+        "cards": [
+          25
+        ]
+      }
+    ],
+    "tricks": [
+      {
+        "plays": [
+          {
+            "seat": 0,
+            "cards": [
+              72,
+              73
+            ]
+          },
+          {
+            "seat": 1,
+            "cards": [
+              60,
+              52
+            ]
+          },
+          {
+            "seat": 2,
+            "cards": [
+              61,
+              56
+            ]
+          },
+          {
+            "seat": 3,
+            "cards": [
+              57,
+              53
+            ]
+          }
+        ],
+        "winner": 0,
+        "points": 0
+      },
+      {
+        "plays": [
+          {
+            "seat": 0,
+            "cards": [
+              18,
+              19
+            ]
+          },
+          {
+            "seat": 1,
+            "cards": [
+              2,
+              3
+            ]
+          },
+          {
+            "seat": 2,
+            "cards": [
+              6,
+              5
+            ]
+          },
+          {
+            "seat": 3,
+            "cards": [
+              12,
+              13
+            ]
+          }
+        ],
+        "winner": 0,
+        "points": 5
+      },
+      {
+        "plays": [
+          {
+            "seat": 0,
+            "cards": [
+              28,
+              29
+            ]
+          },
+          {
+            "seat": 1,
+            "cards": [
+              37,
+              34
+            ]
+          },
+          {
+            "seat": 2,
+            "cards": [
+              38,
+              39
+            ]
+          },
+          {
+            "seat": 3,
+            "cards": [
+              48,
+              49
+            ]
+          }
+        ],
+        "winner": 3,
+        "points": 20
+      },
+      {
+        "plays": [
+          {
+            "seat": 3,
+            "cards": [
+              32,
+              33
+            ]
+          },
+          {
+            "seat": 0,
+            "cards": [
+              36,
+              30
+            ]
+          },
+          {
+            "seat": 1,
+            "cards": [
+              42,
+              41
+            ]
+          },
+          {
+            "seat": 2,
+            "cards": [
+              44,
+              26
+            ]
+          }
+        ],
+        "winner": 3,
+        "points": 20
+      },
+      {
+        "plays": [
+          {
+            "seat": 3,
+            "cards": [
+              75
+            ]
+          },
+          {
+            "seat": 0,
+            "cards": [
+              54
+            ]
+          },
+          {
+            "seat": 1,
+            "cards": [
+              68
+            ]
+          },
+          {
+            "seat": 2,
+            "cards": [
+              65
+            ]
+          }
+        ],
+        "winner": 3,
+        "points": 20
+      },
+      {
+        "plays": [
+          {
+            "seat": 3,
+            "cards": [
+              88,
+              89
+            ]
+          },
+          {
+            "seat": 0,
+            "cards": [
+              82,
+              83
+            ]
+          },
+          {
+            "seat": 1,
+            "cards": [
+              100,
+              101
+            ]
+          },
+          {
+            "seat": 2,
+            "cards": [
+              80,
+              79
+            ]
+          }
+        ],
+        "winner": 1,
+        "points": 20
+      }
+    ],
+    "exposedKitty": [],
+    "hand": [
+      23,
+      20,
+      9,
+      51,
+      74,
+      70,
+      103,
+      96,
+      92,
+      90,
+      86,
+      84,
+      104,
+      107
+    ],
+    "sizes": [
+      14,
+      13,
+      14,
+      14
+    ],
+    "knownBottom": null,
+    "calls": [],
+    "failedThrows": {}
+  }
+}

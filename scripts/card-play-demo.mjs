@@ -13,8 +13,14 @@ import { seededRandom } from "../lib/inference/scenarios.ts";
 import { observeCardPlay } from "../lib/inference/card-belief.ts";
 import { searchCardPlay } from "../lib/inference/card-search.ts";
 
-export function startRound(seed) {
-  const game = newGame(shuffledDeck(seededRandom(seed)), 0, [2, 2], 1, 0);
+export function dealRound(seed, dealer = 0, level = 2) {
+  const game = newGame(
+    shuffledDeck(seededRandom(seed)),
+    dealer,
+    [level, level],
+    level === 2 ? 1 : 2,
+    0,
+  );
   for (
     let now = 1000;
     game.phase === "dealing" || game.phase === "calling";
@@ -32,6 +38,11 @@ export function startRound(seed) {
       }
     }
   }
+  return game;
+}
+
+export function startRound(seed, dealer = 0, level = 2) {
+  const game = dealRound(seed, dealer, level);
   applyAction(
     game,
     game.turn,

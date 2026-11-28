@@ -9,15 +9,31 @@ export type Bid = {
   strength: number;
   suit: Suit | null;
 };
+export type BotStyle = "heuristic" | "v1" | "v2" | "random";
+export type Occupant = { kind: "human" | BotStyle; participant?: string };
+export type DecisionSource =
+  | "manual"
+  | "autoplay"
+  | "timeout"
+  | "cover"
+  | "bot";
 export type Event = {
   type: string;
   seat?: number;
   cards?: number[];
   at: number;
   detail?: string;
+  source?: DecisionSource;
+  policy?: BotStyle;
+  hintConsulted?: boolean;
+  dealt?: number;
+  lineup?: (Occupant | null)[];
+  release?: string;
 };
 export type Game = {
   rulesVersion: string;
+  matchStart?: number;
+  startingDealer?: number;
   phase: "dealing" | "calling" | "bidding" | "bury" | "play" | "complete";
   // Kept server-side: only dealt cards are projected to clients.
   deal?: {
@@ -283,7 +299,12 @@ function high(cards: number[], lead: number[], t: Trump) {
       : cards.map((c) => strength(c, t))),
   );
 }
-function beats(cards: number[], best: number[], lead: number[], t: Trump) {
+export function beats(
+  cards: number[],
+  best: number[],
+  lead: number[],
+  t: Trump,
+) {
   const suit = effectiveSuit(cards[0], t);
   const winningSuit = effectiveSuit(best[0], t);
   if (suit !== winningSuit && suit !== "T") return false;
@@ -294,7 +315,7 @@ function beats(cards: number[], best: number[], lead: number[], t: Trump) {
     (suit !== winningSuit || high(cards, lead, t) > high(best, lead, t))
   );
 }
-function winningPlay(plays: Play[], t: Trump) {
+export function winningPlay(plays: Play[], t: Trump) {
   const lead = plays[0].cards;
   let best = plays[0];
   for (let i = 1; i < plays.length; i++)
@@ -348,6 +369,8 @@ export function newGame(
   for (let i = 0; i < 100; i++) hands[(dealer + i) % 4].push(deck[i]);
   return {
     rulesVersion: RULES_VERSION,
+    startingDealer: dealer,
+    matchStart: now,
     phase: "dealing",
     deal: {
       dealt: 0,

@@ -10,6 +10,8 @@ import {
   turnLimit,
   type Game,
   type GameAction,
+  type DecisionSource,
+  type BotStyle,
 } from "./engine.ts";
 import { observeCardPlay } from "../inference/card-belief.ts";
 import {
@@ -17,7 +19,13 @@ import {
   searchCardPlay,
 } from "../inference/card-search.ts";
 
-export type TableBot = "v1" | "heuristic";
+import { partnershipBury } from "../inference/partnership-bury.ts";
+import {
+  preparePartnershipPolicy,
+  publicCounts,
+} from "../inference/partnership-play.ts";
+
+export type TableBot = "v1" | "v2" | "heuristic";
 const DEFAULT_BOT: TableBot = "v1";
 export type Seat = {
   name: string;
@@ -25,6 +33,7 @@ export type Seat = {
   key: string | null;
   botCover?: boolean;
   ready?: boolean;
+  participant?: string;
 };
 export type Room = {
   code: string;
@@ -50,6 +59,7 @@ export type RoomAction = {
   style?: string;
   cards?: number[];
   requestId?: string;
+  hintConsulted?: boolean;
   ready?: boolean;
 };
 export const DISCONNECT_AFTER_MS = 15_000;
@@ -210,10 +220,19 @@ export function createRoom(code: string, name: string, key: string): Room {
     createdAt: Date.now(),
   };
 }
-function tableBotAction(game: Game, style: TableBot | "random"): GameAction {
-  if (style === "v1" && game.phase === "play") {
+export function tableBotAction(
+  game: Game,
+  style: TableBot | "random",
+  knownHeuristics = 0,
+): GameAction {
+  if (style === "v2" && game.phase === "bury")
+    return {
+      type: "bury",
+      cards: partnershipBury(game.hands[game.turn], game.trump),
+    };
+  if ((style === "v1" || style === "v2") && game.phase === "play") {
     const observation = observeCardPlay(game);
-    const { moves } = cardPlayCandidates(observation, 32);
+    const { moves } = cardPlayCandidates(observation, 32, style === "v2");
     if (moves.length === 1) return { type: "play", cards: moves[0] };
     const played = game.tricks.reduce(
       (total, t) => total + t.plays.length,
@@ -223,12 +242,27 @@ function tableBotAction(game: Game, style: TableBot | "random"): GameAction {
       const decision = searchCardPlay(observation, {
         samples: 64,
         seed: 9871 + played,
+        policy: style === "v2" ? "partnership" : "v1",
+        knownHeuristics,
       });
       return { type: "play", cards: decision.choice };
     } catch (error) {
       // A rare public throw can exhaust the sampler. Keep the table moving.
       if (!(error instanceof Error) || !error.message.startsWith("Accepted "))
         throw error;
+      if (style === "v2") {
+        const choose = preparePartnershipPolicy(observation.trump);
+        return {
+          type: "play",
+          cards: choose(
+            observation.hand,
+            observation.trick,
+            observation.turn,
+            publicCounts(observation.tricks, observation.trick),
+            observation.knownBottom ?? [],
+          ),
+        };
+      }
       console.warn("V1 sampling budget exhausted; playing the heuristic move.");
     }
   }
@@ -238,6 +272,44 @@ function tableBotAction(game: Game, style: TableBot | "random"): GameAction {
     game.turn,
     style === "random" ? "random" : "heuristic",
   );
+}
+
+export function researchLineup(room: Room) {
+  return room.seats.map((p) =>
+    p
+      ? {
+          kind: p.kind,
+          ...(p.kind === "human" && p.participant
+            ? { participant: p.participant }
+            : {}),
+        }
+      : null,
+  );
+}
+
+// Only the server chooses the controller. Human clients can report whether
+// they consulted the table hint; older clients leave that field unknown.
+function recordAction(
+  game: Game,
+  seat: number,
+  action: GameAction,
+  now: number,
+  source: DecisionSource,
+  policy?: BotStyle,
+  hintConsulted?: boolean,
+) {
+  const from = game.events.length;
+  const dealt = game.deal?.dealt;
+  applyAction(game, seat, action, now);
+  for (const event of game.events.slice(from)) {
+    if (event.type === action.type || event.type === "failed-throw") {
+      event.source = source;
+      if (policy) event.policy = policy;
+      if (event.type === "play" && typeof hintConsulted === "boolean")
+        event.hintConsulted = hintConsulted;
+      if (event.type === "bid" || event.type === "pass") event.dealt = dealt;
+    }
+  }
 }
 
 export function updateRoom(
@@ -292,6 +364,7 @@ function applyRoomAction(
         type: "seat-change",
         seat: at,
         at: now,
+        lineup: researchLineup(room),
         detail: `${room.seats[at]!.name} joined, replacing ${previous?.name ?? "an empty seat"}.`,
       });
     return;
@@ -397,8 +470,12 @@ function applyRoomAction(
       throw new Error("Only the room leader can choose the table bots.");
     if (room.game && room.game.phase !== "complete")
       throw new Error("Choose the table bots before starting a round.");
-    if (action.style !== "heuristic" && action.style !== "v1")
-      throw new Error("Choose Heuristic or V1.");
+    if (
+      action.style !== "heuristic" &&
+      action.style !== "v1" &&
+      action.style !== "v2"
+    )
+      throw new Error("Choose Heuristic, V1, or V2.");
     room.botStyle = action.style;
     for (const player of room.seats)
       if (player && player.kind !== "human") player.kind = action.style;
@@ -418,6 +495,7 @@ function applyRoomAction(
       action.type === "bot" &&
         (action.style === "random" ||
           action.style === "heuristic" ||
+          action.style === "v2" ||
           action.style === "v1")
         ? action.style
         : room.botStyle,
@@ -434,6 +512,7 @@ function applyRoomAction(
         type: "seat-change",
         seat,
         at: now,
+        lineup: researchLineup(room),
         detail: `${name} left; ${room.seats[seat]!.name} took over as a bot.`,
       });
     return;
@@ -481,6 +560,9 @@ function applyRoomAction(
             now,
           )
         : newGame(shuffledDeck(), 0, [2, 2], 1, now);
+    if (prior?.result?.matchWinner === null)
+      room.game.matchStart = prior.matchStart;
+    room.game.events[0].lineup = researchLineup(room);
     return;
   }
   const game = room.game;
@@ -507,7 +589,14 @@ function applyRoomAction(
             player.kind === "random" ? "random" : "heuristic",
           );
           if (move.type === "bid") {
-            applyAction(game, caller, move, now);
+            recordAction(
+              game,
+              caller,
+              move,
+              now,
+              player.kind === "human" ? "cover" : "bot",
+              player.kind === "random" ? "random" : "heuristic",
+            );
             break;
           }
         }
@@ -533,7 +622,24 @@ function applyRoomAction(
           ? (room.botStyle ?? DEFAULT_BOT)
           : "heuristic"
         : actor.kind;
-    applyAction(game, game.turn, tableBotAction(game, style), now);
+    const knownHeuristics = room.seats.reduce(
+      (mask, p, seat) => (p?.kind === "heuristic" ? mask | (1 << seat) : mask),
+      0,
+    );
+    const source =
+      actor.kind !== "human"
+        ? "bot"
+        : isDisconnected(actor, presence, now)
+          ? "cover"
+          : "timeout";
+    recordAction(
+      game,
+      game.turn,
+      tableBotAction(game, style, knownHeuristics),
+      now,
+      source,
+      style,
+    );
     return;
   }
   const deadline = turnDeadline(game);
@@ -542,16 +648,32 @@ function applyRoomAction(
   if (action.type === "auto") {
     if (game.phase === "dealing" || game.phase === "calling") {
       const move = botAction(game, game.hands[seat], seat);
-      if (move.type === "bid") applyAction(game, seat, move, now);
+      if (move.type === "bid")
+        recordAction(game, seat, move, now, "autoplay", "heuristic");
       return;
     }
     if (game.turn !== seat) throw new Error("Wait for your turn.");
-    applyAction(game, seat, botAction(game, game.hands[seat], seat), now);
+    recordAction(
+      game,
+      seat,
+      botAction(game, game.hands[seat], seat),
+      now,
+      "autoplay",
+      "heuristic",
+    );
     return;
   }
   if (!["bid", "pass", "bury", "play"].includes(action.type))
     throw new Error("Unknown action.");
-  applyAction(game, seat, action as GameAction, now);
+  recordAction(
+    game,
+    seat,
+    action as GameAction,
+    now,
+    "manual",
+    undefined,
+    action.hintConsulted,
+  );
 }
 export function viewRoom(
   room: Room,
@@ -579,6 +701,7 @@ export function viewRoom(
       presenceChanged(room, presence, now) ||
       needsLeaderChange(room, connectedHumanKeys(room, presence, now)),
     you: seat,
+    participant: seat >= 0 ? room.seats[seat]?.participant : undefined,
     host: seat >= 0 && room.hostKey === key,
     leaderSeat: seatFor(room, room.hostKey),
     requiresReady: needsReady,
@@ -645,7 +768,14 @@ export function viewRoom(
           exposedKitty: g.exposedKitty,
           events: g.events
             .filter((e) => !["deal", "bury"].includes(e.type))
-            .slice(-100),
+            .slice(-100)
+            .map(({ type, seat, cards, at, detail }) => ({
+              type,
+              seat,
+              cards,
+              at,
+              detail,
+            })),
           bidOptions:
             seat >= 0 &&
             (g.phase === "dealing" ||

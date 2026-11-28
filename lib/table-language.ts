@@ -90,6 +90,7 @@ const errors: Record<string, string> = {
   "Choose a player who is connected.": "请选择一位在线玩家。",
   "Only the room leader can choose the table bots.": "只有桌主可以选择机器人。",
   "Choose the table bots before starting a round.": "请在开局前选择机器人。",
+  "Choose Heuristic, V1, or V2.": "请选择规则型、V1 或 V2 机器人。",
   "Choose Heuristic or V1.": "请选择规则型或 V1 机器人。",
   "Only the room leader can change seats.": "只有桌主可以调整座位。",
   "Finish this round before changing seats.": "请先打完本局再换座。",

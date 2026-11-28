@@ -274,7 +274,7 @@ test("bot preference is shared, survives seat replacement, and upgrades old defa
   );
   assert.throws(
     () => updateRoom(room, "host", { type: "set-bot-style", style: "bad" }),
-    /Choose Heuristic or V1/,
+    /Choose Heuristic, V1, or V2/,
   );
   updateRoom(room, "host", { type: "set-bot-style", style: "heuristic" });
   updateRoom(room, "friend", { type: "leave" });

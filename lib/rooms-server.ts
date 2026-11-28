@@ -8,6 +8,7 @@ import {
   updateRoom,
   viewRoom,
   exportRound,
+  researchLineup,
   seatFor,
   type Room,
   type RoomAction,
@@ -15,6 +16,12 @@ import {
   isDisconnected,
   DISCONNECT_AFTER_MS,
 } from "./game/room";
+import {
+  participantId,
+  roundArchive,
+  hadHuman,
+  humanRound,
+} from "./game/human-dataset";
 function db() {
   if (!env.DB) throw new Error("Game database unavailable.");
   return env.DB;
@@ -130,12 +137,35 @@ export async function read(code: string) {
 export async function get(request: Request, code: string) {
   const { room, version } = await read(code);
   const key = request.headers.get("X-Seat-Key") || "";
-  if (new URL(request.url).searchParams.get("export") === "all") {
+  const query = new URL(request.url).searchParams;
+  if (query.get("export") === "human") {
+    if (seatFor(room, key) < 0)
+      throw new Error("Only seated players can export games.");
+    const cursor = query.get("after") ?? "";
+    const page = await db()
+      .prepare(
+        "SELECT id,payload,completed_at FROM rounds WHERE room_code=? AND id>? ORDER BY id LIMIT 25",
+      )
+      .bind(code, cursor)
+      .all<{ id: string; payload: string; completed_at: number }>();
+    const rows = page.results.slice(0, 24);
+    return response({
+      format: "shengji-human-games",
+      version: 1,
+      rounds: rows
+        .map((row) =>
+          humanRound(JSON.parse(row.payload), row.id, row.completed_at),
+        )
+        .filter(Boolean),
+      nextCursor: page.results.length > 24 ? rows[rows.length - 1].id : null,
+    });
+  }
+  if (query.get("export") === "all") {
     if (seatFor(room, key) < 0)
       throw new Error("Only seated players can export games.");
     const rows = await db()
       .prepare(
-        "SELECT payload FROM rounds WHERE room_code=? ORDER BY completed_at",
+        "SELECT payload FROM rounds WHERE room_code=? AND json_extract(payload, '$.status') IS NOT 'reset' ORDER BY completed_at",
       )
       .bind(code)
       .all<{ payload: string }>();
@@ -166,7 +196,49 @@ export async function post(request: Request, code: string) {
     s?.key && isDisconnected(s, presence, now) ? [s.key] : [],
   );
   const before = JSON.stringify(room);
+  // Backfill the currently observed lineup in a game already underway at deployment.
+  // Do not infer who controlled earlier moves from today's seats.
+  await Promise.all(
+    room.seats.map(async (p) => {
+      if (p?.kind === "human" && p.key && !p.participant)
+        p.participant = await participantId(code, p.key);
+    }),
+  );
+  if (
+    room.game &&
+    room.game.phase !== "complete" &&
+    room.game.events.findLast((e) => e.release)?.release !== RELEASE_ID
+  )
+    room.game.events.push({
+      type: "lineup",
+      at: now,
+      lineup: researchLineup(room),
+      release: RELEASE_ID,
+    });
+  const oldGame = room.game;
+  const previousPhase = oldGame?.phase;
+  // Reset can release occupied seats. Capture their identities before it runs.
+  let archive: ReturnType<typeof roundArchive> | undefined;
+  if (
+    oldGame &&
+    previousPhase !== "complete" &&
+    (body.type === "reset" || body.type === "restart")
+  ) {
+    const ended = roundArchive(room, oldGame, "reset");
+    if (hadHuman(ended)) archive = ended;
+  }
   updateRoom(room, key, body as RoomAction, now, presence);
+  if (body.type === "join") {
+    const p = room.seats[seatFor(room, key)];
+    if (p?.kind === "human" && !p.participant) {
+      p.participant = await participantId(code, key);
+      const last = room.game?.events.at(-1);
+      if (last?.type === "seat-change" && last.at === now)
+        last.lineup = researchLineup(room);
+    }
+  }
+  if (room.game && room.game !== oldGame)
+    room.game.events[0].release = RELEASE_ID;
   const after = JSON.stringify(room);
   if (before === after)
     return response(viewRoom(room, key, version, now, presence));
@@ -187,25 +259,24 @@ export async function post(request: Request, code: string) {
         : []),
     );
   const statements = [update];
-  if (
-    room.game?.phase === "complete" &&
-    JSON.parse(before).game?.phase !== "complete"
-  ) {
+  if (room.game?.phase === "complete" && previousPhase !== "complete")
+    archive = roundArchive(room, room.game, "completed");
+  if (archive)
     statements.push(
       db()
         .prepare(
-          "INSERT OR IGNORE INTO rounds (id,room_code,payload,completed_at) SELECT ?,?,?,? WHERE EXISTS (SELECT 1 FROM rooms WHERE code=? AND version=?)",
+          "INSERT OR IGNORE INTO rounds (id,room_code,payload,completed_at) SELECT ?,?,?,? WHERE EXISTS (SELECT 1 FROM rooms WHERE code=? AND version=? AND state=?)",
         )
         .bind(
-          code + "-" + room.game.events[0].at,
+          code + "-" + archive.game.events[0].at,
           code,
-          JSON.stringify(exportRound(room, key)),
-          Date.now(),
+          JSON.stringify(archive),
+          now,
           code,
           version + 1,
+          after,
         ),
     );
-  }
   const [result] = await db().batch(statements);
   if (result.meta.changes !== 1)
     return response({ error: "Table updated. Please try again." }, 409);
