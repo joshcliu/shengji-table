@@ -2002,3 +2002,231 @@ input::placeholder {
 .reset-confirmation > div {
   flex-wrap: wrap;
 }
+
+.table-nav,
+.language-button,
+.ready-actions,
+.history-link,
+.jump-hand,
+.table-settings > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.table-nav {
+  gap: 18px;
+}
+.table-nav button {
+  min-height: 38px;
+}
+.language-button {
+  border: 1px solid #cbd2c3;
+  border-radius: 20px;
+  padding: 0 12px;
+  background: #fffefa;
+  color: var(--green);
+  font-size: 13px;
+}
+.language-button:hover,
+.table-settings > summary:hover {
+  background: #eef1e8;
+}
+:where(a, summary, select):focus-visible {
+  outline: 3px solid #b98e43;
+  outline-offset: 3px;
+}
+.table-settings {
+  border-block: 1px solid var(--border);
+  margin-top: 12px;
+  padding: 4px 0;
+}
+.table-settings > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 12px 5px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.table-settings > summary::-webkit-details-marker {
+  display: none;
+}
+.table-settings > summary svg:last-child {
+  margin-left: auto;
+}
+.table-settings[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.table-settings[open] {
+  padding-bottom: 12px;
+}
+.table-settings .leader-panel {
+  margin-top: 0;
+}
+.history-link,
+.jump-hand {
+  color: var(--green);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 36px;
+}
+.jump-hand {
+  margin-left: auto;
+  margin-right: 16px;
+}
+.history-close {
+  float: right;
+}
+.join-shortcut {
+  text-decoration: none;
+  max-width: 100%;
+}
+.ready-actions {
+  flex-wrap: wrap;
+}
+.round-progress {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+  gap: 4px;
+}
+.round-progress li {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 2px;
+  border-bottom: 2px solid #dce0d4;
+  color: #636c60;
+  font-size: 12px;
+}
+.round-progress li[aria-current] {
+  border-color: #32654d;
+  background: #e8eee2;
+  border-radius: 5px 5px 0 0;
+  color: #234a38;
+  font-weight: 700;
+}
+.progress-dot {
+  width: 6px;
+  height: 6px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+[aria-current] .progress-dot {
+  background: currentColor;
+}
+.round-progress .done {
+  border-color: #95ac8d;
+}
+.rules-modal h2 {
+  margin: 0 32px 10px 0;
+}
+.rules-modal p {
+  color: #475c4e;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.quick-start {
+  margin: 18px 0 22px;
+  padding-left: 24px;
+  list-style: decimal;
+}
+.quick-start li {
+  padding-left: 5px;
+  margin-bottom: 12px;
+}
+.quick-start li::marker {
+  color: var(--green);
+  font-weight: bold;
+}
+.quick-start li p {
+  margin: 3px 0 0;
+}
+.rules-modal h3 {
+  margin: 10px 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+.guide-topic {
+  border-top: 1px solid var(--border);
+}
+.guide-topic summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 600;
+}
+.guide-topic p {
+  margin: 0 0 12px;
+}
+#your-hand,
+#trick-history,
+#join-name {
+  scroll-margin-top: 12px;
+}
+:lang(zh-CN)
+  :is(
+    .eyebrow,
+    .table-title,
+    .player-name,
+    .sidebar-heading h1,
+    .table-welcome h2,
+    .section-label
+  ) {
+  letter-spacing: normal;
+}
+@media (max-width: 760px) {
+  .table-nav {
+    gap: 10px;
+  }
+  .table-nav .text-button {
+    font-size: 12px;
+  }
+  .language-button {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  .table-toolbar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .jump-hand {
+    margin-right: 0;
+  }
+  .round-progress li {
+    font-size: 11px;
+  }
+  .entry-panel {
+    width: 100%;
+  }
+  .in-room .sidebar:has(.entry-panel) .sidebar-heading {
+    display: block;
+  }
+  .in-room .sidebar-heading h1 {
+    font-size: 25px;
+    margin: 4px 0;
+  }
+  .in-room .sidebar-heading p {
+    margin-bottom: 8px;
+  }
+  .in-room .sidebar:has(.entry-panel) .table-connection {
+    margin: 2px 0 10px;
+  }
+  .join-shortcut {
+    font-size: 11px;
+    padding: 7px;
+  }
+}
+@media (max-width: 380px) {
+  .topbar {
+    padding: 0 10px;
+  }
+  .brand {
+    gap: 5px;
+  }
+  .table-nav {
+    gap: 8px;
+  }
+}

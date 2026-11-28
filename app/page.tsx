@@ -1,6 +1,15 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  createContext,
+  useContext,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import {
+  Languages,
+  Settings2,
   ArrowRight,
   ArrowUpRight,
   Check,
@@ -40,8 +49,25 @@ import {
   type UpdateResume,
 } from "@/lib/client-updates";
 import type { RoomView } from "@/lib/game/room";
+import {
+  LANGUAGE_KEY,
+  followPrompt,
+  preferredLanguage,
+  seatName,
+  tableError,
+  tableText,
+  type TableLanguage,
+  type TableText,
+} from "@/lib/table-language";
+
+const TextContext = createContext<TableText>(tableText("en"));
 const POS = ["south", "east", "north", "west"];
-const SUIT_NAMES = { S: "Spades", H: "Hearts", D: "Diamonds", C: "Clubs" };
+const SUIT_NAMES = {
+  S: ["Spades", "黑桃"],
+  H: ["Hearts", "红桃"],
+  D: ["Diamonds", "方片"],
+  C: ["Clubs", "梅花"],
+} as const;
 function Card({
   card,
   selected = false,
@@ -57,6 +83,7 @@ function Card({
   small?: boolean;
   back?: boolean;
 }) {
+  const t = useContext(TextContext);
   if (back)
     return (
       <span
@@ -69,6 +96,14 @@ function Card({
   const c = card!,
     s = suit(c),
     red = s === "H" || s === "D" || rank(c) === 16;
+  const spokenName = s
+    ? t(
+        `${rankName(rank(c))} of ${SUIT_NAMES[s][0]}`,
+        `${SUIT_NAMES[s][1]}${rankName(rank(c))}`,
+      )
+    : rank(c) === 16
+      ? t("Big joker", "大王")
+      : t("Small joker", "小王");
   const content = (
     <>
       <span className="card-corner">
@@ -91,7 +126,7 @@ function Card({
     <button
       type="button"
       className={cls}
-      aria-label={`${cardName(c)}${selected ? ", selected" : ""}`}
+      aria-label={`${spokenName}${selected ? t(", selected", "，已选") : ""}`}
       aria-pressed={selected}
       disabled={available === false && !selected}
       onClick={onClick}
@@ -99,7 +134,7 @@ function Card({
       {content}
     </button>
   ) : (
-    <span className={cls} aria-label={cardName(c)}>
+    <span className={cls} aria-label={spokenName}>
       {content}
     </span>
   );
@@ -114,6 +149,7 @@ function MiniCards({ cards }: { cards: number[] }) {
   );
 }
 function Rules({ close }: { close: () => void }) {
+  const t = useContext(TextContext);
   const panel = useRef<HTMLElement>(null);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -129,7 +165,7 @@ function Rules({ close }: { close: () => void }) {
           if (e.key === "Escape") close();
           if (e.key === "Tab") {
             const items =
-              panel.current?.querySelectorAll<HTMLButtonElement>("button");
+              panel.current?.querySelectorAll<HTMLElement>("button, summary");
             if (items?.length) {
               const first = items[0],
                 last = items[items.length - 1];
@@ -153,102 +189,146 @@ function Rules({ close }: { close: () => void }) {
         aria-labelledby="rules-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <button className="icon close" onClick={close} aria-label="Close rules">
+        <button
+          className="icon close"
+          onClick={close}
+          aria-label={t("Close guide", "关闭指南")}
+        >
           <X size={20} />
         </button>
-        <span className="eyebrow">THE TABLE RULES</span>
-        <h2 id="rules-title">
-          A familiar game.
-          <br />
-          One agreed set of rules.
-        </h2>
-        <p>
-          Four players. Partners opposite. Two decks, including four jokers.
-          Each player gets 25 cards; the dealer picks up and buries the
-          eight-card bottom.
+        <h2 id="rules-title">{t("How to play", "玩法指南")}</h2>
+        <p className="guide-intro">
+          {t(
+            "You and the player opposite you are partners. Together, try to catch the 5s, 10s and kings. Those are the cards worth points.",
+            "对面是你的搭档。两人合力抢分：5、10 和 K 是分牌，5 值 5 分，10 和 K 各值 10 分。",
+          )}
         </p>
-        <dl>
-          <dt>Declare trump</dt>
-          <dd>
-            Each player receives one card every {DEAL_INTERVAL_MS / 1000}{" "}
-            seconds. Flip a valid declaration during the deal or the final{" "}
-            {FINAL_CALL_MS / 1000}-second calling window. A level single is
-            beaten by a level pair, then a small-joker pair, then a big-joker
-            pair. Equal-strength bids cannot overcall. You may strengthen your
-            own single with its matching pair. Each new call leaves at least{" "}
-            {FINAL_CALL_MS / 1000} seconds to respond. With no calls, trump is
-            selected from the bottom.
-          </dd>
-          <dt>Follow suit and pairs</dt>
-          <dd>
-            Level cards and jokers are always trumps, including in no-trump
-            hands. Follow the effective suit as far as possible and supply as
-            many pairs as the lead requires. This table uses pair-priority
-            following: following tractors need not be consecutive, but only a
-            matching consecutive tractor can win a tractor trick.
-          </dd>
-          <dt>Tractors and throws</dt>
-          <dd>
-            Consecutive identical pairs form tractors; the level rank is
-            skipped. Equal off-suit level pairs are not consecutive. Mixed
-            top-card throws are checked automatically against every other hand.
-            A failed throw becomes its weakest beatable single or pair, without
-            a points penalty.
-          </dd>
-          <dt>Points and levels</dt>
-          <dd>
-            Fives are 5 points; tens and kings are 10. Attackers need 80. If
-            they win the final trick, bottom points are multiplied by twice the
-            number of cards led. Defenders advance 3 / 2 / 1 levels at 0 / below
-            40 / below 80 points. Attackers take over at 80 and advance one
-            level per additional 40. First team past Ace wins.
-          </dd>
-          <dt>Play and reconnect</dt>
-          <dd>
-            Everyone with this link arrives at the same table. Bots fill every
-            seat until a player joins and takes one over, even during a round.
-            Before a game starts, use Sit here to switch with a bot immediately.
-            Request swap invites another player to exchange seats; they must
-            accept before either person moves. They can decline, or you can
-            cancel the request. Partners sit opposite. End the game first if you
-            want to rearrange an existing table. Refreshing on the same browser
-            restores your seat. After about 15 seconds without a connection, a
-            bot covers your turns while your seat stays reserved. Reconnecting
-            gives you control again. Autoplay makes a legal move for your own
-            seat; it never reveals another hand. Leaving returns your seat to a
-            bot. The first human to join is the room leader. Only the leader can
-            start games, and they can pass leadership to another connected
-            player. If the leader disconnects, a random connected player becomes
-            leader. Every human, including the leader, must click Ready before a
-            new game. Between rounds of that game, the leader can start the next
-            round without another ready-up. Bots are always ready. Seat changes
-            clear everyone's ready status. Any seated player can reset the game,
-            keeping connected players and saved rounds, replacing disconnected
-            players with bots, and returning to the waiting table to ready up
-            again at level 2. Reset also works on the waiting table. Each human
-            gets five minutes to bury the bottom and one minute per card play.
-            At expiry, the timer makes one legal move automatically. Each new
-            turn receives its full time allowance.
-          </dd>
-          <dt>Saved games</dt>
-          <dd>
-            Moves, timestamps, declarations, deals, and bottom cards are saved
-            with the table. Seated players can download completed rounds as
-            JSON. Hidden cards are never included in live spectator views.
-          </dd>
-        </dl>
-        <p className="muted">
-          This is an initial research prototype. Review these house rules with
-          your group before collecting evaluation data.
-        </p>
+        <ol className="quick-start">
+          <li>
+            <strong>{t("Take a seat", "入座准备")}</strong>
+            <p>
+              {t(
+                "Enter a name and join. You can switch seats before you mark yourself ready. When everyone is ready, the room leader starts.",
+                "输入昵称并入座。想和朋友搭档，可以在准备前换到对面。所有真人都准备后，由桌主开局。",
+              )}
+            </p>
+          </li>
+          <li>
+            <strong>{t("Watch the deal", "发牌与亮主")}</strong>
+            <p>
+              {t(
+                "A level card can set the trump suit. If you want to call, choose a highlighted option and flip it. You can also let the deal continue. The dealer then buries eight cards.",
+                "发牌时可以用级牌亮主。想亮主就选中可亮的牌，再点「亮主」；也可以等发牌结束。随后庄家选八张牌扣底。",
+              )}
+            </p>
+          </li>
+          <li>
+            <strong>{t("Play a trick", "跟牌抢分")}</strong>
+            <p>
+              {t(
+                "The dealer leads. On your turn, pick highlighted cards and confirm with Play cards. Suggest a play selects a legal move for you to review. The winner collects the points and leads next.",
+                "庄家先出。轮到你时选择高亮的牌，再点「出牌」。也可以点「推荐出牌」看看建议。赢墩的一方收走分牌，赢家领出下一墩。",
+              )}
+            </p>
+          </li>
+        </ol>
+        <h3>{t("Table rules", "本桌规则")}</h3>
+        {[
+          [
+            t("Dealing and declaring trump", "发牌与亮主"),
+            t(
+              `Two decks include four jokers. Each player gets 25 cards, one every ${DEAL_INTERVAL_MS / 1000} seconds. Call during the deal or the final ${FINAL_CALL_MS / 1000} seconds. In ascending order, a level single, level pair, small-joker pair, or big-joker pair can call. Only a stronger call can overcall. You can reinforce your single with its matching pair. Each call gives at least ${FINAL_CALL_MS / 1000} more seconds to respond. A joker pair calls no trump. If nobody calls, the bottom decides trump.`,
+              `两副牌共 108 张，含四张王。每人每 ${DEAL_INTERVAL_MS / 1000} 秒摸一张，共 25 张。发牌中和发完后的 ${FINAL_CALL_MS / 1000} 秒内都可亮主。由弱到强依次是单张级牌、同花色级牌对、小王对、大王对，必须更强才能反主。可以用同花色级牌对加固自己的单亮。每次亮主后至少留 ${FINAL_CALL_MS / 1000} 秒反主。王对定无主，无人亮主则由底牌定主。`,
+            ),
+          ],
+          [
+            t("Following suit, pairs and tractors", "跟牌、对子与拖拉机"),
+            t(
+              "Level cards and jokers are always trumps, even in no trump. Follow as many cards of the led suit as you hold and as many pairs as the lead requires and your hand allows. Adjacent pairs in one suit form a tractor, skipping the level rank. Equal off-suit level pairs are not adjacent. Following pairs need not be consecutive, but beating a tractor requires a matching tractor.",
+              "级牌和王始终算主牌，无主时也一样。首家出哪一门，就尽量跟足那一门；首家出对子时，有对必须尽量跟对。同一门中相邻的对子组成拖拉机，顺序跳过级牌。不同花色的副级牌同大，不能连对。跟拖拉机时对子可以不相连，要压过它则必须出相同长度的拖拉机。",
+            ),
+          ],
+          [
+            t("Throwing", "甩牌"),
+            t(
+              "You can lead several groups from one suit together. The table checks the other hands. If another player can beat part of the throw, only the weakest beatable single or pair is played. There is no point penalty.",
+              "首家可以把同一门的多组牌一起甩出。系统会检查其他三家的手牌。若有人能压过其中一组，则只出能被压过的最小单张或对子，不扣分。",
+            ),
+          ],
+          [
+            t("Scoring and levels", "得分与升级"),
+            t(
+              "Attackers need 80 points to take over. If they win the last trick, multiply the buried points by twice the number of cards led. At 0, 5–35, or 40–75 attacking points, defenders advance 3, 2, or 1 levels. At 80 the attackers take over, then gain one level per additional 40. The first team past ace wins the match.",
+              "闲家拿到 80 分即可上台。闲家赢末墩时，底分乘以末墩首家出牌张数的两倍。闲家得 0 分、5～35 分、40～75 分，庄家分别升三、二、一级。闲家到 80 分上台，此后每多 40 分升一级。先打过 A 的一方赢得比赛。",
+            ),
+          ],
+          [
+            t("Seats, bots and reconnecting", "座位、机器人与重连"),
+            t(
+              "Bots fill open seats, even mid-round. Before a game, swap with a bot immediately or ask a player to trade. Moving clears readiness. The first player is room leader and can pass leadership. A connected player takes over if the leader disconnects. Ready up for a new match only. Reconnect in the same browser to reclaim your seat. After about 15 seconds offline a bot covers for you. Leaving releases your seat.",
+              "空位由机器人补上，牌局中也能加入并接手。开赛前可直接和机器人换座，和真人换座需对方同意。换座会清除准备状态。首位入座者为桌主，可以转让桌主身份；掉线后由在线玩家接任。只需在新比赛开始前准备。掉线约 15 秒后由机器人代打，用同一浏览器重连即可接手。主动离座会释放座位。",
+            ),
+          ],
+          [
+            t("Timers, resets and saved games", "限时、重置与牌局记录"),
+            t(
+              "You have five minutes to bury and one minute per play. On timeout the bot makes one move. Turn on autoplay for continuous help. Any seated player can reset to level 2. Connected players stay seated, disconnected seats return to bots, and finished rounds are kept. Seated players can export completed deals, moves, timestamps and bottom cards as JSON. Spectators see public cards only.",
+              "扣底限时五分钟，每次出牌限时一分钟。超时后机器人代操作一次；开启托管则会持续代打。任何入座玩家都能重置，从 2 重新开始。在线玩家保留座位，掉线座位交还机器人，已完成的牌局会保留。入座玩家可导出记录，包括发牌、出牌、时间和底牌。旁观者只能看到已公开的牌。",
+            ),
+          ],
+        ].map(([title, body]) => (
+          <details className="guide-topic" key={title}>
+            <summary>{title}</summary>
+            <p>{body}</p>
+          </details>
+        ))}
         <button className="primary" onClick={close}>
-          Back to the table <ArrowRight size={17} />
+          {t("Back to the table", "返回牌桌")} <ArrowRight size={17} />
         </button>
       </section>
     </div>
   );
 }
 export default function Home() {
+  const [language, setLanguage] = useState<TableLanguage>("en");
+  const t = tableText(language);
+  useEffect(() => {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(LANGUAGE_KEY);
+    } catch {
+      /* Use the browser language. */
+    }
+    setLanguage(preferredLanguage(saved, navigator.language));
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = language === "en" ? "Shengji Table — 升级" : "升级牌桌";
+  }, [language]);
+  function changeLanguage() {
+    const next = language === "en" ? "zh-CN" : "en";
+    setLanguage(next);
+    try {
+      localStorage.setItem(LANGUAGE_KEY, next);
+    } catch {
+      /* Applies for this visit. */
+    }
+  }
+  return (
+    <TextContext.Provider value={t}>
+      <Table language={language} changeLanguage={changeLanguage} />
+    </TextContext.Provider>
+  );
+}
+
+function Table({
+  language,
+  changeLanguage,
+}: {
+  language: TableLanguage;
+  changeLanguage: () => void;
+}) {
+  const t = useContext(TextContext);
   const [room, setRoom] = useState<RoomView | null>(null),
     [name, setName] = useState(""),
     [selected, setSelected] = useState<number[]>([]),
@@ -541,6 +621,7 @@ export default function Home() {
       (liveCalling || g.turn === you) &&
       g.phase !== "complete";
   const canBury = !!g && g.phase === "bury" && you === g.dealer && myTurn;
+  const nameAt = (seat: number) => seatName(room?.seats[seat], t);
   const leadershipTargets =
     room?.seats.flatMap((player, seat) =>
       player?.kind === "human" && !player.disconnected && seat !== you
@@ -548,12 +629,10 @@ export default function Home() {
         : [],
     ) ?? [];
   const teamNames = [0, 1].map((team) =>
-    [team, team + 2]
-      .map((seat) => room?.seats[seat]?.name || "Open seat")
-      .join(" + "),
+    [team, team + 2].map(nameAt).join(" + "),
   );
   const waitingForBury = g?.phase === "bury" && !canBury;
-  const dealerName = room?.seats[g?.dealer ?? -1]?.name || "the dealer";
+  const dealerName = g ? nameAt(g.dealer) : t("the dealer", "庄家");
   const validCall = !!g?.bidOptions.some(
     (p) => p.length === selected.length && p.every((c) => selected.includes(c)),
   );
@@ -584,26 +663,34 @@ export default function Home() {
         ? winner(g.trick, g.trump)
         : g.tricks.at(-1)!.winner
       : null;
-  const winningLabel = g?.trick.length ? "Currently Winning" : "Won trick";
+  const winningLabel = g?.trick.length
+    ? t("Currently Winning", "暂时领先")
+    : t("Won trick", "赢得此墩");
   const phaseText = !room
-    ? "Connecting to the table…"
+    ? t("Connecting to the table…", "正在连接牌桌…")
     : !g
-      ? "Waiting for players"
+      ? t("Waiting for players", "等待玩家")
       : g.phase === "dealing"
-        ? `Dealing · ${g.dealt}/25 cards`
+        ? t(`Dealing · ${g.dealt}/25 cards`, `发牌中 · ${g.dealt}/25 张`)
         : g.phase === "calling"
-          ? `Final calls · ${g.callRemaining}s`
+          ? t(
+              `Final calls · ${g.callRemaining}s`,
+              `最后亮主 · ${g.callRemaining} 秒`,
+            )
           : g.phase === "bidding"
-            ? "Declare trump"
+            ? t("Declare trump", "亮主")
             : g.phase === "bury"
               ? canBury
-                ? "Set the bottom"
-                : `Waiting for ${dealerName} to bury`
+                ? t("Set the bottom", "扣底")
+                : t(
+                    `Waiting for ${dealerName} to bury`,
+                    `等待${dealerName}扣底`,
+                  )
               : g.phase === "complete"
-                ? "Round complete"
+                ? t("Round complete", "本局结束")
                 : myTurn
-                  ? "Your turn"
-                  : `${room.seats[g.turn]?.name} to play`;
+                  ? t("Your turn", "轮到你了")
+                  : t(`${nameAt(g.turn)} to play`, `轮到${nameAt(g.turn)}出牌`);
   const handGroups = g
     ? ["T", ...SUITS]
         .map((s) => ({
@@ -612,6 +699,22 @@ export default function Home() {
         }))
         .filter((x) => x.cards.length)
     : [];
+  const ledSuit = lead.length ? effectiveSuit(lead[0], trump) : null;
+  const ledSuitName =
+    ledSuit === "T"
+      ? t("trump", "主牌")
+      : ledSuit
+        ? SYMBOL[ledSuit as keyof typeof SYMBOL]
+        : "";
+  const following =
+    handGroups.find((group) => group.s === ledSuit)?.cards.length ?? 0;
+  const handStage = isCalling
+    ? 0
+    : g?.phase === "bury"
+      ? 1
+      : g?.phase === "play"
+        ? 2
+        : 3;
   const totalTaken = g?.points.reduce((a, b) => a + b, 0) || 0;
   return (
     <main className="app-shell" data-release={RELEASE_ID}>
@@ -619,7 +722,10 @@ export default function Home() {
         <div className="update-overlay">
           <div className="update-notice" role="status">
             <LoaderCircle className="spin" size={18} />
-            Updating… Your seat and game will reconnect automatically.
+            {t(
+              "Updating… Your seat and game will reconnect automatically.",
+              "正在更新… 即将自动回到你的座位和当前牌局。",
+            )}
           </div>
         </div>
       )}
@@ -627,30 +733,51 @@ export default function Home() {
         <div className="brand">
           <span className="brand-mark">升</span>
           <span>
-            shengji<span className="brand-light"> / table</span>
+            {t("Shengji", "升级")}
+            <span className="brand-light">{t(" / table", " / 牌桌")}</span>
           </span>
         </div>
-        <div className="top-center">
-          <span className="live-dot" /> FOUR PLAYERS. ONE TABLE.
-        </div>
-        <button className="text-button" onClick={() => setRules(true)}>
-          <HelpCircle size={17} /> How to play
-        </button>
+        <nav
+          className="table-nav"
+          aria-label={t("Table navigation", "牌桌导航")}
+        >
+          <button className="text-button" onClick={() => setRules(true)}>
+            <HelpCircle size={17} /> {t("How to play", "玩法指南")}
+          </button>
+          <button
+            className="language-button"
+            onClick={changeLanguage}
+            lang={language === "en" ? "zh-CN" : "en"}
+          >
+            <Languages size={15} /> {language === "en" ? "简体中文" : "English"}
+          </button>
+        </nav>
       </header>
       <div className={`workspace ${room ? "in-room" : ""}`}>
         <aside className="sidebar">
           <div className="sidebar-heading">
-            <span className="eyebrow">升级 · TRACTOR</span>
-            <h1>At the table.</h1>
-            <p>One link, one table. Partners sit opposite.</p>
+            <h1>
+              {you < 0
+                ? t("Join the table", "加入牌桌")
+                : t("Your table", "我的牌桌")}
+            </h1>
+            <p>
+              {t(
+                "Partners sit opposite. Bots fill the open seats.",
+                "对面是你的搭档，空位由机器人补上。",
+              )}
+            </p>
           </div>
           {!room ? (
             <section className="entry-panel" role="status">
               <LoaderCircle className="spin" size={20} />
               <p>
                 {connected
-                  ? "Opening the shared table…"
-                  : "Connecting to the table. Retrying…"}
+                  ? t("Opening the shared table…", "正在打开牌桌…")
+                  : t(
+                      "Connecting to the table. Retrying…",
+                      "正在重新连接牌桌…",
+                    )}
               </p>
             </section>
           ) : (
@@ -659,17 +786,33 @@ export default function Home() {
                 className={`connection table-connection ${connected ? "" : "offline"}`}
               >
                 <span className="live-dot" />
-                {connected ? "Table connected" : "Reconnecting…"}
+                {connected
+                  ? t("Table connected", "已连接牌桌")
+                  : t("Reconnecting…", "正在重连…")}
               </div>
               {you < 0 && (
-                <section className="entry-panel">
-                  <label htmlFor="join-name">Your name</label>
+                <form
+                  className="entry-panel"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (
+                      !busy &&
+                      name.trim() &&
+                      room.seats.some((s) => s?.kind !== "human")
+                    )
+                      act({ type: "join", name });
+                  }}
+                >
+                  <label htmlFor="join-name">
+                    {t("Your name", "你的昵称")}
+                  </label>
                   <input
                     id="join-name"
                     value={name}
                     maxLength={24}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Take a seat"
+                    placeholder={t("Your nickname", "输入昵称")}
+                    autoComplete="nickname"
                   />
                   <button
                     className="primary"
@@ -678,25 +821,34 @@ export default function Home() {
                       !name.trim() ||
                       room.seats.every((s) => s?.kind === "human")
                     }
-                    onClick={() => act({ type: "join", name })}
+                    type="submit"
                   >
                     {room.seats.every((s) => s?.kind === "human")
-                      ? "Table is full"
-                      : "Join game"}{" "}
+                      ? t("Table is full", "座位已满")
+                      : t("Join game", "入座")}{" "}
                     <ArrowRight size={17} />
                   </button>
                   <p className="join-help">
                     {room.seats.every((s) => s?.kind === "human")
-                      ? "Four players are seated. You can watch the game."
+                      ? t(
+                          "Four players are seated. You can watch the game.",
+                          "四人已坐满，你可以在这里旁观。",
+                        )
                       : g && g.phase !== "complete"
-                        ? "Take over a bot and continue with its current hand."
-                        : "You’ll replace a bot. Friends can join whenever they’re ready."}
+                        ? t(
+                            "Take over a bot and continue with its current hand.",
+                            "入座后，你将接手机器人当前的手牌。",
+                          )
+                        : t(
+                            "You’ll replace a bot. Friends can join whenever they’re ready.",
+                            "你将接替一个机器人，朋友也可以随后加入。",
+                          )}
                   </p>
-                </section>
+                </form>
               )}
               <section className="score-panel">
                 <div className="section-label">
-                  THE PARTNERSHIPS <Flag size={14} />
+                  {t("THE PARTNERSHIPS", "搭档与级数")} <Flag size={14} />
                 </div>
                 {[0, 1].map((team) => (
                   <div className={`team-row team-${team}`} key={team}>
@@ -705,7 +857,7 @@ export default function Home() {
                       <strong>{teamNames[team]}</strong>
                     </div>
                     <div className="level">
-                      <small>LEVEL</small>
+                      <small>{t("LEVEL", "级数")}</small>
                       <strong>
                         {rankName(Math.min(g?.levels[team] || 2, 14))}
                       </strong>
@@ -713,203 +865,276 @@ export default function Home() {
                   </div>
                 ))}
               </section>
-              <section className="leader-panel" aria-label="Room leadership">
-                <p>
-                  <span className="label">ROOM LEADER</span>
-                  <strong>
-                    {room.leaderSeat >= 0
-                      ? room.seats[room.leaderSeat]?.name
-                      : "First player to join"}
-                    {room.host ? " (you)" : ""}
-                  </strong>
-                </p>
-                {room.host && leadershipTargets.length > 0 && (
-                  <>
-                    <label htmlFor="leader-target">Pass leadership to</label>
-                    <div className="leader-transfer">
-                      <select
-                        id="leader-target"
-                        value={leaderTarget}
-                        disabled={busy}
-                        onChange={(e) => setLeaderTarget(e.target.value)}
-                      >
-                        <option value="">Choose a player</option>
-                        {leadershipTargets.map(({ name, seat }) => (
-                          <option key={seat} value={seat}>
-                            {name}
+              <details className="table-settings">
+                <summary>
+                  <Settings2 size={16} />
+                  {t("Table controls", "牌桌管理")}
+                  <ChevronDown size={15} />
+                </summary>
+                <section
+                  className="leader-panel"
+                  aria-label={t("Room leadership", "桌主设置")}
+                >
+                  <p>
+                    <span className="label">{t("ROOM LEADER", "桌主")}</span>
+                    <strong>
+                      {room.leaderSeat >= 0
+                        ? nameAt(room.leaderSeat)
+                        : t("First player to join", "首位入座的玩家")}
+                      {room.host ? t(" (you)", "（你）") : ""}
+                    </strong>
+                  </p>
+                  {room.host && leadershipTargets.length > 0 && (
+                    <>
+                      <label htmlFor="leader-target">
+                        {t("Pass leadership to", "转让桌主给")}
+                      </label>
+                      <div className="leader-transfer">
+                        <select
+                          id="leader-target"
+                          value={leaderTarget}
+                          disabled={busy}
+                          onChange={(e) => setLeaderTarget(e.target.value)}
+                        >
+                          <option value="">
+                            {t("Choose a player", "选择玩家")}
                           </option>
-                        ))}
-                      </select>
-                      <button
-                        className="secondary"
-                        disabled={
-                          busy ||
-                          leaderTarget === "" ||
-                          !leadershipTargets.some(
-                            ({ seat }) => String(seat) === leaderTarget,
-                          )
-                        }
-                        onClick={() =>
+                          {leadershipTargets.map(({ name, seat }) => (
+                            <option key={seat} value={seat}>
+                              {name}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          className="secondary"
+                          disabled={
+                            busy ||
+                            leaderTarget === "" ||
+                            !leadershipTargets.some(
+                              ({ seat }) => String(seat) === leaderTarget,
+                            )
+                          }
+                          onClick={() =>
+                            act({
+                              type: "transfer-leader",
+                              seat: Number(leaderTarget),
+                            })
+                          }
+                        >
+                          {t("Pass leadership", "转让桌主")}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </section>
+                <section
+                  className="leader-panel bot-setting"
+                  aria-label={t("Table bots", "本桌机器人")}
+                >
+                  {room.host && (!g || g.phase === "complete") ? (
+                    <>
+                      <label className="label" htmlFor="table-bots">
+                        {t("Table bots", "本桌机器人")}
+                      </label>
+                      <select
+                        id="table-bots"
+                        value={room.botStyle}
+                        disabled={busy}
+                        onChange={(e) =>
                           act({
-                            type: "transfer-leader",
-                            seat: Number(leaderTarget),
+                            type: "set-bot-style",
+                            style: e.target.value,
                           })
                         }
                       >
-                        Pass leadership
+                        <option value="v1">V1</option>
+                        <option value="heuristic">
+                          {t("Heuristic", "规则型")}
+                        </option>
+                      </select>
+                    </>
+                  ) : (
+                    <p>
+                      <span className="label">
+                        {t("Table bots", "本桌机器人")}
+                      </span>
+                      <strong>
+                        {room.botStyle === "heuristic"
+                          ? t("Heuristic", "规则型")
+                          : "V1"}
+                      </strong>
+                    </p>
+                  )}
+                </section>
+                <div className="sidebar-actions">
+                  {room.canExport && (
+                    <button className="text-button" onClick={download}>
+                      <Download size={16} /> {t("Export games", "导出牌局")}
+                    </button>
+                  )}
+                  {you >= 0 && (
+                    <button
+                      className="text-button"
+                      disabled={busy}
+                      onClick={() => act({ type: "leave" })}
+                    >
+                      {t("Leave seat · bot takes over", "离座并交由机器人接手")}
+                    </button>
+                  )}
+                  {you >= 0 && !resetPrompt && (
+                    <button
+                      className="game-reset-button"
+                      disabled={busy}
+                      onClick={() => setResetPrompt(true)}
+                    >
+                      <RotateCcw size={16} /> {t("Reset game", "重置比赛")}
+                    </button>
+                  )}
+                </div>
+                {you >= 0 && resetPrompt && (
+                  <section className="reset-confirmation" role="alert">
+                    <strong>
+                      {g
+                        ? t("Reset this game?", "重置这场比赛？")
+                        : t("Reset this table?", "重置牌桌？")}
+                    </strong>
+                    <p>
+                      {g
+                        ? t(
+                            "The unfinished hand will be discarded. ",
+                            "当前未完成的牌局将被清除。",
+                          )
+                        : ""}
+                      {t(
+                        "Connected players keep their seats. Bots replace disconnected players. Finished rounds stay saved. Everyone readies up again at level 2.",
+                        "在线玩家保留座位，掉线玩家由机器人替换。已完成的牌局会保留，所有人重新准备，从 2 开始。",
+                      )}
+                    </p>
+                    <div>
+                      <button
+                        className="secondary"
+                        disabled={busy}
+                        onClick={() => setResetPrompt(false)}
+                      >
+                        {t("Cancel", "取消")}
+                      </button>
+                      <button
+                        className="primary"
+                        disabled={busy}
+                        onClick={() => act({ type: "reset" })}
+                      >
+                        {t("Reset game", "重置比赛")}
                       </button>
                     </div>
-                  </>
+                  </section>
                 )}
-              </section>
-              <section
-                className="leader-panel bot-setting"
-                aria-label="Table bots"
-              >
-                {room.host && (!g || g.phase === "complete") ? (
-                  <>
-                    <label className="label" htmlFor="table-bots">
-                      Table bots
-                    </label>
-                    <select
-                      id="table-bots"
-                      value={room.botStyle}
-                      disabled={busy}
-                      onChange={(e) =>
-                        act({ type: "set-bot-style", style: e.target.value })
-                      }
-                    >
-                      <option value="v1">V1</option>
-                      <option value="heuristic">Heuristic</option>
-                    </select>
-                  </>
-                ) : (
-                  <p>
-                    <span className="label">Table bots</span>
-                    <strong>
-                      {room.botStyle === "heuristic" ? "Heuristic" : "V1"}
-                    </strong>
-                  </p>
-                )}
-              </section>
-              <div className="sidebar-actions">
-                {room.canExport && (
-                  <button className="text-button" onClick={download}>
-                    <Download size={16} /> Export games
-                  </button>
-                )}
-                <button
-                  className="text-button"
-                  onClick={() => setShowHistory(!showHistory)}
+              </details>
+              {g && (
+                <a
+                  className="history-link"
+                  href="#trick-history"
+                  onClick={() => setShowHistory(true)}
                 >
-                  <RotateCcw size={16} />
-                  {showHistory ? "Hide" : "Show"} trick history
-                </button>
-                {you >= 0 && (
-                  <button
-                    className="text-button"
-                    disabled={busy}
-                    onClick={() => act({ type: "leave" })}
-                  >
-                    Leave seat · bot takes over
-                  </button>
-                )}
-                {you >= 0 && !resetPrompt && (
-                  <button
-                    className="game-reset-button"
-                    disabled={busy}
-                    onClick={() => setResetPrompt(true)}
-                  >
-                    <RotateCcw size={16} /> Reset game
-                  </button>
-                )}
-              </div>
-              {you >= 0 && resetPrompt && (
-                <section className="reset-confirmation" role="alert">
-                  <strong>
-                    {g ? "Reset this game?" : "Reset this table?"}
-                  </strong>
-                  <p>
-                    {g ? "The unfinished hand will be discarded. " : ""}
-                    Disconnected players will be replaced with bots. Connected
-                    players keep their seats, and saved rounds stay. If the
-                    leader is disconnected, you become leader. Everyone readies
-                    up again before starting a fresh game at level 2.
-                  </p>
-                  <div>
-                    <button
-                      className="secondary"
-                      disabled={busy}
-                      onClick={() => setResetPrompt(false)}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      className="primary"
-                      disabled={busy}
-                      onClick={() => act({ type: "reset" })}
-                    >
-                      Reset game
-                    </button>
-                  </div>
-                </section>
+                  <RotateCcw size={15} />
+                  {t("Trick history", "出牌记录")}
+                </a>
               )}
             </>
           )}
-          <div className="sidebar-footer">
-            <span>SHENGJI TABLE</span>
-            <span>01 / PLAY</span>
-          </div>
         </aside>
         <section className="game-area">
           <div className="table-toolbar">
             <div>
-              <span className="table-title">The shared table</span>
+              <span className="table-title">
+                {t("The shared table", "公共牌桌")}
+              </span>
               <span className="mode-tag">
-                {g ? `ROUND ${g.round}` : "FOUR-PLAYER SHENGJI"}
+                {g
+                  ? t(`Round ${g.round}`, `第 ${g.round} 局`)
+                  : t("FOUR-PLAYER SHENGJI", "四人升级")}
               </span>
             </div>
+            {g && you >= 0 && g.phase !== "complete" && (
+              <a className="jump-hand" href="#your-hand">
+                {t("Go to my hand", "查看手牌")} ↓
+              </a>
+            )}
             <div className="trump-chip">
               {g && !isCalling ? (
                 <>
-                  <span>TRUMP</span>
+                  <span>{t("TRUMP", "主牌")}</span>
                   <b
                     className={
                       trump.suit === "H" || trump.suit === "D" ? "red" : ""
                     }
                   >
-                    {trump.suit ? SYMBOL[trump.suit] : "NT"}
+                    {trump.suit ? SYMBOL[trump.suit] : t("NT", "无主")}
                   </b>
                   <strong>{rankName(trump.rank)}</strong>
                 </>
               ) : (
                 <>
-                  <span>108 CARDS</span>
-                  <span className="chip-divider" />2 DECKS
+                  <span>{t("108 CARDS", "108 张")}</span>
+                  <span className="chip-divider" />
+                  {t("2 DECKS", "两副牌")}
                 </>
               )}
             </div>
           </div>
+          {g && (
+            <ol
+              className="round-progress"
+              aria-label={t("Round progress", "本局进度")}
+            >
+              {[
+                t("Deal & call", "发牌亮主"),
+                t("Bury", "庄家扣底"),
+                t("Play tricks", "出牌"),
+                t("Score", "结算"),
+              ].map((label, i) => (
+                <li
+                  key={i}
+                  className={i < handStage ? "done" : undefined}
+                  aria-current={i === handStage ? "step" : undefined}
+                >
+                  {i < handStage ? (
+                    <Check size={12} aria-hidden="true" />
+                  ) : (
+                    <span className="progress-dot" />
+                  )}
+                  {label}
+                </li>
+              ))}
+            </ol>
+          )}
           {!g &&
             room?.swapRequests?.map((swap) => {
-              const other =
-                room.seats[swap.incoming ? swap.fromSeat : swap.toSeat];
+              const other = nameAt(swap.incoming ? swap.fromSeat : swap.toSeat);
               return (
                 <section
                   className="swap-request"
-                  aria-label="Seat swap request"
+                  aria-label={t("Seat swap request", "换座请求")}
                   key={swap.id}
                 >
                   <div role="status">
                     <strong>
                       {swap.incoming
-                        ? `${other?.name} wants to swap seats.`
-                        : "Swap requested"}
+                        ? t(
+                            `${other} wants to swap seats.`,
+                            `${other}想和你换座。`,
+                          )
+                        : t("Swap requested", "已请求换座")}
                     </strong>
                     <p>
                       {swap.incoming
-                        ? "Accept to exchange your seats before the game starts."
-                        : `Waiting for ${other?.name} to accept.`}
+                        ? t(
+                            "Accept to exchange your seats before the game starts.",
+                            "同意后，你们会在开局前交换座位。",
+                          )
+                        : t(
+                            `Waiting for ${other} to accept.`,
+                            `等待${other}同意。`,
+                          )}
                     </p>
                   </div>
                   <div className="swap-request-actions">
@@ -925,7 +1150,7 @@ export default function Home() {
                             })
                           }
                         >
-                          Decline
+                          {t("Decline", "拒绝")}
                         </button>
                         <button
                           className="primary"
@@ -937,7 +1162,7 @@ export default function Home() {
                             })
                           }
                         >
-                          Accept swap
+                          {t("Accept swap", "同意换座")}
                         </button>
                       </>
                     ) : (
@@ -945,23 +1170,31 @@ export default function Home() {
                         className="secondary"
                         disabled={busy}
                         onClick={() =>
-                          act({ type: "cancel-seat-swap", requestId: swap.id })
+                          act({
+                            type: "cancel-seat-swap",
+                            requestId: swap.id,
+                          })
                         }
                       >
-                        Cancel request
+                        {t("Cancel request", "撤回请求")}
                       </button>
                     )}
                   </div>
                 </section>
               );
             })}
-          {room?.requiresReady && (
-            <section className="ready-panel" aria-label="Player readiness">
+          {room?.requiresReady && you >= 0 && (
+            <section
+              className="ready-panel"
+              aria-label={t("Player readiness", "玩家准备状态")}
+            >
               <div role="status">
                 <strong>
                   {room.allReady
-                    ? "Everyone is ready."
-                    : "Ready for a new game?"}
+                    ? t("Everyone is ready.", "全员已准备")
+                    : room.seats[you]?.ready
+                      ? t("Waiting for the other players", "等待其他玩家准备")
+                      : t("Ready to play?", "准备好了吗？")}
                 </strong>
                 <p>
                   {
@@ -969,13 +1202,29 @@ export default function Home() {
                       .length
                   }
                   /{room.seats.filter((s) => s?.kind === "human").length}{" "}
-                  players ready · Bots are always ready.
+                  {t(
+                    "players ready · Bots are always ready.",
+                    "人已准备 · 机器人自动准备。",
+                  )}
                   {room.allReady
-                    ? " The room leader can start."
-                    : " Every player must be ready and connected."}
+                    ? t(" The room leader can start.", "桌主可以开始了。")
+                    : t(
+                        " Every player must be ready and connected.",
+                        "所有真人玩家都需在线并准备。",
+                      )}
                 </p>
               </div>
-              {you >= 0 && (
+              <div className="ready-actions">
+                {room.host && room.canStart && (
+                  <button
+                    className="primary"
+                    disabled={busy}
+                    onClick={() => act({ type: "start" })}
+                  >
+                    {g ? t("New match", "新比赛") : t("Start game", "开始比赛")}{" "}
+                    <ArrowRight size={16} />
+                  </button>
+                )}
                 <button
                   className={room.seats[you]?.ready ? "secondary" : "primary"}
                   disabled={busy}
@@ -984,16 +1233,18 @@ export default function Home() {
                     act({ type: "ready", ready: !room.seats[you]?.ready })
                   }
                 >
-                  {room.seats[you]?.ready ? "Not ready" : "Ready"}
+                  {room.seats[you]?.ready
+                    ? t("Cancel ready", "取消准备")
+                    : t("Ready", "准备")}
                 </button>
-              )}
+              </div>
             </section>
           )}
           <div className={`felt-table ${!room ? "preview-table" : ""}`}>
             <div className="felt-line" />
             <div className="table-watermark">
               升<br />
-              <span>SHENGJI</span>
+              <span>{t("SHENGJI", "升级")}</span>
             </div>
             {[0, 1, 2, 3].map((seat) => {
               const relative = (seat - anchor + 4) % 4,
@@ -1006,19 +1257,22 @@ export default function Home() {
                 playerRole =
                   player?.kind === "human"
                     ? room?.leaderSeat === seat
-                      ? "Room leader"
+                      ? t("Room leader", "桌主")
                       : g
                         ? ""
-                        : "Player"
+                        : t("Player", "玩家")
                     : player?.kind === "v1"
-                      ? "V1 bot"
+                      ? t("V1 bot", "V1 机器人")
                       : player?.kind === "random"
-                        ? "Random bot"
-                        : "Heuristic bot",
+                        ? t("Random bot", "随机机器人")
+                        : t("Heuristic bot", "规则型机器人"),
                 playerDetails = [
                   playerRole,
                   g
-                    ? `${g.handCounts[seat]} ${g.handCounts[seat] === 1 ? "card" : "cards"}`
+                    ? t(
+                        `${g.handCounts[seat]} ${g.handCounts[seat] === 1 ? "card" : "cards"}`,
+                        `${g.handCounts[seat]} 张手牌`,
+                      )
                     : null,
                 ]
                   .filter(Boolean)
@@ -1028,7 +1282,18 @@ export default function Home() {
                   key={seat}
                   className={`seat ${POS[relative]} ${active ? "active" : ""} ${player?.disconnected ? "disconnected" : ""} ${active && g.turnRemaining !== null && g.turnRemaining <= 10 ? "urgent" : ""}`}
                   role="group"
-                  aria-label={`${player?.name || "Open seat"}${player?.disconnected ? ", disconnected, bot covering" : ""}${active ? (g.phase === "bury" ? ", burying the bottom" : ", current turn") : ""}${seat === winningSeat ? (g?.trick.length ? ", currently winning the trick" : ", won the last trick") : ""}`}
+                  aria-label={[
+                    nameAt(seat),
+                    player?.disconnected &&
+                      t("disconnected, bot covering", "已掉线，机器人代打"),
+                    active &&
+                      (g.phase === "bury"
+                        ? t("burying the bottom", "正在扣底")
+                        : t("current turn", "当前回合")),
+                    seat === winningSeat && winningLabel,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 >
                   <div
                     className={`avatar ${player?.kind === "human" ? "human" : ""}`}
@@ -1045,32 +1310,43 @@ export default function Home() {
                   </div>
                   <div className="seat-info">
                     <strong className="player-name">
-                      <span className="player-name-text" title={player?.name}>
+                      <span
+                        className="player-name-text"
+                        title={player ? nameAt(seat) : undefined}
+                      >
                         {player
-                          ? player.name
+                          ? nameAt(seat)
                           : !room
-                            ? ["You", "Opponent", "Your partner", "Opponent"][
-                                seat
-                              ]
-                            : "Open seat"}
+                            ? [
+                                t("You", "你"),
+                                t("Opponent", "对手"),
+                                t("Your partner", "你的搭档"),
+                                t("Opponent", "对手"),
+                              ][seat]
+                            : t("Open seat", "空位")}
                       </span>
                       {player && (
                         <span className="player-level">
                           ({rankName(player.level)})
                         </span>
                       )}
-                      {seat === you && <span className="you-tag">YOU</span>}
+                      {seat === you && (
+                        <span className="you-tag">{t("YOU", "你")}</span>
+                      )}
                     </strong>
                     {player?.disconnected && (
                       <span
                         className="seat-offline"
-                        title="Seat reserved. Control returns when this player reconnects."
+                        title={t(
+                          "Seat reserved. Control returns when this player reconnects.",
+                          "已保留座位，重连后可继续操作。",
+                        )}
                       >
                         <WifiOff size={11} aria-hidden="true" />
                         <span>
-                          Disconnected
+                          {t("Disconnected", "已掉线")}
                           <br />
-                          <b>Bot covering</b>
+                          <b>{t("Bot covering", "机器人代打")}</b>
                         </span>
                       </span>
                     )}
@@ -1078,34 +1354,40 @@ export default function Home() {
                       {player
                         ? playerDetails
                         : !room
-                          ? "Ready when you are"
-                          : "Invite a friend or add a bot"}
+                          ? t("Ready when you are", "等待入座")
+                          : t("Invite a friend or add a bot", "可邀请朋友入座")}
                     </span>
                     {active && (
                       <div className="seat-turn">
                         <span className="seat-turn-label">
                           {player?.disconnected
                             ? g.phase === "bury"
-                              ? "Bot burying"
-                              : "Bot playing"
+                              ? t("Bot burying", "机器人扣底中")
+                              : t("Bot playing", "机器人出牌中")
                             : g.phase === "bury"
-                              ? "Burying"
+                              ? t("Burying", "扣底中")
                               : g.phase === "bidding"
-                                ? "Calling"
+                                ? t("Calling", "亮主中")
                                 : seat === you
-                                  ? "Your turn"
-                                  : "To play"}
+                                  ? t("Your turn", "轮到你了")
+                                  : t("To play", "待出牌")}
                         </span>
                         {g.turnRemaining !== null && (
                           <span
                             className={`turn-clock ${g.turnRemaining <= 10 ? "urgent" : ""}`}
                             role="timer"
                             aria-live="off"
-                            aria-label={`${player?.name}: ${g.turnRemaining} seconds until autoplay`}
-                            title="A legal move is played automatically when this timer reaches zero."
+                            aria-label={t(
+                              `${nameAt(seat)}: ${g.turnRemaining} seconds until autoplay`,
+                              `${nameAt(seat)}还有 ${g.turnRemaining} 秒，超时后自动代打`,
+                            )}
+                            title={t(
+                              "A legal move is played automatically when this timer reaches zero.",
+                              "倒计时结束后系统将代为操作一次。",
+                            )}
                           >
                             {g.turnRemaining === 0
-                              ? "Auto…"
+                              ? t("Auto…", "代打中…")
                               : `${Math.floor(g.turnRemaining / 60)}:${String(g.turnRemaining % 60).padStart(2, "0")}`}
                           </span>
                         )}
@@ -1120,7 +1402,9 @@ export default function Home() {
                         ) : (
                           <Clock3 size={11} aria-hidden="true" />
                         )}
-                        {player.ready ? "Ready" : "Not ready"}
+                        {player.ready
+                          ? t("Ready", "已准备")
+                          : t("Not ready", "未准备")}
                       </span>
                     )}
                   </div>
@@ -1131,10 +1415,13 @@ export default function Home() {
                     <div className="seat-controls">
                       <button
                         disabled={busy || !name.trim()}
-                        aria-label={`Take seat ${seat + 1}`}
+                        aria-label={t(
+                          `Take seat ${seat + 1}`,
+                          `坐到 ${seat + 1} 号位`,
+                        )}
                         onClick={() => act({ type: "join", name, seat })}
                       >
-                        Take seat
+                        {t("Take seat", "入座")}
                       </button>
                     </div>
                   )}
@@ -1149,16 +1436,22 @@ export default function Home() {
                         }
                         aria-label={
                           player.kind === "human"
-                            ? `Request seat swap with ${player.name}`
-                            : `Switch to seat ${seat + 1}, swapping with ${player.name}`
+                            ? t(
+                                `Request seat swap with ${nameAt(seat)}`,
+                                `请求和${nameAt(seat)}换座`,
+                              )
+                            : t(
+                                `Switch to seat ${seat + 1}, swapping with ${nameAt(seat)}`,
+                                `和${nameAt(seat)}换到 ${seat + 1} 号位`,
+                              )
                         }
                         onClick={() => act({ type: "switch-seat", seat })}
                       >
                         {player.kind === "human"
                           ? player.swapPending
-                            ? "Swap pending"
-                            : "Request swap"
-                          : "Sit here"}
+                            ? t("Swap pending", "等待回应")
+                            : t("Request swap", "请求换座")
+                          : t("Sit here", "坐这里")}
                       </button>
                     </div>
                   )}
@@ -1170,122 +1463,155 @@ export default function Home() {
                 <span className="welcome-suits">
                   ♠ <i>♥</i> ♣ <i>♦</i>
                 </span>
-                <h2>Opening the table.</h2>
-                <p>
-                  A game of partnership,
-                  <br />
-                  probability, and a little nerve.
-                </p>
-                <span className="table-pill">
-                  <span className="live-dot" /> HUMANS & BOTS WELCOME
-                </span>
+                <h2>{t("Opening the table.", "正在打开牌桌")}</h2>
               </div>
             ) : !g ? (
               <div className="table-welcome">
-                <span className="eyebrow">THE TABLE IS YOURS</span>
-                <h2>Ready to play.</h2>
+                <h2>
+                  {you >= 0
+                    ? t("Your partner", "你的搭档")
+                    : t("Choose a seat", "选择座位")}
+                </h2>
                 <p>
                   {you >= 0
-                    ? "Switch seats to choose your partner."
-                    : "Bots are ready. Friends can join anytime."}
+                    ? nameAt((you + 2) % 4)
+                    : t(
+                        "Bots are ready. Friends can join anytime.",
+                        "机器人已就位，朋友可随时加入。",
+                      )}
                   <br />
                   {you >= 0
-                    ? `Your partner is ${room.seats[(you + 2) % 4]?.name ?? "opposite you"}.`
-                    : "Take a seat opposite your partner."}
+                    ? t(
+                        "Switch seats before the game to change partners.",
+                        "开赛前可通过换座选择搭档。",
+                      )
+                    : t(
+                        "Take a seat opposite your partner.",
+                        "坐在朋友对面即可成为搭档。",
+                      )}
                 </p>
-                {room.host ? (
-                  <button
-                    className="light-button"
-                    disabled={busy || !room.canStart}
-                    onClick={() => act({ type: "start" })}
-                  >
-                    Start game <ArrowRight size={16} />
-                  </button>
-                ) : (
-                  <span className="table-pill">
-                    {you < 0
-                      ? "Enter your name and take a seat"
-                      : room.allReady
-                        ? "Waiting for the room leader to start"
-                        : "Waiting for everyone to ready up"}
-                  </span>
+                {you < 0 && room.seats.some((p) => p?.kind !== "human") && (
+                  <a className="light-button join-shortcut" href="#join-name">
+                    {t("Choose a nickname to join", "输入昵称入座")}{" "}
+                    <ArrowRight size={15} />
+                  </a>
                 )}
               </div>
             ) : g.phase === "complete" ? (
               <div className="table-welcome result">
                 <span className="eyebrow">
                   {g.result?.matchWinner !== null
-                    ? "MATCH COMPLETE"
-                    : "ROUND COMPLETE"}
+                    ? t("MATCH COMPLETE", "比赛结束")
+                    : t("ROUND COMPLETE", "本局结束")}
                 </span>
-                <h2>{teamNames[g.result!.winner]} win.</h2>
+                <h2>
+                  {t(
+                    `${teamNames[g.result!.winner]} win.`,
+                    `${teamNames[g.result!.winner]} 获胜`,
+                  )}
+                </h2>
                 <p>
-                  {g.result!.points} attacking points · {g.result!.kittyBonus}{" "}
-                  from the bottom
+                  {t(
+                    `${g.result!.points} attacking points · ${g.result!.kittyBonus} from the bottom`,
+                    `闲家得 ${g.result!.points} 分，含底分 ${g.result!.kittyBonus} 分`,
+                  )}
                   <br />
                   {g.result!.advance
-                    ? `Up ${g.result!.advance} level${g.result!.advance === 1 ? "" : "s"}.`
-                    : "A new team takes the lead."}
+                    ? t(
+                        `Up ${g.result!.advance} level${g.result!.advance === 1 ? "" : "s"}.`,
+                        `升 ${g.result!.advance} 级。`,
+                      )
+                    : t("A new team takes the lead.", "闲家上台。")}
                 </p>
-                {room.host && (
+                {room.host && !room.requiresReady && (
                   <button
                     className="light-button"
                     disabled={busy || !room.canStart}
                     onClick={() => act({ type: "start" })}
                   >
-                    {g.result?.matchWinner !== null
-                      ? "New match"
-                      : "Next round"}{" "}
-                    <ArrowRight size={16} />
+                    {t("Next round", "下一局")} <ArrowRight size={16} />
                   </button>
                 )}
               </div>
             ) : isCalling ? (
               <div className="table-welcome bidding">
                 <span className="eyebrow">
-                  PLAYING {rankName(g.trump.rank)}s
+                  {t(
+                    `Playing ${rankName(g.trump.rank)}s`,
+                    `本局打 ${rankName(g.trump.rank)}`,
+                  )}
                 </span>
                 <h2>
                   {g.bid
-                    ? `${g.bid.suit ? SYMBOL[g.bid.suit] : "No-trump"} declared`
-                    : "Call your suit."}
+                    ? t(
+                        `${g.bid.suit ? SYMBOL[g.bid.suit] : "No-trump"} declared`,
+                        g.bid.suit
+                          ? `已亮主 ${SYMBOL[g.bid.suit]}`
+                          : "已亮无主",
+                      )
+                    : t("Call your suit.", "亮主")}
                 </h2>
                 {g.bid ? (
                   <>
                     <MiniCards cards={g.bid.cards} />
                     <p>
-                      {room.seats[g.bid.seat]?.name}
+                      {nameAt(g.bid.seat)}
                       {g.phase === "dealing"
-                        ? ` · Dealing ${g.dealt}/25`
+                        ? t(` · Dealing ${g.dealt}/25`, ` · 发牌 ${g.dealt}/25`)
                         : g.phase === "calling"
-                          ? ` · Final calls: ${g.callRemaining}s`
-                          : ` · ${g.passes} of 3 passes`}
+                          ? t(
+                              ` · Final calls: ${g.callRemaining}s`,
+                              ` · 最后亮主 ${g.callRemaining} 秒`,
+                            )
+                          : t(
+                              ` · ${g.passes} of 3 passes`,
+                              ` · 已有 ${g.passes}/3 家跳过`,
+                            )}
                     </p>
                   </>
                 ) : (
                   <p>
                     {g.phase === "dealing"
-                      ? `Dealing ${g.dealt}/25`
+                      ? t(`Dealing ${g.dealt}/25`, `发牌 ${g.dealt}/25`)
                       : g.phase === "calling"
-                        ? `Final calls: ${g.callRemaining}s`
-                        : "A level card calls its suit."}
+                        ? t(
+                            `Final calls: ${g.callRemaining}s`,
+                            `最后亮主 ${g.callRemaining} 秒`,
+                          )
+                        : t(
+                            "A level card calls its suit.",
+                            "可以用级牌亮出主花色。",
+                          )}
                     <br />
-                    Flip a valid call anytime. A matching pair can overcall.
+                    {t(
+                      "Flip a valid call anytime. A matching pair can overcall.",
+                      "发牌时可随时亮主，同花色级牌对可反单亮。",
+                    )}
                   </p>
                 )}
               </div>
             ) : g.phase === "bury" ? (
               <div className="table-welcome">
-                <span className="eyebrow">THE EIGHT-CARD BOTTOM</span>
+                <span className="eyebrow">
+                  {t("THE EIGHT-CARD BOTTOM", "八张底牌")}
+                </span>
                 <h2>
-                  {g.dealer === you ? "Make room." : "Setting the bottom."}
+                  {g.dealer === you
+                    ? t("Make room.", "请扣底")
+                    : t("Setting the bottom.", "庄家扣底中")}
                 </h2>
                 <p>
                   {g.dealer === you
-                    ? "Choose eight cards to bury."
-                    : `${dealerName} is choosing eight cards to bury.`}
+                    ? t("Choose eight cards to bury.", "请选八张手牌扣底。")
+                    : t(
+                        `${dealerName} is choosing eight cards to bury.`,
+                        `${dealerName}正在选八张牌扣底。`,
+                      )}
                   <br />
-                  The last trick could bring them back.
+                  {t(
+                    "The last trick could bring them back.",
+                    "闲家赢末墩即可抠底得分。",
+                  )}
                 </p>
               </div>
             ) : (
@@ -1293,9 +1619,12 @@ export default function Home() {
                 <div
                   className="table-score"
                   role="status"
-                  aria-label={`${teamNames[1 - (g.dealer % 2)]} attacking points: ${g.points[1 - (g.dealer % 2)]} out of 80`}
+                  aria-label={t(
+                    `${teamNames[1 - (g.dealer % 2)]} attacking points: ${g.points[1 - (g.dealer % 2)]} out of 80`,
+                    `闲家 ${teamNames[1 - (g.dealer % 2)]} 已得 ${g.points[1 - (g.dealer % 2)]} 分，目标 80 分`,
+                  )}
                 >
-                  <span>ATTACKING POINTS</span>
+                  <span>{t("ATTACKING POINTS", "闲家得分")}</span>
                   <strong>
                     {g.points[1 - (g.dealer % 2)]}
                     <small> / 80</small>
@@ -1309,7 +1638,12 @@ export default function Home() {
                     className={`trick-play ${POS[(p.seat - anchor + 4) % 4]} ${p.seat === winningSeat ? "winning-play" : ""}`}
                     key={p.seat}
                     role="group"
-                    aria-label={`${room.seats[p.seat]?.name}'s play${p.seat === winningSeat ? `, ${winningLabel}` : ""}`}
+                    aria-label={
+                      t(
+                        `${nameAt(p.seat)}\u2019s play`,
+                        `${nameAt(p.seat)}出的牌`,
+                      ) + (p.seat === winningSeat ? ` · ${winningLabel}` : "")
+                    }
                   >
                     <MiniCards cards={p.cards} />
                     {p.seat === winningSeat && (
@@ -1324,50 +1658,63 @@ export default function Home() {
             <div className="table-caption">
               <span>
                 {g
-                  ? `${g.tricks.length} TRICKS · ${totalTaken} POINTS TAKEN`
-                  : "PARTNERS SIT OPPOSITE"}
+                  ? t(
+                      `${g.tricks.length} TRICKS · ${totalTaken} POINTS TAKEN`,
+                      `已打 ${g.tricks.length} 墩 · 已收 ${totalTaken} 分`,
+                    )
+                  : t("PARTNERS SIT OPPOSITE", "对家是搭档")}
               </span>
-              <span>{g ? "LEVEL " + rankName(g.trump.rank) : "庄 · 升级"}</span>
+              <span>
+                {g
+                  ? t("Level ", "级牌 ") + rankName(g.trump.rank)
+                  : "庄 · 升级"}
+              </span>
             </div>
           </div>
           {g?.phase === "play" && !g.trick.length && (
             <div className="table-play-note" role="status">
               {!displayed.length
                 ? myTurn
-                  ? "Lead the first trick."
-                  : "The dealer leads the first trick."
+                  ? t("Lead the first trick.", "请领出第一墩。")
+                  : t("The dealer leads the first trick.", "庄家领出第一墩。")
                 : !g.trick.length && g.tricks.length > 0
-                  ? `Last trick · ${g.tricks.at(-1)!.points} points`
+                  ? t(
+                      `Last trick · ${g.tricks.at(-1)!.points} points`,
+                      `上一墩 · ${g.tricks.at(-1)!.points} 分`,
+                    )
                   : ""}
             </div>
           )}
-          <section className="hand-panel">
+          <section className="hand-panel" id="your-hand" tabIndex={-1}>
             <div className="hand-heading">
               <div>
                 <span className={`turn-light ${myTurn ? "on" : ""}`} />
                 <strong>{phaseText}</strong>
                 {g && (
                   <span className="hand-trump">
-                    <span>Trump</span>
+                    <span>{t("Trump", "主牌")}</span>
                     <b
                       className={
                         trump.suit === "H" || trump.suit === "D" ? "red" : ""
                       }
                     >
                       {isCalling && !g.bid
-                        ? "Uncalled"
+                        ? t("Uncalled", "尚未亮主")
                         : trump.suit
-                          ? `${SYMBOL[trump.suit]} ${SUIT_NAMES[trump.suit]}`
-                          : "No trump"}
+                          ? `${SYMBOL[trump.suit]} ${t(SUIT_NAMES[trump.suit][0], SUIT_NAMES[trump.suit][1])}`
+                          : t("No trump", "无主")}
                     </b>
                     <span className="hand-level">
-                      Level {rankName(trump.rank)}
+                      {t("Level", "级牌")} {rankName(trump.rank)}
                     </span>
                   </span>
                 )}
                 {g && (
                   <span className="hand-count">
-                    {g.hand.length} cards in hand
+                    {t(
+                      `${g.hand.length} cards in hand`,
+                      `手牌 ${g.hand.length} 张`,
+                    )}
                   </span>
                 )}
               </div>
@@ -1378,7 +1725,7 @@ export default function Home() {
                     checked={autoplay}
                     onChange={(e) => setAutoplay(e.target.checked)}
                   />
-                  Autoplay my seat
+                  {t("Autoplay my seat", "自动托管")}
                 </label>
               )}
             </div>
@@ -1388,7 +1735,7 @@ export default function Home() {
                   <div className="suit-group" key={group.s}>
                     <span className="suit-label">
                       {group.s === "T"
-                        ? "TRUMP"
+                        ? t("TRUMP", "主牌")
                         : SYMBOL[group.s as keyof typeof SYMBOL]}
                     </span>
                     <div className="hand-cards">
@@ -1425,23 +1772,37 @@ export default function Home() {
                       <Card card={78} />
                     </div>
                     <p>
-                      Your hand will appear here.
+                      {t(
+                        "Your hand will appear here.",
+                        "你的手牌会显示在这里。",
+                      )}
                       <br />
-                      <span>Everyone joins this shared table.</span>
+                      <span>
+                        {t(
+                          "Everyone joins this shared table.",
+                          "所有人都加入同一张牌桌。",
+                        )}
+                      </span>
                     </p>
                   </>
                 ) : g?.phase === "complete" ? (
                   <>
                     <MiniCards cards={g.kitty} />
-                    <p>The bottom, revealed.</p>
+                    <p>{t("The bottom, revealed.", "本局底牌")}</p>
                   </>
                 ) : (
                   <p>
                     {you < 0
-                      ? "Join the table to see your hand."
+                      ? t(
+                          "Join the table to see your hand.",
+                          "入座后即可查看你的手牌。",
+                        )
                       : g?.phase === "dealing"
-                        ? "Your first card is on its way…"
-                        : "Your cards will arrive when the room leader starts."}
+                        ? t("Your first card is on its way…", "正在发第一张牌…")
+                        : t(
+                            "Your cards will arrive when the room leader starts.",
+                            "桌主开局后开始发牌。",
+                          )}
                   </p>
                 )}
               </div>
@@ -1449,8 +1810,10 @@ export default function Home() {
             {waitingForBury && you >= 0 && (
               <div className="hand-actions">
                 <span className="selection-count">
-                  Only {dealerName}, the dealer, can bury the bottom. You’ll
-                  play after they finish.
+                  {t(
+                    `${dealerName} is burying the bottom. The dealer leads next.`,
+                    `庄家${dealerName}正在扣底，扣完后由庄家先出。`,
+                  )}
                 </span>
               </div>
             )}
@@ -1458,14 +1821,37 @@ export default function Home() {
               <div className="hand-actions">
                 <span className="selection-count">
                   {selected.length
-                    ? `${selected.length} selected`
+                    ? t(
+                        `${selected.length} selected`,
+                        `已选 ${selected.length} 张`,
+                      )
                     : isCalling
-                      ? "Select a level card or matching joker pair to flip"
+                      ? t(
+                          "Select a level card or matching joker pair to flip",
+                          "选择可亮的级牌或王对",
+                        )
                       : canBury
-                        ? "Select eight cards from your 33-card hand to bury"
-                        : "Select cards to play"}
+                        ? t(
+                            "Select eight cards from your 33-card hand to bury",
+                            "从 33 张手牌中选八张扣底",
+                          )
+                        : !myTurn
+                          ? t("Waiting for your turn", "等待轮到你")
+                          : lead.length
+                            ? followPrompt(
+                                ledSuitName,
+                                following,
+                                lead.length,
+                                t,
+                              )
+                            : t(
+                                "Lead with one suit. Choose highlighted cards, then play.",
+                                "请选同一门的高亮牌，再点「出牌」。",
+                              )}
                   {selected.length > 0 && (
-                    <button onClick={() => setSelected([])}>Clear</button>
+                    <button onClick={() => setSelected([])}>
+                      {t("Clear", "清空")}
+                    </button>
                   )}
                 </span>
                 <div className="action-buttons">
@@ -1477,7 +1863,7 @@ export default function Home() {
                           disabled={!myTurn || busy}
                           onClick={() => act({ type: "pass" })}
                         >
-                          Pass
+                          {t("Pass", "跳过")}
                         </button>
                       )}
                       <button
@@ -1485,7 +1871,7 @@ export default function Home() {
                         disabled={!myTurn || busy || !validCall}
                         onClick={() => act({ type: "bid", cards: selected })}
                       >
-                        Flip to call <Flag size={16} />
+                        {t("Flip to call", "亮主")} <Flag size={16} />
                       </button>
                     </>
                   ) : g.phase === "bury" ? (
@@ -1494,23 +1880,31 @@ export default function Home() {
                       disabled={!canBury || busy || selected.length !== 8}
                       onClick={() => act({ type: "bury", cards: selected })}
                     >
-                      Bury {selected.length}/8 cards <ChevronDown size={16} />
+                      {t(
+                        `Bury ${selected.length}/8 cards`,
+                        `扣底 ${selected.length}/8 张`,
+                      )}{" "}
+                      <ChevronDown size={16} />
                     </button>
                   ) : (
                     <>
                       <button
                         className="secondary"
                         disabled={!myTurn || busy}
+                        title={t(
+                          "Select a suggested move. You still choose when to play it.",
+                          "选中推荐的牌，由你确认是否出牌。",
+                        )}
                         onClick={() => setSelected(g.suggested)}
                       >
-                        Suggest a play
+                        {t("Suggest a play", "推荐出牌")}
                       </button>
                       <button
                         className="primary"
                         disabled={!canSubmitPlay || busy}
                         onClick={() => act({ type: "play", cards: selected })}
                       >
-                        Play cards <ArrowRight size={16} />
+                        {t("Play cards", "出牌")} <ArrowRight size={16} />
                       </button>
                     </>
                   )}
@@ -1521,8 +1915,14 @@ export default function Home() {
               <div className="bid-hints">
                 <span>
                   {g.bidOptions.length
-                    ? "Valid calls — select one, then flip"
-                    : "No valid call yet. Keep watching the deal."}
+                    ? t(
+                        "Valid calls — select one, then flip",
+                        "可亮的牌 · 选一组，再点「亮主」",
+                      )
+                    : t(
+                        "No valid call yet. Keep watching the deal.",
+                        "还没有可亮的牌，等待发牌即可。",
+                      )}
                 </span>
                 {g.bidOptions
                   .filter(
@@ -1542,30 +1942,44 @@ export default function Home() {
           </section>
           {error && (
             <div className="error-banner" role="alert">
-              {error}
-              <button aria-label="Dismiss error" onClick={() => setError("")}>
+              {tableError(error, t)}
+              <button
+                aria-label={t("Dismiss error", "关闭提示")}
+                onClick={() => setError("")}
+              >
                 <X size={16} />
               </button>
             </div>
           )}
           {showHistory && g && (
-            <section className="history-panel">
+            <section className="history-panel" id="trick-history">
+              <button
+                className="text-button history-close"
+                onClick={() => setShowHistory(false)}
+              >
+                {t("Hide history", "收起记录")}
+              </button>
               <div className="section-label">
-                TRICK HISTORY <span>{g.tricks.length} completed</span>
+                {t("Trick history", "出牌记录")}{" "}
+                <span>
+                  {t(
+                    `${g.tricks.length} completed`,
+                    `已完成 ${g.tricks.length} 墩`,
+                  )}
+                </span>
               </div>
               {g.tricks.length === 0 ? (
-                <p>No completed tricks yet.</p>
+                <p>{t("No completed tricks yet.", "尚无已完成的牌墩。")}</p>
               ) : (
                 [...g.tricks].reverse().map((t, i) => (
                   <div className="history-trick" key={i}>
                     <strong>
-                      #{g.tricks.length - i} · {room?.seats[t.winner]?.name} +
-                      {t.points}
+                      #{g.tricks.length - i} · {nameAt(t.winner)} +{t.points}
                     </strong>
                     <div>
                       {t.plays.map((p) => (
                         <p key={p.seat}>
-                          <span>{room?.seats[p.seat]?.name}</span>
+                          <span>{nameAt(p.seat)}</span>
                           {p.cards.map(cardName).join("  ")}
                         </p>
                       ))}
@@ -1576,9 +1990,8 @@ export default function Home() {
             </section>
           )}
           <footer className="game-footer">
-            <span>Built for play. Ready for exploration.</span>
             <button onClick={() => setRules(true)}>
-              Table rules <ArrowUpRight size={12} />
+              {t("Table rules", "牌桌规则")} <ArrowUpRight size={12} />
             </button>
           </footer>
         </section>
