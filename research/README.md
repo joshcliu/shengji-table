@@ -138,3 +138,5 @@ For sampled deals, expected move values, and paired flipping experiments, see [I
 Share the site's `/pilot` route to play P01–P07. A participant selects cards and confirms one move per position. The pilot keeps progress in the database and uses a random browser-local token to resume it. Use separate browser profiles for different participants on a shared device.
 
 The Sites database table `pilot_moves` contains one row for each confirmed move, including partial sessions. Use Site database access to read the rows. Filter `study = 'short-moves-v1'`, group by `participant`, and join `position` to the packet ID. The zero-based `option_index` indexes that position's canonical legal moves, `cards` gives the same choice by face, and `played_at` is Unix time in milliseconds. Seven distinct positions indicate a completed session. The participant route uses only the public packet.
+
+Simulated Sol sessions opt in with `/api/pilot?study=short-moves-v1-sol` and the matching `study` in each submission. Filter `pilot_moves.study = 'short-moves-v1-sol'` for those responses. The regular participant link uses `short-moves-v1`.

@@ -42,3 +42,22 @@ test("seven independent plays persist, with ordered, idempotent submissions and 
   }
   assert.deepEqual(await request(null, crypto.randomUUID()), {status: 200, json: {next: 0}});
 });
+
+test("simulated moves use their own cohort and do not advance the participant session", async () => {
+  const token = crypto.randomUUID();
+  const simulated = new URL(endpoint);
+  simulated.searchParams.set("study", study + "-sol");
+  const pick = {position: positions[0].id, cards: positions[0].legalMoves[0]};
+  async function request(url, body) {
+    return fetch(url, {
+      method: body ? "POST" : "GET",
+      headers: {Authorization: "Bearer " + token, "Content-Type": "application/json"},
+      body: body && JSON.stringify(body),
+    });
+  }
+  assert.equal((await request(endpoint, {...pick, study: study + "-sol"})).status, 400);
+  assert.equal((await request(simulated, {...pick, study})).status, 400);
+  assert.deepEqual(await (await request(simulated, {...pick, study: study + "-sol"})).json(), {next: 1});
+  assert.deepEqual(await (await request(endpoint)).json(), {next: 0});
+  assert.deepEqual(await (await request(simulated)).json(), {next: 1});
+});
