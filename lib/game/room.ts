@@ -58,6 +58,7 @@ type SeatSwap = {
 };
 export type RoomAction = {
   type: string;
+  addSeatIfFull?: boolean;
   name?: string;
   seat?: number;
   style?: string;
@@ -186,6 +187,10 @@ export function seatFor(room: Room, key: string) {
 }
 function joinableSeats(room: Room) {
   return room.seats.flatMap((player, i) => player?.kind !== "human" ? [i] : []);
+}
+function canAddSeatOnJoin(room: Room, available: number[]) {
+  return !room.solo && room.mode === "friends" && !room.game &&
+    room.seats.length < 6 && available.length === 0;
 }
 function humanCount(room: Room) {
   return room.seats.filter(player => player?.kind === "human").length;
@@ -381,6 +386,8 @@ function applyRoomAction(
   if (action.type === "join") {
     if (seat >= 0) return;
     const available = joinableSeats(room);
+    if (action.addSeatIfFull === true && action.seat === undefined && canAddSeatOnJoin(room, available))
+      available.push(room.seats.length);
     if (!available.length)
       throw new Error(room.seats.length === 4 ? "All four seats are taken by players." : "All seats are taken by players.");
     const at =
@@ -764,11 +771,14 @@ export function viewRoom(
   const completedAt = g?.tricks.length
     ? g.events.findLast((event) => event.type === "trick")?.at
     : undefined;
+  const available = joinableSeats(room);
+  const canAddSeatAndJoin = seat < 0 && canAddSeatOnJoin(room, available);
   return {
     code: room.code,
     botStyle: tableStyle(room),
     mode: room.mode ?? "classic",
-    canJoin: seat < 0 && !room.solo && joinableSeats(room).length > 0,
+    canJoin: seat < 0 && !room.solo && (available.length > 0 || canAddSeatAndJoin),
+    canAddSeatAndJoin,
     version,
     needsPresenceSync:
       presenceChanged(room, presence, now) ||

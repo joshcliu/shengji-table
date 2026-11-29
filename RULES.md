@@ -17,7 +17,7 @@ The rule profile is explicit because Shengji has regional variations. Its founda
 
 ## Finding Friends (找朋友)
 
-Open the Finding Friends tab for its own multiplayer table. Before dealing, the leader can click **Add seat** on the board or the minus on a bot to set up three to six seats. Each new seat starts with a bot. Players take a bot’s seat when joining, and a bot returns when they leave. The number of hands stays fixed during a game. For private practice, choose Finding Friends in the Solo play lobby. Every two seats, rounded up, add one deck. The bottom is the largest size up to eight that leaves equal hands.
+Open the Finding Friends tab for its own multiplayer table. Before dealing, the leader can click **Add seat** on the board or the minus on a bot to set up three to six seats. Each new seat starts with a bot. When every seat is occupied by a person and the lobby has fewer than six seats, a visitor can click **Add seat and join** to take a new seat immediately. Players take a bot’s seat when joining, and a bot returns when they leave. The number of hands stays fixed during a game. For private practice, choose Finding Friends in the Solo play lobby. Every two seats, rounded up, add one deck. The bottom is the largest size up to eight that leaves equal hands.
 
 | Players | Decks | Cards per hand | Bottom | Attackers’ target |
 | --- | --- | --- | --- | --- |

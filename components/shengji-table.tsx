@@ -809,6 +809,7 @@ function Table({ board, rules, setRules }: { board: Board; rules: boolean; setRu
   const callCount = g?.friends?.calls.length || friendCount(players);
   const dealerAlone = friends && callCount === 0;
   const canEditSeats = friends && room?.host && !g;
+  const addAndJoinLabel = t("Add seat and join", "加座并入座");
   const size = tableSize(players);
   const position = (seat: number) => FORMATIONS[players][(seat - anchor + players) % players];
   const attackSide = g ? 1 - sideOf(g, g.dealer) : 1;
@@ -942,6 +943,7 @@ function Table({ board, rules, setRules }: { board: Board; rules: boolean; setRu
               </div>
               {you < 0 && (
                 <form
+                  id="join-table"
                   className="entry-panel"
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -950,7 +952,7 @@ function Table({ board, rules, setRules }: { board: Board; rules: boolean; setRu
                       name.trim() &&
                       room.canJoin
                     )
-                      act({ type: "join", name });
+                      act({ type: "join", name, addSeatIfFull: room.canAddSeatAndJoin });
                   }}
                 >
                   <label htmlFor="join-name">
@@ -958,6 +960,8 @@ function Table({ board, rules, setRules }: { board: Board; rules: boolean; setRu
                   </label>
                   <input
                     id="join-name"
+                    required
+                    pattern={".*\\S.*"}
                     value={name}
                     maxLength={24}
                     onChange={(e) => setName(e.target.value)}
@@ -975,17 +979,14 @@ function Table({ board, rules, setRules }: { board: Board; rules: boolean; setRu
                   >
                     {!room.canJoin
                       ? t("Table is full", "座位已满")
-                      : t("Join game", "入座")}{" "}
+                      : room.canAddSeatAndJoin ? addAndJoinLabel : t("Join game", "入座")}{" "}
                     <ArrowRight size={17} />
                   </button>
                   <p className="join-help">
-                    {!room.canJoin
-                      ? friends && !g && players < 6
-                        ? t("All seats are taken. Ask the leader to add a seat.", "座位已满，可以请桌主加座。")
-                        : t(
-                          "All seats are taken. You can watch the game.",
-                          "座位已满，你可以在这里旁观。",
-                        )
+                    {room.canAddSeatAndJoin
+                      ? t("Join in a new seat. Everyone already seated keeps their place.", "加座即可加入，已入座的玩家保留原位。")
+                      : !room.canJoin
+                        ? t("All seats are taken. You can watch the game.", "座位已满，你可以在这里旁观。")
                       : g && g.phase !== "complete"
                         ? t(
                             "Take over a bot and continue with its current hand.",
@@ -1696,7 +1697,11 @@ function Table({ board, rules, setRules }: { board: Board; rules: boolean; setRu
                     <Plus size={15} aria-hidden="true" /> {t("Add seat", "加座")}
                   </button>
                 )}
-                {you < 0 && room.canJoin && (
+                {room.canAddSeatAndJoin ? (
+                  <button type="submit" form="join-table" className="light-button board-add-seat join-shortcut" disabled={busy}>
+                    <Plus size={15} aria-hidden="true" /> {addAndJoinLabel}
+                  </button>
+                ) : you < 0 && room.canJoin && (
                   <a className="light-button join-shortcut" href="#join-name">
                     {t("Choose a nickname to join", "输入昵称入座")}{" "}
                     <ArrowRight size={15} />

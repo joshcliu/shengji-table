@@ -155,7 +155,7 @@ test("joins take bots, departures restore bots, and the board size survives a ga
   fillBotSeats(room);
   const act = (key, action) => updateRoom(room, key, action);
   for (const key of ["host", "a", "b"]) act(key, {type: "join", name: key});
-  assert.equal(viewRoom(room, "", 0).canJoin, false);
+  assert.equal(viewRoom(room, "", 0).canAddSeatAndJoin, true);
   assert.throws(() => act("c", {type: "join", name: "C"}), /taken/);
   act("host", {type: "add-seat"});
   act("c", {type: "join", name: "C", seat: 3});
@@ -181,4 +181,49 @@ test("classic boards keep four seats and fixed partnerships", () => {
     assert.throws(() => updateRoom(room, "host", {type, seat: 0}), /Finding Friends/);
   assert.throws(() => updateRoom(room, "host", {type: "configure-game", mode: "friends", players: 6}), /other board/);
   assert.equal(room.seats.length, 4);
+});
+
+test("a visitor can add and claim a seat only in a full Finding Friends lobby below six", () => {
+  const room = createSharedTable(FRIENDS_TABLE_CODE, "friends");
+  const join = (key, options = {}) => updateRoom(room, key, {type: "join", name: key, ...options});
+  const expand = {addSeatIfFull: true};
+  for (const key of ["leader", "a", "b"]) join(key, expand);
+  assert.equal(room.seats.length, 3);
+  const original = room.seats.map(s => s.key);
+  for (const key of original) updateRoom(room, key, {type: "ready", ready: true});
+  for (const key of ["fourth", "fifth", "sixth"]) {
+    const index = room.seats.length;
+    assert.equal(viewRoom(room, key, 0).canAddSeatAndJoin, true);
+    assert.throws(() => join(key, {...expand, name:"   "}), /name/);
+    assert.equal(room.seats.length, index);
+    join(key, expand);
+    join(key, expand);
+    assert.equal(room.seats.length, index + 1);
+    assert.equal(viewRoom(room, key, 0).you, index);
+    assert.equal(viewRoom(room, key, 0).canAddSeatAndJoin, false);
+  }
+  assert.deepEqual(room.seats.slice(0,3).map(s => s.key), original);
+  assert.equal(room.hostKey, "leader");
+  assert(room.seats.every(s => !s.ready));
+  assert.equal(viewRoom(room, "extra", 0).canJoin, false);
+  assert.throws(() => join("extra", expand), /taken/);
+  updateRoom(room, "fourth", {type: "leave"});
+  join("replacement", expand);
+  assert.equal(viewRoom(room, "replacement", 0).you, 3);
+});
+
+test("self-service seating preserves classic, solo, and in-progress hand counts", () => {
+  for (const mode of ["classic", "friends"]) {
+    const room = createSharedTable(mode === "friends" ? FRIENDS_TABLE_CODE : undefined, mode);
+    for (let n = 0; n < room.seats.length; n++) updateRoom(room, String(n), {type: "join", name: "P"+n, seat: n});
+    if (mode === "friends") {
+      for (const s of room.seats) updateRoom(room, s.key, {type:"ready", ready:true});
+      updateRoom(room, "0", {type:"start"});
+    }
+    assert.equal(viewRoom(room, "guest", 0).canAddSeatAndJoin, false);
+    assert.throws(() => updateRoom(room, "guest", {type:"join", name:"Guest", addSeatIfFull:true}), /taken/);
+    assert.equal(room.seats.length, mode === "classic" ? 4 : 3);
+  }
+  const solo = {...createSharedTable(FRIENDS_TABLE_CODE, "friends"), solo:true};
+  assert.throws(() => updateRoom(solo, "guest", {type:"join", name:"Guest", addSeatIfFull:true}), /personal/);
 });
