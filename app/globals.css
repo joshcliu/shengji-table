@@ -2232,28 +2232,63 @@ input::placeholder {
 }
 
 .table-picker {
-  display: flex;
-  gap: 3px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   padding: 3px;
   border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #f1f3eb;
+  border-radius: 12px;
+  background: #f0f2e9;
 }
+.table-picker::before {
+  content: "";
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px) / 2);
+  background: var(--green);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px #19332a26;
+  transition: transform 160ms ease-out;
+  pointer-events: none;
+}
+.table-picker[data-solo="true"]::before { transform: translateX(100%); }
 .table-picker a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   min-height: 36px;
   padding: 0 14px;
-  border-radius: 7px;
+  border-radius: 8px;
   color: var(--green);
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
   text-decoration: none;
 }
-.table-picker a:hover { background: #e0e7d5; }
-.table-picker a[aria-current="page"] { color: #fffefa; background: var(--green); }
+.table-picker a:hover:not([aria-current]) { background: #214e3d0c; }
+.table-picker a[aria-current="page"] { color: #fffefa; }
+.table-picker a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.table-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  animation: show-table-status 150ms step-end;
+}
+@keyframes show-table-status { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .table-picker::before { transition: none; }
+  .table-loading, .table-loading .spin { animation: none; }
+}
+@media (forced-colors: active) {
+  .table-picker a[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
 @media (max-width: 760px) {
   .topbar {
     height: auto;
@@ -2262,5 +2297,5 @@ input::placeholder {
     padding-block: 10px;
   }
   .table-picker { order: 1; width: 100%; }
-  .table-picker a { flex: 1; }
+  .table-picker a { min-height: 44px; }
 }

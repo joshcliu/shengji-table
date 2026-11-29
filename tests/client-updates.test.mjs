@@ -43,6 +43,17 @@ test("update never restores another seat or previous game selection", () => {
     { selected: [], autoplay: true },
   );
 });
+test("switching tables restores staged cards only on the same play", () => {
+  const staged = { ...saved, phase: "play", trickNumber: 1, trickSize: 0 };
+  const game = { ...view.game, phase: "play", tricks: [{}], trick: [] };
+  assert.deepEqual(resumeForView(staged, { ...view, game }).selected, [1, 3]);
+  for (const changed of [{ ...game, trick: [{}] }, { ...game, tricks: [{}, {}] }]) {
+    assert.deepEqual(resumeForView(staged, { ...view, game: changed }), {
+      selected: [], autoplay: true,
+    });
+  }
+  assert.equal(parseResume(JSON.stringify({ ...staged, trickSize: -1 }), 2000), null);
+});
 test("expired, corrupt, and malformed update state is ignored", () => {
   for (const raw of [
     "invalid",

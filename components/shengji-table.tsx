@@ -6,7 +6,9 @@ import {
   useEffect,
   useRef,
   useState,
+  type MouseEvent,
 } from "react";
+import { usePathname } from "next/navigation";
 import {
   Languages,
   Settings2,
@@ -291,7 +293,16 @@ function Rules({ close, solo }: { close: () => void; solo: boolean }) {
     </div>
   );
 }
-export default function ShengjiTable({ solo = false }: { solo?: boolean }) {
+export default function ShengjiTable({ solo: initialSolo = false }: { solo?: boolean }) {
+  const pathname = usePathname();
+  const solo = pathname ? pathname.replace(/\/$/, "") === "/solo" : initialSolo;
+  const [rules, setRules] = useState(false);
+  function switchTable(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const destination = event.currentTarget.pathname;
+    if (destination !== location.pathname) history.pushState(null, "", destination);
+  }
   const [language, setLanguage] = useState<TableLanguage>("en");
   const t = tableText(language);
   useEffect(() => {
@@ -318,20 +329,47 @@ export default function ShengjiTable({ solo = false }: { solo?: boolean }) {
   }
   return (
     <TextContext.Provider value={t}>
-      <Table key={solo ? "solo" : "shared"} solo={solo} language={language} changeLanguage={changeLanguage} />
+      <main className="app-shell" data-release={RELEASE_ID}>
+        <header className="topbar">
+          <div className="brand">
+            <span className="brand-mark">升</span>
+            <span>
+              {t("Shengji", "升级")}
+              <span className="brand-light">{t(" / table", " / 牌桌")}</span>
+            </span>
+          </div>
+          <nav className="table-picker" data-solo={solo} aria-label={t("Choose a table", "选择牌桌")}>
+            <a href="/" onClick={switchTable} aria-current={solo ? undefined : "page"}>
+              <UsersRound size={16} aria-hidden="true" /> {t("Shared table", "公共牌桌")}
+            </a>
+            <a href="/solo" onClick={switchTable} aria-current={solo ? "page" : undefined}>
+              <UserRound size={16} aria-hidden="true" /> {t("Play solo", "单人练习")}
+            </a>
+          </nav>
+          <nav
+            className="table-nav"
+            aria-label={t("Table navigation", "牌桌导航")}
+          >
+            <button className="text-button" onClick={() => setRules(true)}>
+              <HelpCircle size={17} /> {t("How to play", "玩法指南")}
+            </button>
+            <button
+              className="language-button"
+              onClick={changeLanguage}
+              lang={language === "en" ? "zh-CN" : "en"}
+            >
+              <Languages size={15} /> {language === "en" ? "简体中文" : "English"}
+            </button>
+          </nav>
+        </header>
+        <Table key={solo ? "solo" : "shared"} solo={solo} openRules={() => setRules(true)} />
+        {rules && <Rules solo={solo} close={() => setRules(false)} />}
+      </main>
     </TextContext.Provider>
   );
 }
 
-function Table({
-  solo,
-  language,
-  changeLanguage,
-}: {
-  solo: boolean;
-  language: TableLanguage;
-  changeLanguage: () => void;
-}) {
+function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
   const t = useContext(TextContext);
   const endpoint = solo ? "/api/solo" : "/api/table";
   const resumeKey = solo ? RESUME_KEY + "-solo" : RESUME_KEY;
@@ -340,7 +378,6 @@ function Table({
     [selected, setSelected] = useState<number[]>([]),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
-    [rules, setRules] = useState(false),
     [resetPrompt, setResetPrompt] = useState(false),
     [leaderTarget, setLeaderTarget] = useState(""),
     [connected, setConnected] = useState(true),
@@ -350,6 +387,8 @@ function Table({
     [updating, setUpdating] = useState(false);
   const key = useRef(""),
     roomRef = useRef<RoomView | null>(null),
+    connection = useRef<AbortController | null>(null),
+    opening = useRef(true),
     hintedTurn = useRef(""),
     pending = useRef(false),
     lastVersion = useRef(-1),
@@ -360,8 +399,28 @@ function Table({
   useEffect(() => {
     clientState.current = { selected, autoplay, name, showHistory };
   }, [selected, autoplay, name, showHistory]);
+  const saveResume = useCallback(() => {
+    const view = roomRef.current;
+    if (!view) return;
+    const state = clientState.current;
+    sessionStorage.setItem(
+      resumeKey,
+      JSON.stringify({
+        ...state,
+        savedAt: Date.now(),
+        code: view.code,
+        seat: view.you,
+        gameId: view.game?.id ?? null,
+        phase: view.game?.phase ?? null,
+        ...(view.game?.phase === "play" && {
+          trickNumber: view.game.tricks.length,
+          trickSize: view.game.trick.length,
+        }),
+      } satisfies UpdateResume),
+    );
+  }, [resumeKey]);
   const accept = useCallback((v: RoomView) => {
-    if (reloading.current) return;
+    if (reloading.current || connection.current?.signal.aborted) return;
     if (roomRef.current?.code === v.code && v.version < lastVersion.current)
       return;
     const previous = roomRef.current;
@@ -415,6 +474,8 @@ function Table({
         },
         body: body ? JSON.stringify(body) : undefined,
         cache: "no-store",
+        // An already submitted move belongs to its original table and may finish.
+        signal: body ? undefined : connection.current?.signal,
       });
       const v = (await r.json()) as T & { error?: string };
       const release = r.headers.get(RELEASE_HEADER);
@@ -430,6 +491,9 @@ function Table({
   );
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
+    connection.current = controller;
+    opening.current = true;
     function getSeatKey() {
       const stored = localStorage.getItem("shengji-seat-key");
       if (stored) return stored;
@@ -466,14 +530,24 @@ function Table({
         if (active) accept(view);
       } catch {
         if (active) setConnected(false);
+      } finally {
+        if (active) opening.current = false;
       }
     }
     void connect();
-    return () => { active = false; };
-  }, [request, accept, endpoint, resumeKey]);
+    return () => {
+      active = false;
+      controller.abort();
+      try {
+        if (!reloading.current) saveResume();
+      } catch {
+        /* Gameplay still reconnects if session storage is unavailable. */
+      }
+    };
+  }, [request, accept, endpoint, resumeKey, saveResume]);
   const act = useCallback(
     async (body: Record<string, unknown>, silent = false) => {
-      if (reloading.current || pending.current || !roomRef.current) return;
+      if (connection.current?.signal.aborted || reloading.current || pending.current || !roomRef.current) return;
       pending.current = true;
       if (!silent) setBusy(true);
       try {
@@ -487,6 +561,7 @@ function Table({
           v = await send(roomRef.current.version);
         } catch (e) {
           if (
+            connection.current?.signal.aborted ||
             (e as Error & { status?: number }).status !== 409 ||
             silent ||
             [
@@ -508,6 +583,7 @@ function Table({
             throw e;
           const latest = await request(endpoint);
           accept(latest);
+          if (connection.current?.signal.aborted) return;
           v = await send(latest.version);
         }
         accept(v);
@@ -515,6 +591,7 @@ function Table({
         if (body.type === "reset" || body.type === "restart")
           setResetPrompt(false);
       } catch (e) {
+        if (connection.current?.signal.aborted) return;
         if (!silent) setError((e as Error).message);
         request(endpoint)
           .then(accept)
@@ -530,7 +607,7 @@ function Table({
     let active = true;
     let polling = false;
     const timer = setInterval(async () => {
-      if (reloading.current || pending.current || polling || !key.current)
+      if (opening.current || reloading.current || pending.current || polling || !key.current)
         return;
       polling = true;
       try {
@@ -540,7 +617,7 @@ function Table({
         if ((v.needsPresenceSync || v.game?.needsTick) && v.you >= 0)
           await act({ type: "tick" }, true);
         if (
-          autoplay &&
+          active && autoplay &&
           v.you >= 0 &&
           (v.game?.phase === "dealing" ||
             v.game?.phase === "calling" ||
@@ -580,18 +657,7 @@ function Table({
         return;
       const now = Date.now();
       try {
-        const state = clientState.current;
-        sessionStorage.setItem(
-          resumeKey,
-          JSON.stringify({
-            ...state,
-            savedAt: now,
-            code: view.code,
-            seat: view.you,
-            gameId: view.game?.id ?? null,
-            phase: view.game?.phase ?? null,
-          } satisfies UpdateResume),
-        );
+        saveResume();
         sessionStorage.setItem(UPDATE_ATTEMPT_KEY, String(now));
       } catch {
         // Do not interrupt an unfinished selection when it cannot be restored.
@@ -610,7 +676,7 @@ function Table({
       clearInterval(check);
       if (navigation) clearTimeout(navigation);
     };
-  }, [serverRelease, resumeKey]);
+  }, [serverRelease, saveResume]);
   async function download(humanGames = false) {
     try {
       type Archive = {
@@ -773,7 +839,7 @@ function Table({
         : 3;
   const totalTaken = g?.points.reduce((a, b) => a + b, 0) || 0;
   return (
-    <main className="app-shell" data-release={RELEASE_ID}>
+    <>
       {updating && (
         <div className="update-overlay">
           <div className="update-notice" role="status">
@@ -785,39 +851,8 @@ function Table({
           </div>
         </div>
       )}
-      <header className="topbar">
-        <div className="brand">
-          <span className="brand-mark">升</span>
-          <span>
-            {t("Shengji", "升级")}
-            <span className="brand-light">{t(" / table", " / 牌桌")}</span>
-          </span>
-        </div>
-        <nav className="table-picker" aria-label={t("Choose a table", "选择牌桌")}>
-          <a href="/" aria-current={solo ? undefined : "page"}>
-            <UsersRound size={16} /> {t("Shared table", "公共牌桌")}
-          </a>
-          <a href="/solo" aria-current={solo ? "page" : undefined}>
-            <UserRound size={16} /> {t("Play solo", "单人练习")}
-          </a>
-        </nav>
-        <nav
-          className="table-nav"
-          aria-label={t("Table navigation", "牌桌导航")}
-        >
-          <button className="text-button" onClick={() => setRules(true)}>
-            <HelpCircle size={17} /> {t("How to play", "玩法指南")}
-          </button>
-          <button
-            className="language-button"
-            onClick={changeLanguage}
-            lang={language === "en" ? "zh-CN" : "en"}
-          >
-            <Languages size={15} /> {language === "en" ? "简体中文" : "English"}
-          </button>
-        </nav>
-      </header>
-      <div className={`workspace ${room ? "in-room" : ""}`}>
+
+      <div className="workspace in-room">
         <aside className="sidebar">
           <div className="sidebar-heading">
             <h1>
@@ -832,19 +867,7 @@ function Table({
               )}
             </p>
           </div>
-          {!room ? (
-            <section className="entry-panel" role="status">
-              <LoaderCircle className="spin" size={20} />
-              <p>
-                {connected
-                  ? t("Opening the table…", "正在打开牌桌…")
-                  : t(
-                      "Connecting to the table. Retrying…",
-                      "正在重新连接牌桌…",
-                    )}
-              </p>
-            </section>
-          ) : (
+          {room && (
             <>
               <div
                 className={`connection table-connection ${connected ? "" : "offline"}`}
@@ -1341,13 +1364,13 @@ function Table({
               </div>
             </section>
           )}
-          <div className={`felt-table ${!room ? "preview-table" : ""}`}>
+          <div className="felt-table">
             <div className="felt-line" />
             <div className="table-watermark">
               升<br />
               <span>{t("SHENGJI", "升级")}</span>
             </div>
-            {[0, 1, 2, 3].map((seat) => {
+            {room && [0, 1, 2, 3].map((seat) => {
               const relative = (seat - anchor + 4) % 4,
                 player = room?.seats[seat],
                 active =
@@ -1417,16 +1440,7 @@ function Table({
                         className="player-name-text"
                         title={player ? nameAt(seat) : undefined}
                       >
-                        {player
-                          ? nameAt(seat)
-                          : !room
-                            ? [
-                                t("You", "你"),
-                                t("Opponent", "对手"),
-                                t("Your partner", "你的搭档"),
-                                t("Opponent", "对手"),
-                              ][seat]
-                            : t("Open seat", "空位")}
+                        {player ? nameAt(seat) : t("Open seat", "空位")}
                       </span>
                       {player && (
                         <span className="player-level">
@@ -1456,9 +1470,7 @@ function Table({
                     <span>
                       {player
                         ? playerDetails
-                        : !room
-                          ? t("Ready when you are", "等待入座")
-                          : t("Invite a friend or add a bot", "可邀请朋友入座")}
+                        : t("Invite a friend or add a bot", "可邀请朋友入座")}
                     </span>
                     {active && (
                       <div className="seat-turn">
@@ -1562,11 +1574,11 @@ function Table({
               );
             })}
             {!room ? (
-              <div className="table-welcome">
-                <span className="welcome-suits">
-                  ♠ <i>♥</i> ♣ <i>♦</i>
-                </span>
-                <h2>{t("Opening the table.", "正在打开牌桌")}</h2>
+              <div className="table-loading" role="status">
+                <LoaderCircle className="spin" size={18} aria-hidden="true" />
+                {connected
+                  ? t("Opening the table…", "正在打开牌桌…")
+                  : t("Reconnecting…", "正在重新连接牌桌…")}
               </div>
             ) : !g ? (
               <div className="table-welcome">
@@ -1788,7 +1800,7 @@ function Table({
                   : ""}
             </div>
           )}
-          <section className="hand-panel" id="your-hand" tabIndex={-1}>
+          {room && <section className="hand-panel" id="your-hand" tabIndex={-1}>
             <div className="hand-heading">
               <div>
                 <span className={`turn-light ${myTurn ? "on" : ""}`} />
@@ -1866,29 +1878,7 @@ function Table({
               </div>
             ) : (
               <div className="empty-hand">
-                {!room ? (
-                  <>
-                    <div className="sample-hand">
-                      <Card card={24} />
-                      <Card card={50} />
-                      <Card card={102} />
-                      <Card card={78} />
-                    </div>
-                    <p>
-                      {t(
-                        "Your hand will appear here.",
-                        "你的手牌会显示在这里。",
-                      )}
-                      <br />
-                      <span>
-                        {solo ? t("Your three bots are waiting.", "三位机器人在等你。") : t(
-                          "Everyone joins this shared table.",
-                          "所有人都加入同一张牌桌。",
-                        )}
-                      </span>
-                    </p>
-                  </>
-                ) : g?.phase === "complete" ? (
+                {g?.phase === "complete" ? (
                   <>
                     <MiniCards cards={g.kitty} />
                     <p>{t("The bottom, revealed.", "本局底牌")}</p>
@@ -2048,7 +2038,7 @@ function Table({
                   ))}
               </div>
             )}
-          </section>
+          </section>}
           {error && (
             <div className="error-banner" role="alert">
               {tableError(error, t)}
@@ -2099,13 +2089,12 @@ function Table({
             </section>
           )}
           <footer className="game-footer">
-            <button onClick={() => setRules(true)}>
+            <button onClick={openRules}>
               {t("Table rules", "牌桌规则")} <ArrowUpRight size={12} />
             </button>
           </footer>
         </section>
       </div>
-      {rules && <Rules solo={solo} close={() => setRules(false)} />}
-    </main>
+    </>
   );
 }

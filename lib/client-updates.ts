@@ -9,6 +9,8 @@ export type UpdateResume = {
   seat: number;
   gameId: number | null;
   phase: string | null;
+  trickNumber?: number;
+  trickSize?: number;
   selected: number[];
   autoplay: boolean;
   name: string;
@@ -32,6 +34,9 @@ export function parseResume(
       value.seat > 3 ||
       !(value.gameId === null || Number.isFinite(value.gameId)) ||
       !(value.phase === null || typeof value.phase === "string") ||
+      ((value.trickNumber !== undefined || value.trickSize !== undefined) &&
+        (!Number.isInteger(value.trickNumber) || value.trickNumber < 0 ||
+         !Number.isInteger(value.trickSize) || value.trickSize < 0 || value.trickSize > 3)) ||
       !Array.isArray(value.selected) ||
       value.selected.length > 33 ||
       !value.selected.every(
@@ -54,7 +59,7 @@ export function resumeForView(
   view: {
     code: string;
     you: number;
-    game: { id: number; phase: string; hand: number[] } | null;
+    game: { id: number; phase: string; hand: number[]; tricks?: unknown[]; trick?: unknown[] } | null;
   },
 ) {
   const sameGame =
@@ -63,9 +68,12 @@ export function resumeForView(
     view.you >= 0 &&
     !!view.game &&
     resume.gameId === view.game.id;
+  const sameTurn = resume.trickNumber === undefined ||
+    (resume.trickNumber === view.game?.tricks?.length &&
+     resume.trickSize === view.game?.trick?.length);
   return {
     selected:
-      sameGame && resume.phase === view.game!.phase
+      sameGame && sameTurn && resume.phase === view.game!.phase
         ? [...new Set(resume.selected)].filter((card) =>
             view.game!.hand.includes(card),
           )
