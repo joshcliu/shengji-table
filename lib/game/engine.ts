@@ -398,10 +398,12 @@ export function friendOptions(trump: Trump) {
 }
 
 export function suggestedFriends(hand: number[], trump: Trump, players: number): FriendChoice[] {
+  const count = friendCount(players);
+  if (count === 0) return [];
   const held = new Set(hand.map(face));
   return friendOptions(trump)
     .sort((a, b) => Number(held.has(a)) - Number(held.has(b)) || rank(b * 2) - rank(a * 2))
-    .slice(0, friendCount(players)).map((f) => ({ face: f, occurrence: 1 }));
+    .slice(0, count).map((f) => ({ face: f, occurrence: 1 }));
 }
 
 export function sideOf(g: Pick<Game, "friends" | "dealer">, seat: number) {
@@ -612,7 +614,7 @@ export function applyAction(
     const size = g.originalKitty.length;
     requireThat(cards.length === size, size === 8 ? "Bury exactly eight cards." : `Bury exactly ${size} cards.`);
     if (g.friends) {
-      const calls = action.calls;
+      const calls = action.calls === undefined ? [] : action.calls;
       const legal = friendOptions(g.trump);
       const decks = tableSize(g.hands.length).decks;
       requireThat(Array.isArray(calls) && calls.length === friendCount(g.hands.length) &&

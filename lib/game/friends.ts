@@ -11,7 +11,7 @@ export function tableSize(players: number) {
 }
 
 export function friendCount(players: number) {
-  return players === 6 ? 2 : 1;
+  return Math.floor(players / 2) - 1;
 }
 
 export function defending(friends: FriendsRound, dealer: number, seat: number) {

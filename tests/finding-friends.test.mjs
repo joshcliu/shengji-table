@@ -14,8 +14,9 @@ function random(seed) {
   return () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
 }
 
-for (const [players, decks, hand, bottom] of [[3,2,34,6],[4,2,25,8],[5,3,31,7],[6,3,26,6]]) {
+for (const [players, decks, hand, bottom, calls] of [[3,2,34,6,0],[4,2,25,8,1],[5,3,31,7,1],[6,3,26,6,2]]) {
   test(`${players}-player Finding Friends deals, scores and rotates the dealer`, () => {
+    assert.equal(friendCount(players), calls);
     assert.deepEqual(tableSize(players), {decks, hand, bottom, target: 40 * decks});
     for (let seed = 0; seed < 12; seed++) {
       const room = createRoom("FRIENDS8", "First", "host");
@@ -33,8 +34,11 @@ for (const [players, decks, hand, bottom] of [[3,2,34,6],[4,2,25,8],[5,3,31,7],[
       advanceDeal(g, hand * 2000 + 10000);
       let now = 100_000;
       const bury = tableBotAction(g, "heuristic");
-      assert.equal(bury.calls.length,friendCount(players));
-      assert.throws(()=>applyAction(g,g.turn,{...bury,calls:[]},now), /friend calls/);
+      assert.equal(bury.calls.length, calls);
+      const wrongCalls = calls ? [] : [{ face: 5, occurrence: 1 }];
+      assert.throws(()=>applyAction(g,g.turn,{...bury,calls:wrongCalls},now), /friend calls/);
+      // Exercise both the bot's empty list and the human button's card-only request.
+      if (calls === 0 && seed % 2 === 0) delete bury.calls;
       if (players === 6) assert.throws(()=>applyAction(g,g.turn,{...bury,calls:[bury.calls[0],bury.calls[0]]},now), /friend calls/);
       applyAction(g,g.turn,bury,now);
       assert.equal(viewRoom(room,"spectator",0,now).game.hand.length,0);
@@ -44,6 +48,10 @@ for (const [players, decks, hand, bottom] of [[3,2,34,6],[4,2,25,8],[5,3,31,7],[
         applyAction(g, g.turn, tableBotAction(g, "heuristic"), ++now);
       }
       assert.equal(g.phase,"complete");
+      if (calls === 0) {
+        assert.deepEqual(g.friends.calls, []);
+        g.hands.forEach((_, seat) => assert.equal(sideOf(g, seat), Number(seat !== g.dealer)));
+      }
       assert(g.tricks.every(t=>t.plays.length===players));
       const played=g.tricks.flatMap(t=>t.plays.flatMap(p=>p.cards));
       assert.deepEqual([...played,...g.kitty].sort((a,b)=>a-b),[...deck].sort((a,b)=>a-b));

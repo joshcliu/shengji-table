@@ -163,7 +163,7 @@ function MiniCards({ cards }: { cards: number[] }) {
     </div>
   );
 }
-function Rules({ close, solo, friends, players }: { close: () => void; solo: boolean; friends: boolean; players: number }) {
+function Rules({ close, solo, friends, players, callCount }: { close: () => void; solo: boolean; friends: boolean; players: number; callCount: number }) {
   const size = tableSize(players);
   const t = useContext(TextContext);
   const panel = useRef<HTMLElement>(null);
@@ -214,14 +214,17 @@ function Rules({ close, solo, friends, players }: { close: () => void; solo: boo
         </button>
         <h2 id="rules-title">{t("How to play", "玩法指南")}</h2>
         {friends ? <>
-          <p className="guide-intro">{t("The dealer calls cards to find partners. Watch which player plays the requested copy.", "庄家叫牌找朋友。留意是谁打出了指定的那一张。")}</p>
+          <p className="guide-intro">{callCount === 0 ? t("The dealer plays alone against the other two players.", "庄家独自对战另外两位玩家。") : t("The dealer calls cards to find partners. Watch which player plays the requested copy.", "庄家叫牌找朋友。留意是谁打出了指定的那一张。")}</p>
           <ol className="quick-start">
             <li><strong>{t("Deal and declare trump", "发牌与亮主")}</strong>
               <p>{t(`${players} players use ${size.decks} decks. Each gets ${size.hand} cards, with ${size.bottom} in the bottom. Flip level cards during the deal. More matching cards beat fewer; joker sets can call no trump.`, `${players} 人使用 ${size.decks} 副牌，每人 ${size.hand} 张，底牌 ${size.bottom} 张。发牌时可亮级牌，多张同牌可反少张，王对子或三张王可亮无主。`)}</p></li>
-            <li><strong>{t("Call your friends", "叫朋友")}</strong>
-              <p>{t(`When burying, the dealer chooses ${friendCount(players) === 1 ? "one non-trump card" : "two non-trump cards"} and which copy of each counts. Whoever plays that occurrence joins the dealer. A buried call can go unanswered, and one player can fulfill multiple calls.`, `扣底时庄家指定 ${friendCount(players)} 个非主牌及其出场次序。打出指定那张牌的人成为庄家搭档。叫到的牌若在底牌里，该名额落空；一人可以应多个叫牌。`)}</p></li>
+            {callCount === 0 ? <li>
+              <strong>{t("Bury and lead", "扣底并领牌")}</strong>
+              <p>{t("The dealer buries six cards and leads the first trick.", "庄家扣六张底牌后领出第一墩。")}</p>
+            </li> : <li><strong>{t("Call your friends", "叫朋友")}</strong>
+              <p>{t(`When burying, the dealer chooses ${callCount === 1 ? "one non-trump card" : "two non-trump cards"} and which copy of each counts. Whoever plays that occurrence joins the dealer. A buried call can go unanswered, and one player can fulfill multiple calls.`, `扣底时庄家指定 ${callCount} 个非主牌及其出场次序。打出指定那张牌的人成为庄家搭档。叫到的牌若在底牌里，该名额落空；一人可以应多个叫牌。`)}</p></li>}
             <li><strong>{t("Follow and score", "跟牌与计分")}</strong>
-              <p>{t(`Follow suit and match triples and pairs as far as possible. Points stay with the trick winner. When a friend is revealed, their earlier points join the dealer’s side. Attackers need ${size.target} to take over, then gain a level per ${size.target / 2} extra points. Levels belong to players; the next dealer is the next winning-side seat in play order.`, `尽量跟足首家花色、三张和对子。分牌归赢墩者；亮明搭档后，此前所得分数也归入庄家方。闲家满 ${size.target} 分上台，此后每多 ${size.target / 2} 分升一级。每人单独记级，下一庄按出牌顺序轮到获胜方的下一位。`)}</p></li>
+              <p>{t(`Follow suit and match triples and pairs as far as possible. Points stay with the trick winner.${callCount ? ' When a friend is revealed, their earlier points join the dealer’s side.' : ''} Attackers need ${size.target} to take over, then gain a level per ${size.target / 2} extra points. Levels belong to players; the next dealer is the next winning-side seat in play order.`, `尽量跟足首家花色、三张和对子。分牌归赢墩者。${callCount ? '亮明搭档后，此前所得分数也归入庄家方。' : ''}闲家满 ${size.target} 分上台，此后每多 ${size.target / 2} 分升一级。每人单独记级，下一庄按出牌顺序轮到获胜方的下一位。`)}</p></li>
           </ol>
         </> : <>
         <p className="guide-intro">
@@ -792,13 +795,16 @@ function Table({ solo, rules, setRules }: { solo: boolean; rules: boolean; setRu
     ) ?? [];
   const friends = room?.mode === "friends";
   const players = room?.seats.length ?? 4;
+  // Calls already announced in a saved round remain in force through scoring.
+  const callCount = g?.friends?.calls.length || friendCount(players);
+  const dealerAlone = friends && callCount === 0;
   const size = tableSize(players);
   const position = (seat: number) => FORMATIONS[players][(seat - anchor + players) % players];
   const attackSide = g ? 1 - sideOf(g, g.dealer) : 1;
   const teamNames = [0, 1].map((team) =>
     (room?.seats.flatMap((_, seat) => (g ? sideOf(g, seat) : seat % 2) === team ? [nameAt(seat)] : []) ?? []).join(" + "),
   );
-  const calls = g?.friends && canBury
+  const calls = g?.friends && canBury && callCount > 0
     ? friendDraft?.game === g.id ? friendDraft.calls : suggestedFriends(g.hand, g.trump, players)
     : [];
   const duplicateCalls = new Set(calls.map((c) => c.face + "/" + c.occurrence)).size !== calls.length;
@@ -885,7 +891,7 @@ function Table({ solo, rules, setRules }: { solo: boolean; rules: boolean; setRu
   const totalTaken = g?.points.reduce((a, b) => a + b, 0) || 0;
   return (
     <>
-      {rules && <Rules solo={solo} friends={friends} players={players} close={() => setRules(false)} />}
+      {rules && <Rules solo={solo} friends={friends} players={players} callCount={callCount} close={() => setRules(false)} />}
       {updating && (
         <div className="update-overlay">
           <div className="update-notice" role="status">
@@ -907,7 +913,7 @@ function Table({ solo, rules, setRules }: { solo: boolean; rules: boolean; setRu
                 : t("Your table", "我的牌桌")}
             </h1>
             <p>
-              {friends ? t("Called cards reveal the dealer’s partners.", "打出指定牌的玩家成为庄家搭档。") : solo ? t("Play with one bot partner and two bot opponents.", "和一位机器人搭档，对战两位机器人。") : t(
+              {dealerAlone ? t("The dealer plays alone against the other two players.", "庄家独自对战另外两位玩家。") : friends ? t("Called cards reveal the dealer’s partners.", "打出指定牌的玩家成为庄家搭档。") : solo ? t("Play with one bot partner and two bot opponents.", "和一位机器人搭档，对战两位机器人。") : t(
                 "Partners sit opposite. Bots fill the open seats.",
                 "对面是你的搭档，空位由机器人补上。",
               )}
@@ -985,7 +991,7 @@ function Table({ solo, rules, setRules }: { solo: boolean; rules: boolean; setRu
                   </p>
                 </form>
               )}
-              {friends ? <section className="score-panel friends-calls" aria-label={t("Friend calls", "叫朋友牌")}>
+              {dealerAlone ? null : friends ? <section className="score-panel friends-calls" aria-label={t("Friend calls", "叫朋友牌")}>
                 <div className="section-label">{t("Friend calls", "叫朋友牌")} <Flag size={14} /></div>
                 {g?.friends?.calls.length ? g.friends.calls.map((c) => <div className="friend-call" key={c.face + "/" + c.occurrence}>
                   <strong>{cardName(c.face * 2)} <small>{t(`copy ${c.occurrence}`, `第 ${c.occurrence} 张`)}</small></strong>
@@ -1665,7 +1671,7 @@ function Table({ solo, rules, setRules }: { solo: boolean; rules: boolean; setRu
                         "机器人已就位，朋友可随时加入。",
                       )}
                   <br />
-                  {friends ? t("Partners are revealed during play.", "搭档将在出牌时揭晓。") : you >= 0
+                  {dealerAlone ? t("One dealer against two attackers.", "一位庄家对战两位闲家。") : friends ? t("Partners are revealed during play.", "搭档将在出牌时揭晓。") : you >= 0
                     ? t(
                         "Switch seats before the game to change partners.",
                         "开赛前可通过换座选择搭档。",
@@ -1971,7 +1977,7 @@ function Table({ solo, rules, setRules }: { solo: boolean; rules: boolean; setRu
                 )}
               </div>
             )}
-            {friends && canBury && g && <fieldset className="friend-picker">
+            {calls.length > 0 && canBury && g && <fieldset className="friend-picker">
               <legend>{t("Call your friends", "指定朋友牌")}</legend>
               {calls.map((c, i) => <div key={i}>
                 <label>{t(`Friend ${i + 1}`, `朋友 ${i + 1}`)}
@@ -2058,7 +2064,7 @@ function Table({ solo, rules, setRules }: { solo: boolean; rules: boolean; setRu
                     <button
                       className="primary"
                       disabled={!canBury || busy || duplicateCalls || selected.length !== size.bottom}
-                      onClick={() => act({ type: "bury", cards: selected, ...(friends && { calls }) })}
+                      onClick={() => act({ type: "bury", cards: selected, ...(calls.length > 0 && { calls }) })}
                     >
                       {t(
                         `Bury ${selected.length}/${size.bottom} cards`,
