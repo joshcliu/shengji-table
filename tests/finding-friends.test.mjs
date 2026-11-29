@@ -5,7 +5,7 @@ import {
   face, newGame, points, shape, shuffledDeck, sideOf, validateFollow,
 } from "../lib/game/engine.ts";
 import { friendCount, tableSize } from "../lib/game/friends.ts";
-import { createRoom, createSharedTable, fillBotSeats, SHARED_TABLE_CODE, FRIENDS_TABLE_CODE, updateRoom, tableBotAction, viewRoom } from "../lib/game/room.ts";
+import { createRoom, createSharedTable, fillBotSeats, FRIENDS_TABLE_CODE, updateRoom, tableBotAction, viewRoom } from "../lib/game/room.ts";
 import { humanRound, roundArchive } from "../lib/game/human-dataset.ts";
 
 const trump = { suit: "H", rank: 2 };
@@ -118,61 +118,67 @@ test("resizing preserves all humans, requires the leader and never changes an ac
   assert.equal(viewRoom(r,"leader",1).botStyle,"v2");
 });
 
-test("public boards keep their rules, and the friends lobby grows without displacing players", () => {
-  const classic = createSharedTable();
-  const friends = createSharedTable(FRIENDS_TABLE_CODE, "friends");
-  const spectator = () => viewRoom(friends, "", 0);
-  assert.equal(classic.seats.length, 4);
-  assert.equal(friends.seats.length, 3);
-  assert(friends.seats.every(p => p.kind === "heuristic"));
-  for (let i = 0; i < 6; i++) {
-    assert(spectator().canJoin);
-    updateRoom(friends, "key" + i, {type: "join", name: "Player " + i, seat: i});
-    assert.equal(friends.seats.length, Math.max(3, i + 1));
-  }
-  assert.equal(spectator().canJoin, false);
-  assert.throws(() => updateRoom(friends, "extra", {type: "join", name: "Extra"}), /taken/);
-  assert.throws(() => updateRoom(friends, "key0", {type: "configure-game", mode: "classic", players: 4}), /other board/);
-  assert.equal(friends.seats.length, 6);
-  updateRoom(classic, "key0", {type: "join", name: "Player 0"});
-  assert.throws(() => updateRoom(classic, "key0", {type: "configure-game", mode: "friends", players: 6}), /other board/);
-  updateRoom(friends, "key1", {type: "leave"});
-  assert.deepEqual(friends.seats.map(p => p.key), ["key0", "key5", "key2", "key3", "key4"]);
-  assert.equal(classic.seats.filter(p => p.kind === "human").length, 1);
-});
-
-test("automatic size locks at deal time, and a fixed lobby can switch back to automatic", () => {
+test("the leader adds bot seats and removes a specific bot without evicting humans", () => {
   const room = createSharedTable(FRIENDS_TABLE_CODE, "friends");
   const act = (key, action) => updateRoom(room, key, action);
-  act("host", {type: "join", name: "Host", seat: 0});
-  act("host", {type: "configure-game", mode: "friends", players: 5});
-  act("other", {type: "join", name: "Other", seat: 4});
-  act("other", {type: "leave"});
-  assert.equal(room.seats.length, 5);
-  act("host", {type: "configure-game", mode: "friends", autoSize: true});
   assert.equal(room.seats.length, 3);
-  for (const key of ["a", "b", "c"]) act(key, {type: "join", name: key});
-  for (const key of ["host", "a", "b", "c"]) act(key, {type: "ready", ready: true});
-  act("host", {type: "start"});
+  act("host", {type: "join", name: "Host", seat: 2});
+  act("guest", {type: "join", name: "Guest", seat: 1});
+  assert.throws(() => act("guest", {type: "add-seat"}), /leader/);
+  assert.throws(() => act("host", {type: "remove-seat", seat: 0}), /three seats/);
+  act("host", {type: "ready", ready: true});
+  for (let count = 4; count <= 6; count++) {
+    act("host", {type: "add-seat"});
+    assert.equal(room.seats.length, count);
+    assert.equal(room.seats.at(-1).kind, "heuristic");
+    assert(viewRoom(room, "host", 0).seats.at(-1).ready);
+  }
+  assert.equal(room.seats[2].ready, false);
+  assert.throws(() => act("host", {type: "add-seat"}), /six seats/);
+  assert.throws(() => act("host", {type: "remove-seat", seat: 1}), /bot seat/);
+  assert.throws(() => act("guest", {type: "remove-seat", seat: 0}), /leader/);
+  const names = room.seats.map(p => p.name);
+  act("host", {type: "switch-seat", seat: 1});
+  act("host", {type: "remove-seat", seat: 0});
+  assert.deepEqual(room.seats.map(p => p.name), names.slice(1));
+  assert(viewRoom(room, "host", 0).host);
+  assert.equal(viewRoom(room, "guest", 0).you, 0);
+  assert.equal(room.seatSwaps.length, 0);
+  act("host", {type: "add-seat"});
+  assert.equal(new Set(room.seats.map(p => p.name)).size, 6);
+});
+
+test("joins take bots, departures restore bots, and the board size survives a game and reset", () => {
+  const room = createSharedTable(FRIENDS_TABLE_CODE, "friends");
+  // Persisted pre-update rooms may still contain this field.
+  room.autoSize = true;
+  fillBotSeats(room);
+  const act = (key, action) => updateRoom(room, key, action);
+  for (const key of ["host", "a", "b"]) act(key, {type: "join", name: key});
   assert.equal(viewRoom(room, "", 0).canJoin, false);
-  act("a", {type: "leave"});
+  assert.throws(() => act("c", {type: "join", name: "C"}), /taken/);
+  act("host", {type: "add-seat"});
+  act("c", {type: "join", name: "C", seat: 3});
+  act("c", {type: "leave"});
   assert.equal(room.seats.length, 4);
-  assert.equal(viewRoom(room, "", 0).canJoin, true);
-  act("late", {type: "join", name: "Late"});
+  assert.equal(room.seats[3].kind, "heuristic");
+  for (const key of ["host", "a", "b"]) act(key, {type: "ready", ready: true});
+  act("host", {type: "start"});
+  for (const type of ["add-seat", "remove-seat"])
+    assert.throws(() => act("host", {type, seat: 3}), /lobby/);
+  act("late", {type: "join", name: "Late", seat: 3});
   assert.equal(room.game.hands.length, 4);
   act("late", {type: "leave"});
   act("host", {type: "reset"});
-  assert.equal(room.seats.length, 3);
-  assert.deepEqual(new Set(room.seats.map(p => p.key)), new Set(["host", "b", "c"]));
+  assert.equal(room.seats.length, 4);
+  assert.equal(room.seats[3].kind, "heuristic");
 });
 
-test("an existing public friends board adopts automatic sizing without moving seats", () => {
-  const room = createSharedTable(SHARED_TABLE_CODE, "friends");
-  updateRoom(room, "host", {type: "join", name: "Host", seat: 2});
-  updateRoom(room, "host", {type: "configure-game", mode: "friends", players: 5});
-  delete room.autoSize;
-  fillBotSeats(room);
-  assert.equal(room.autoSize, true);
-  assert.equal(room.seats.length, 5);
-  assert.equal(viewRoom(room, "host", 0).you, 2);
+test("classic boards keep four seats and fixed partnerships", () => {
+  const room = createSharedTable();
+  updateRoom(room, "host", {type: "join", name: "Host"});
+  for (const type of ["add-seat", "remove-seat"])
+    assert.throws(() => updateRoom(room, "host", {type, seat: 0}), /Finding Friends/);
+  assert.throws(() => updateRoom(room, "host", {type: "configure-game", mode: "friends", players: 6}), /other board/);
+  assert.equal(room.seats.length, 4);
 });

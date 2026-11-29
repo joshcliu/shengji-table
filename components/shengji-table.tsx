@@ -25,6 +25,7 @@ import {
   HelpCircle,
   LoaderCircle,
   Plus,
+  Minus,
   RotateCcw,
   X,
   Zap,
@@ -615,6 +616,8 @@ function Table({ board, rules, setRules }: { board: Board; rules: boolean; setRu
             silent ||
             [
               "configure-game",
+              "add-seat",
+              "remove-seat",
               "transfer-leader",
               "switch-seat",
               "ready",
@@ -805,6 +808,7 @@ function Table({ board, rules, setRules }: { board: Board; rules: boolean; setRu
   // Calls already announced in a saved round remain in force through scoring.
   const callCount = g?.friends?.calls.length || friendCount(players);
   const dealerAlone = friends && callCount === 0;
+  const canEditSeats = friends && room?.host && !g;
   const size = tableSize(players);
   const position = (seat: number) => FORMATIONS[players][(seat - anchor + players) % players];
   const attackSide = g ? 1 - sideOf(g, g.dealer) : 1;
@@ -976,7 +980,9 @@ function Table({ board, rules, setRules }: { board: Board; rules: boolean; setRu
                   </button>
                   <p className="join-help">
                     {!room.canJoin
-                      ? t(
+                      ? friends && !g && players < 6
+                        ? t("All seats are taken. Ask the leader to add a seat.", "座位已满，可以请桌主加座。")
+                        : t(
                           "All seats are taken. You can watch the game.",
                           "座位已满，你可以在这里旁观。",
                         )
@@ -985,8 +991,6 @@ function Table({ board, rules, setRules }: { board: Board; rules: boolean; setRu
                             "Take over a bot and continue with its current hand.",
                             "入座后，你将接手机器人当前的手牌。",
                           )
-                        : room.autoSize
-                        ? t("The lobby grows from three to six as people join. Bots fill open seats.", "大厅随玩家加入从三人扩至六人，空位由机器人补上。")
                         : t(
                             "You’ll replace a bot. Friends can join whenever they’re ready.",
                             "你将接替一个机器人，朋友也可以随后加入。",
@@ -1365,25 +1369,15 @@ function Table({ board, rules, setRules }: { board: Board; rules: boolean; setRu
                 </section>
               );
             })}
-          {room?.host && !g && (solo || friends) && (
+          {room?.host && !g && solo && (
             <section className="game-setup" aria-label={t("Game setup", "开局设置")}>
-              {solo && <label>{t("Game mode", "玩法")}
+              <label>{t("Game mode", "玩法")}
                 <select aria-label={t("Game mode", "玩法")} value={room.mode} disabled={busy}
                   onChange={(e) => act({ type: "configure-game", mode: e.target.value, players: 4 })}>
                   <option value="classic" disabled={room.seats.filter((p) => p?.kind === "human").length > 4}>{t("Fixed partners", "固定搭档")}</option>
                   <option value="friends">{t("Finding Friends", "找朋友")}</option>
                 </select>
-              </label>}
-              {friends && <label>{t("Players", "人数")}
-                <select aria-label={t("Players", "人数")} value={room.autoSize ? "auto" : players} disabled={busy}
-                  onChange={(e) => act(e.target.value === "auto"
-                    ? { type: "configure-game", mode: "friends", autoSize: true }
-                    : { type: "configure-game", mode: "friends", players: Number(e.target.value) })}>
-                  {board === "friends" && <option value="auto">{t("Auto (3–6)", "自动（3–6 人）")}</option>}
-                  {[3, 4, 5, 6].map((n) => <option key={n} value={n} disabled={n < room.seats.filter((p) => p?.kind === "human").length}>{n}</option>)}
-                </select>
-              </label>}
-              {friends && <p>{t(`${size.decks} decks · ${size.hand} cards each · ${size.bottom} in the bottom`, `${size.decks} 副牌 · 每人 ${size.hand} 张 · 底牌 ${size.bottom} 张`)}</p>}
+              </label>
             </section>
           )}
           {solo && room && !g && (
@@ -1509,19 +1503,21 @@ function Table({ board, rules, setRules }: { board: Board; rules: boolean; setRu
                     .filter(Boolean)
                     .join(" · ")}
                 >
-                  <div
-                    className={`avatar ${player?.kind === "human" ? "human" : ""}`}
-                  >
-                    {player ? (
-                      player.kind === "human" ? (
-                        player.name.slice(0, 1).toUpperCase()
-                      ) : (
-                        <Zap size={18} />
-                      )
-                    ) : (
-                      <Plus size={19} />
-                    )}
-                  </div>
+                  {canEditSeats && players > 3 && player && player.kind !== "human" ? (
+                    <button
+                      type="button"
+                      className="avatar remove-seat"
+                      disabled={busy}
+                      aria-label={t(`Remove seat ${seat + 1}, ${nameAt(seat)}`, `移除 ${seat + 1} 号座位（${nameAt(seat)}）`)}
+                      title={t(`Remove ${nameAt(seat)}’s seat`, `移除${nameAt(seat)}的座位`)}
+                      onClick={() => act({ type: "remove-seat", seat })}
+                    ><Minus size={18} aria-hidden="true" /></button>
+                  ) : (
+                    <div className={`avatar ${player?.kind === "human" ? "human" : ""}`}>
+                      {player?.kind === "human" ? player.name.slice(0, 1).toUpperCase()
+                        : player ? <Zap size={18} /> : <Plus size={19} />}
+                    </div>
+                  )}
                   <div className="seat-info">
                     <strong className="player-name">
                       <span
@@ -1694,6 +1690,12 @@ function Table({ board, rules, setRules }: { board: Board; rules: boolean; setRu
                         "坐在朋友对面即可成为搭档。",
                       )}
                 </p>
+                {canEditSeats && players < 6 && (
+                  <button type="button" className="light-button board-add-seat" disabled={busy}
+                    onClick={() => act({ type: "add-seat" })}>
+                    <Plus size={15} aria-hidden="true" /> {t("Add seat", "加座")}
+                  </button>
+                )}
                 {you < 0 && room.canJoin && (
                   <a className="light-button join-shortcut" href="#join-name">
                     {t("Choose a nickname to join", "输入昵称入座")}{" "}

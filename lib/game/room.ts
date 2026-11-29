@@ -41,7 +41,6 @@ export type Room = {
   code: string;
   solo?: boolean;
   mode?: "classic" | "friends";
-  autoSize?: boolean;
   hostKey: string;
   seats: (Seat | null)[];
   game: Game | null;
@@ -65,7 +64,6 @@ export type RoomAction = {
   cards?: number[];
   mode?: string;
   players?: number;
-  autoSize?: boolean;
   calls?: FriendChoice[];
   requestId?: string;
   hintConsulted?: boolean;
@@ -155,9 +153,6 @@ function tableStyle(room: Room) {
 }
 /** Also fills vacant seats in tables saved before bots became the default. */
 export function fillBotSeats(room: Room) {
-  // Adopt the new lobby policy without changing a legacy deal or its seat order.
-  if (room.code === SHARED_TABLE_CODE && room.mode === "friends" && room.autoSize === undefined)
-    room.autoSize = true;
   if (!room.botStyle) {
     room.botStyle = DEFAULT_BOT;
     for (const player of room.seats)
@@ -173,7 +168,6 @@ export function createSharedTable(code = SHARED_TABLE_CODE, mode: "classic" | "f
   return {
     code,
     mode,
-    autoSize: friends,
     hostKey: "",
     botStyle: DEFAULT_BOT,
     seats: Array.from({ length: friends ? 3 : 4 }, (_, i) => defaultBot(i, friends ? "heuristic" : DEFAULT_BOT)),
@@ -191,10 +185,7 @@ export function seatFor(room: Room, key: string) {
   return room.seats.findIndex((s) => s?.key === key && key.length > 0);
 }
 function joinableSeats(room: Room) {
-  const seats = room.seats.flatMap((player, i) => player?.kind !== "human" ? [i] : []);
-  if (!seats.length && room.autoSize && !room.game && room.seats.length < 6)
-    seats.push(room.seats.length);
-  return seats;
+  return room.seats.flatMap((player, i) => player?.kind !== "human" ? [i] : []);
 }
 function humanCount(room: Room) {
   return room.seats.filter(player => player?.kind === "human").length;
@@ -205,9 +196,15 @@ function resizeSeats(room: Room, count: number) {
     ? room.seats[i] : overflow.shift() ?? defaultBot(i, tableStyle(room)));
   clearSeatSwaps(room);
 }
-function fitLobby(room: Room) {
-  const size = Math.max(3, humanCount(room));
-  if (!room.game && room.autoSize && size !== room.seats.length) resizeSeats(room, size);
+function availableBot(room: Room, seat: number) {
+  // Removing a seat or swapping with a bot can move its usual name to another seat.
+  const preferred = defaultBot(seat, tableStyle(room));
+  if (room.mode !== "friends") return preferred;
+  for (let offset = 0; offset < 6; offset++) {
+    const bot = offset === 0 ? preferred : defaultBot((seat + offset) % 6, tableStyle(room));
+    if (!room.seats.some(p => p?.kind !== "human" && p?.name === bot.name)) return bot;
+  }
+  return preferred;
 }
 function validSeatSwaps(room: Room) {
   if (room.game) return [];
@@ -502,21 +499,35 @@ function applyRoomAction(
     room.hostKey = player.key;
     return;
   }
+  if (action.type === "add-seat" || action.type === "remove-seat") {
+    if (!host || room.game || room.mode !== "friends")
+      throw new Error("Only the leader can change seats in the Finding Friends lobby.");
+    if (action.type === "add-seat") {
+      if (room.seats.length >= 6) throw new Error("The table already has six seats.");
+      room.seats.push(availableBot(room, room.seats.length));
+    } else {
+      const at = action.seat;
+      if (room.seats.length <= 3) throw new Error("Keep at least three seats.");
+      if (typeof at !== "number" || !Number.isInteger(at) || !room.seats[at] || room.seats[at]?.kind === "human")
+        throw new Error("Choose a bot seat to remove.");
+      room.seats.splice(at, 1);
+    }
+    clearSeatSwaps(room);
+    clearReadiness(room);
+    return;
+  }
   if (action.type === "configure-game") {
     if (!host || room.game) throw new Error("Only the leader can change the game in the lobby.");
     if ([SHARED_TABLE_CODE, FRIENDS_TABLE_CODE, CLASSIC_TABLE_CODE].includes(room.code) && action.mode !== (room.mode ?? "classic"))
       throw new Error("Choose the other board to play that game.");
-    const autoSize = action.autoSize === true;
-    if (autoSize && action.mode !== "friends") throw new Error("Automatic sizing is only available in Finding Friends.");
-    const count = autoSize ? Math.max(3, humanCount(room)) : action.players;
+    const count = action.players;
     if ((action.mode !== "classic" && action.mode !== "friends") ||
         typeof count !== "number" || !Number.isInteger(count) || count < 3 || count > 6 ||
         (action.mode === "classic" && count !== 4)) throw new Error("Choose a valid game and table size.");
     if (count < humanCount(room))
       throw new Error("Choose enough seats for everyone at the table.");
-    if (count === room.seats.length && action.mode === (room.mode ?? "classic") && autoSize === !!room.autoSize) return;
+    if (count === room.seats.length && action.mode === (room.mode ?? "classic")) return;
     room.mode = action.mode;
-    room.autoSize = autoSize;
     resizeSeats(room, count);
     clearReadiness(room);
     return;
@@ -563,8 +574,7 @@ function applyRoomAction(
     clearSeatSwaps(room, [key]);
     clearReadiness(room);
     const name = room.seats[seat]!.name;
-    room.seats[seat] = defaultBot(seat, tableStyle(room));
-    fitLobby(room);
+    room.seats[seat] = availableBot(room, seat);
     if (room.game && room.game.phase !== "complete")
       room.game.events.push({
         type: "seat-change",
@@ -580,16 +590,14 @@ function applyRoomAction(
       throw new Error("The room leader must start a game first.");
     clearSeatSwaps(room);
     if (room.game?.phase === "complete") room.previous = room.game;
-    room.seats = room.seats.map((player, index) =>
-      player?.key !== key && isDisconnected(player, presence, now)
-        ? defaultBot(index, tableStyle(room))
-        : player,
-    );
+    room.seats.forEach((player, index) => {
+      if (player?.key !== key && isDisconnected(player, presence, now))
+        room.seats[index] = availableBot(room, index);
+    });
     fillBotSeats(room);
     clearReadiness(room);
     // A restart also returns to the lobby: it must not bypass ready-up or leader-only start.
     room.game = null;
-    fitLobby(room);
     return;
   }
   if (action.type === "start") {
@@ -760,7 +768,6 @@ export function viewRoom(
     code: room.code,
     botStyle: tableStyle(room),
     mode: room.mode ?? "classic",
-    autoSize: !!room.autoSize,
     canJoin: seat < 0 && !room.solo && joinableSeats(room).length > 0,
     version,
     needsPresenceSync:

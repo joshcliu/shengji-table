@@ -407,6 +407,27 @@ input::placeholder {
   line-height: 1.7;
   margin: 0 0 20px;
 }
+.board-add-seat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 999px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.felt-table .remove-seat {
+  cursor: pointer;
+  color: #efe7cd;
+  background: #244b3c;
+  border: 1px dashed #b8c5a5;
+  padding: 0;
+}
+.felt-table .remove-seat:hover { background: #385b46; }
+.felt-table :is(.remove-seat, .board-add-seat):focus-visible {
+  outline: 2px solid #f2daa0;
+  outline-offset: 3px;
+}
 .welcome-suits {
   font-size: 22px;
   letter-spacing: 9px;
