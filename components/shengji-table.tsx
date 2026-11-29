@@ -382,6 +382,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
     [leaderTarget, setLeaderTarget] = useState(""),
     [connected, setConnected] = useState(true),
     [showHistory, setShowHistory] = useState(false),
+    [trickReview, setTrickReview] = useState<{ duration: number } | null>(null),
     [autoplay, setAutoplay] = useState(false),
     [serverRelease, setServerRelease] = useState(""),
     [updating, setUpdating] = useState(false);
@@ -399,6 +400,13 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
   useEffect(() => {
     clientState.current = { selected, autoplay, name, showHistory };
   }, [selected, autoplay, name, showHistory]);
+  useEffect(() => {
+    if (!trickReview) return;
+    const timer = setTimeout(() => {
+      setTrickReview((active) => active === trickReview ? null : active);
+    }, trickReview.duration);
+    return () => clearTimeout(timer);
+  }, [trickReview]);
   const saveResume = useCallback(() => {
     const view = roomRef.current;
     if (!view) return;
@@ -424,6 +432,13 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
     if (roomRef.current?.code === v.code && v.version < lastVersion.current)
       return;
     const previous = roomRef.current;
+    if (
+      previous?.game?.id !== v.game?.id ||
+      previous?.game?.tricks.length !== v.game?.tricks.length
+    ) {
+      const remaining = v.game?.trickDisplayRemainingMs ?? 0;
+      setTrickReview(remaining > 0 ? { duration: remaining } : null);
+    }
     roomRef.current = v;
     setRoom(v);
     if (v.you < 0 || !v.game) setAutoplay(false);
@@ -774,20 +789,13 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
     if (canBury) return staged.length <= 8;
     return g.phase === "play" && canCompletePlay(g.hand, staged, lead, trump);
   };
-  const displayed = g
-    ? g.trick.length
-      ? g.trick
-      : g.tricks.at(-1)?.plays || []
-    : [];
-  const winningSeat =
-    g?.phase === "play" && displayed.length
-      ? g.trick.length
-        ? winner(g.trick, g.trump)
-        : g.tricks.at(-1)!.winner
-      : null;
-  const winningLabel = g?.trick.length
-    ? t("Currently Winning", "暂时领先")
-    : t("Won trick", "赢得此墩");
+  const completedTrick = trickReview ? g?.tricks.at(-1) : undefined;
+  const displayed = completedTrick?.plays ?? g?.trick ?? [];
+  const winningSeat = completedTrick?.winner ??
+    (g?.trick.length ? winner(g.trick, g.trump) : null);
+  const winningLabel = completedTrick
+    ? t("Won trick", "赢得此墩")
+    : t("Currently Winning", "暂时领先");
   const phaseText = !room
     ? t("Connecting to the table…", "正在连接牌桌…")
     : !g
@@ -1612,7 +1620,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                   </a>
                 )}
               </div>
-            ) : g.phase === "complete" ? (
+            ) : g.phase === "complete" && !completedTrick ? (
               <div className="table-welcome result">
                 <span className="eyebrow">
                   {g.result?.matchWinner !== null
@@ -1751,7 +1759,9 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                 {displayed.map((p) => (
                   <div
                     className={`trick-play ${POS[(p.seat - anchor + 4) % 4]} ${p.seat === winningSeat ? "winning-play" : ""}`}
-                    key={p.seat}
+                    key={`${g.tricks.length - (completedTrick ? 1 : 0)}-${p.seat}`}
+                    data-completed={completedTrick ? true : undefined}
+                    style={trickReview ? { animationDelay: `${trickReview.duration - 180}ms` } : undefined}
                     role="group"
                     aria-label={
                       t(
@@ -1786,18 +1796,17 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
               </span>
             </div>
           </div>
-          {g?.phase === "play" && !g.trick.length && (
+          {g?.phase === "play" && (completedTrick || !g.trick.length) && (
             <div className="table-play-note" role="status">
-              {!displayed.length
-                ? myTurn
-                  ? t("Lead the first trick.", "请领出第一墩。")
-                  : t("The dealer leads the first trick.", "庄家领出第一墩。")
-                : !g.trick.length && g.tricks.length > 0
-                  ? t(
-                      `Last trick · ${g.tricks.at(-1)!.points} points`,
-                      `上一墩 · ${g.tricks.at(-1)!.points} 分`,
-                    )
-                  : ""}
+              {completedTrick
+                ? t(`Last trick · ${completedTrick.points} points`, `上一墩 · ${completedTrick.points} 分`)
+                : g.tricks.length === 0
+                  ? myTurn
+                    ? t("Lead the first trick.", "请领出第一墩。")
+                    : t("The dealer leads the first trick.", "庄家领出第一墩。")
+                  : myTurn
+                    ? t("Your lead.", "请领牌。")
+                    : t(`${nameAt(g.turn)} leads next.`, `下一墩由${nameAt(g.turn)}领牌。`)}
             </div>
           )}
           {room && <section className="hand-panel" id="your-hand" tabIndex={-1}>

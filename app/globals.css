@@ -1032,6 +1032,14 @@ input::placeholder {
   gap: 9px;
   max-width: 190px;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .trick-play[data-completed] {
+    animation: collect-trick 180ms ease-in forwards;
+  }
+}
+@keyframes collect-trick {
+  to { opacity: 0; }
+}
 .trick-play.north {
   top: 0;
   left: 50%;

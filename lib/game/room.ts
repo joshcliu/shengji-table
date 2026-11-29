@@ -27,6 +27,7 @@ import {
 
 export type TableBot = "v1" | "v2" | "heuristic";
 const DEFAULT_BOT: TableBot = "v2";
+const TRICK_DISPLAY_MS = 2_000;
 export type Seat = {
   name: string;
   kind: "human" | TableBot | "random";
@@ -698,6 +699,9 @@ export function viewRoom(
       !botControlled(room.seats[g.turn], presence, now)
         ? turnDeadline(g)
         : null;
+  const completedAt = g?.tricks.length
+    ? g.events.findLast((event) => event.type === "trick")?.at
+    : undefined;
   return {
     code: room.code,
     botStyle: room.botStyle ?? DEFAULT_BOT,
@@ -764,6 +768,8 @@ export function viewRoom(
           handCounts: g.hands.map((h) => h.length),
           trick: g.trick,
           tricks: g.tricks,
+          trickDisplayRemainingMs: completedAt === undefined ? 0 :
+            Math.max(0, TRICK_DISPLAY_MS - Math.max(0, now - completedAt)),
           points: g.points,
           result: g.result,
           kitty:

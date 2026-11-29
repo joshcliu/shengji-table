@@ -226,6 +226,28 @@ test("invalid throws reduce to a beatable component and expose the attempt", () 
   assert.deepEqual(g.trick[0].cards, [card("S", 3)]);
   assert(g.events.some((e) => e.type === "failed-throw"));
 });
+test("completed tricks have a two-second display window shared by players and spectators", () => {
+  const room = createRoom("ABCDEFGH", "Joshua", "host");
+  const g = room.game = newGame(shuffledDeck(rng(4)), 0, [2, 2], 1, 0);
+  g.phase = "play";
+  g.turn = 0;
+  g.hands = [3, 4, 5, 6].map((r) => [card("S", r), card("D", r)]);
+  const view = (now, key = "host") => viewRoom(room, key, 1, now).game;
+  const play = (now) => applyAction(g, g.turn, { type: "play", cards: [g.hands[g.turn][0]] }, now);
+  for (let i = 0; i < 3; i++) play(1_000);
+  assert.equal(view(1_000).trickDisplayRemainingMs, 0);
+  play(2_000);
+  assert.equal(view(2_000).trickDisplayRemainingMs, 2_000);
+  play(2_500);
+  assert.equal(view(2_500, "").trickDisplayRemainingMs, 1_500);
+  assert.equal(view(4_000).trickDisplayRemainingMs, 0);
+  assert.equal(view(4_000).trick.length, 1);
+  for (let i = 0; i < 3; i++) play(5_000);
+  assert.equal(g.phase, "complete");
+  assert.equal(view(5_500).trickDisplayRemainingMs, 1_500);
+  assert.equal(view(7_001).trickDisplayRemainingMs, 0);
+  assert.equal(view(7_001).tricks.length, 2);
+});
 test("final-trick bottom multipliers and 80-point takeover", () => {
   const g = newGame(shuffledDeck(rng(1)));
   g.phase = "play";
