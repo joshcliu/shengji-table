@@ -23,6 +23,30 @@ npm run --silent research:inference -- --json > research/results/exact-smoke.jso
 
 For cases where pair evidence changes the prediction, see [PAIR_COMPARISON.md](PAIR_COMPARISON.md): eight informative scenarios, three negative controls, exact deal counts, selected probability queries, and Brier scores averaged over every legal hidden deal. Complete observations and results are in [results/pair-evidence.json](results/pair-evidence.json).
 
+## Move comparison and pilot positions
+
+Run `npm run research:moves -- --out research/results` to regenerate the [player packet](results/move-pilot.md), [public observations and legal moves](results/move-pilot-positions.json), and [researcher key](results/move-comparison.json). Give players the packet. The key includes the full deals, actual continuations, scores for **every** legal move, and the mapping from packet IDs to deals and turns.
+
+The main batch uses 24 complete deals of four cards per seat, six deals per trump suit, level 2 and a public 45-point deck. For each suit, three deals are unrestricted and three are sampled until the opening pair is followed by a split in the led suit. This selection happens before scoring. The same heuristic generates the actual trajectory and plays out every candidate move using only each acting seat's information. Each root model sees the same hand and public history. It averages final partnership points over its own exact distribution on the remaining physical deals. Interchangeable copies count separately as deals and once as a move. All ties are retained.
+
+The owner comparison changes only the weighting of deals for **one** unseen king or ace with a single copy remaining. The full model weights legal deals equally. The alternative gives each possible owner equal probability and divides that owner's mass evenly among the corresponding legal deals.
+
+Of 296 turns, 154 had multiple legal plays. P01 was the only position where any of the three inference models had disjoint best moves. P02 was a second position where changing the ace-owner weights changed the best move. Pair constraints narrowed the deal set on 12 turns and changed at least one expected score on nine turns with a choice. They never changed the best move to a disjoint choice in the main batch.
+
+The runner separately screens additional seeded deals for pilot examples. P03–P06 are the first pair reversals in each suit with unique best moves and at least 0.25 points of preference in both directions. P07 is the first qualifying owner reversal after a completed trick with precisely two eligible seats of equal hand size. The pair search tried 1,423 shuffles across the four suits. The owner search tried 1,922. These five selected cases are excluded from the 24-deal totals.
+
+| Packet item | Comparison | First model's play | Second model's play |
+| --- | --- | --- | --- |
+| P01 | Frequency / suit | 5♥ 4♦ | 5♥ A♥ |
+| P02 | Equal A♥ owner / full deal weighting | 3♠ 3♣ | 3♠ A♦ |
+| P03 | Suit / suit + pair | 5♥ | K♥ |
+| P04 | Suit / suit + pair | A♦ 3♣ | A♥ A♦ |
+| P05 | Suit / suit + pair | 10♠ | 3♣ |
+| P06 | Suit / suit + pair | 5♥ 5♥ | 5♥ A♦ |
+| P07 | Equal A♦ owner / full deal weighting | 5♥ | A♥ |
+
+P02 has a narrow margin of 0.0635 points for the equal-owner model. P07 is easier to interpret. Seats 2 and 3 each have one card left, and the four legal allocations place A♦ with those seats once and three times respectively. Under equal owner weights, 5♥ earns 18.33 expected team points and A♥ earns 17.50. Under full deal weights those scores are 17.50 and 18.75.
+
 ## What each model knows
 
 All three receive the observer's current hand, the reduced deck, every public play since the deal, current hand sizes, and fixed trump. None receives the other players' hands. Public plays identify cards that belonged to their player, but action selection is otherwise treated only as a constraint.

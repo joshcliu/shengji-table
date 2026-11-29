@@ -257,6 +257,16 @@ export function* enumerateConsistentDeals(
   }
 }
 
+/** Enumerate the common physical-deal prior once when comparing nested models. */
+export function* enumerateClassifiedDeals(observation: Observation, options: ExactOptions = {}) {
+  const prepared = prepare(observation);
+  exactSize(prepared, options);
+  for (const hands of allocations(prepared)) {
+    const { suit, pair } = constraints(observation, hands);
+    yield { hands: hands.map(hand => [...hand]), suit, pair };
+  }
+}
+
 /** Uniform proposals over capacity-respecting physical deals, conditioned on public legality.
  * Failure to fill the budget does not prove that the observation is impossible. */
 export function sampleConsistentDeals(

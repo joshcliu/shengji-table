@@ -13,7 +13,7 @@ import {
 import { inferExact } from "../lib/inference/exact.ts";
 import { evaluateRollout } from "../lib/inference/rollout.ts";
 import {
-  card,
+  shortPointDeck,
   seededRandom,
   smallLegalPlays,
 } from "../lib/inference/scenarios.ts";
@@ -23,24 +23,7 @@ if (!python || !modelPath || !Number.isSafeInteger(+count) || +count < 1)
   throw Error(
     "Supply a Python with mlx-lm, a local model snapshot, and a positive deal count.",
   );
-const deck = [
-  card("S", 3),
-  card("S", 3, 1),
-  card("S", 5),
-  card("S", 10),
-  card("S", 10, 1),
-  card("H", 13),
-  card("H", 5),
-  card("H", 5, 1),
-  card("H", 14),
-  card("H", 14, 1),
-  card("D", 4),
-  card("D", 4, 1),
-  card("D", 14),
-  card("D", 14, 1),
-  card("C", 3),
-  card("C", 3, 1),
-];
+const deck = shortPointDeck;
 const trump = { suit: "C", rank: 2 },
   labels = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const names = (cs) => cs.map(cardName).join(" ");

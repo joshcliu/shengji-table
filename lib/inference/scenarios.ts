@@ -21,6 +21,26 @@ export function card(suit: Suit, rank: number, copy = 0): number {
   return (["S", "H", "D", "C"].indexOf(suit) * 13 + rank - 2) * 2 + copy;
 }
 
+// Shared public 16-card, 45-point deck used in the reduced-hand experiments.
+export const shortPointDeck = [
+  card("S", 3),
+  card("S", 3, 1),
+  card("S", 5),
+  card("S", 10),
+  card("S", 10, 1),
+  card("H", 13),
+  card("H", 5),
+  card("H", 5, 1),
+  card("H", 14),
+  card("H", 14, 1),
+  card("D", 4),
+  card("D", 4, 1),
+  card("D", 14),
+  card("D", 14, 1),
+  card("C", 3),
+  card("C", 3, 1),
+];
+
 const trump: Trump = { suit: "C", rank: 2 };
 const s3 = card("S", 3),
   s4 = card("S", 4),

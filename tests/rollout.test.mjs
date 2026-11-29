@@ -1,22 +1,26 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import {
   card,
   generateSmallScenario,
   seededRandom,
 } from "../lib/inference/scenarios.ts";
 import {
+  compareMoveModels,
+  legalMoves,
   evaluateRollout,
   evaluateSampledRollout,
 } from "../lib/inference/rollout.ts";
 import { rolloutPositions } from "../lib/inference/rollout-positions.ts";
 import {
+  MODELS,
   enumerateConsistentDeals,
   sampleConsistentDeals,
   EnumerationLimitError,
   InconsistentObservationError,
 } from "../lib/inference/exact.ts";
-import { cardName } from "../lib/game/engine.ts";
+import { cardName, chooseHeuristicPlay, face, points, winner } from "../lib/game/engine.ts";
 
 test("last seat banks the ten on a partner's ace and saves it on an opponent's ace", () => {
   for (const [i, winningPlay] of [
@@ -186,4 +190,119 @@ test("sampling avoids the enumeration ceiling and reports a depleted attempt bud
       }),
     /budget exhausted/,
   );
+});
+
+const readResult = name => JSON.parse(readFileSync(
+  new URL("../research/results/" + name, import.meta.url), "utf8",
+));
+
+test("published decisions replay legally and the pilot exposes only the acting seat's view", () => {
+  const key = readResult("move-comparison.json");
+  const { positions } = readResult("move-pilot-positions.json");
+  assert.equal(key.deals.length, 24);
+  const observations = new Map();
+  const saved = new Map();
+  let choices = 0, turns = 0;
+  for (const source of [...key.deals, ...key.pairReserve.searches.map(r => r.found), key.ownerReserve.found].filter(Boolean)) {
+    const hands = structuredClone(source.initialHands);
+    const history = [], scored = [0, 0];
+    let turn = 0, seat = 0;
+    for (const trick of source.tricks) {
+      const current = [];
+      for (const p of trick) {
+        assert.equal(p.seat, seat);
+        const options = legalMoves(hands[seat], current, source.trump);
+        assert.ok(options.some(cards => cards.join() === p.cards.join()));
+        const observation = {deck: key.deck, trump: source.trump, observer: seat, hand: [...hands[seat]],
+          handSizes: hands.map(h => h.length), history: structuredClone(current.length ? [...history, current] : history)};
+        const decision = source.decisions?.[turn];
+        if (decision) {
+          turns++;
+          choices += Number(options.length > 1);
+          assert.deepEqual(options, decision.moves);
+          assert.deepEqual(decision.played, p.cards);
+          assert.equal(decision.seat, p.seat);
+          if (decision.contrasts.length) {
+            observations.set(decision.id, observation);
+            saved.set(decision.id, decision);
+          }
+        } else if (source.id.endsWith("-T" + String(turn + 1).padStart(2, "0"))) {
+          observations.set(source.id, observation);
+          saved.set(source.id, source);
+        }
+        hands[seat] = hands[seat].filter(c => !p.cards.includes(c));
+        current.push(p);
+        seat = (seat + 1) % 4;
+        turn++;
+      }
+      seat = winner(trick, source.trump);
+      scored[seat % 2] += points(trick.flatMap(p => p.cards));
+      history.push(trick);
+    }
+    assert.deepEqual(hands, [[], [], [], []]);
+    assert.deepEqual(scored, source.teamPoints);
+    assert.equal(scored[0] + scored[1], 45);
+  }
+  assert.equal(turns, key.summary.turns);
+  assert.equal(choices, key.summary.choices);
+  for (const suit of ["S", "H", "D", "C"]) {
+    const deals = key.deals.filter(d => d.trump.suit === suit);
+    assert.equal(deals.length, 6);
+    assert.equal(deals.filter(d => d.stratum === "unrestricted").length, 3);
+  }
+  assert.equal(positions.length, observations.size);
+  for (const item of positions) {
+    assert.deepEqual(Object.keys(item).sort(), ["id", "legalMoves", "observation"]);
+    assert.deepEqual(item.observation, observations.get(key.pilotIndex[item.id]));
+    const entry = saved.get(key.pilotIndex[item.id]);
+    const { moves, models, equalOwners } = compareMoveModels(item.observation, entry.equalOwners.map(o => o.card));
+    assert.deepEqual(models, entry.models);
+    assert.deepEqual(equalOwners, entry.equalOwners);
+    assert.deepEqual(item.legalMoves, moves);
+    for (const model of MODELS) {
+      const independent = evaluateRollout(item.observation, {model});
+      assert.equal(models[model].deals, independent.consistentDeals);
+      const scores = independent.scores.map(s => s.expectedTeamScore);
+      scores.forEach((x, i) => assert.ok(Math.abs(x - models[model].expectedTeamPoints[i]) < 1e-10));
+      assert.deepEqual(models[model].best, scores.flatMap((x, i) => x === Math.max(...scores) ? [i] : []));
+    }
+  }
+});
+
+test("equal-owner reweighting keeps within-owner deal weights and changes a unique best move", () => {
+  const key = readResult("move-comparison.json");
+  const items = readResult("move-pilot-positions.json").positions;
+  const {observation: obs} = items.find(p => key.pilotIndex[p.id] === "D17-T03");
+  const focal = obs.deck.find(c => face(c) === face(card("H", 14)) && !obs.hand.includes(c));
+  const {moves, models, equalOwners: [owner]} = compareMoveModels(obs, [focal]);
+  const grouped = Array.from({length: 4}, () => []);
+  for (const deal of enumerateConsistentDeals(obs, "suit-pair")) {
+    const scores = moves.map(first => {
+      const hands = structuredClone(deal);
+      let seat = obs.observer, trick = structuredClone(obs.history[0]), play = first, score = 0;
+      while (true) {
+        trick.push({seat, cards: play});
+        hands[seat] = hands[seat].filter(c => !play.includes(c));
+        if (trick.length === 4) {
+          seat = winner(trick, obs.trump);
+          if (seat % 2 === obs.observer % 2) score += points(trick.flatMap(p => p.cards));
+          if (!hands[seat].length) return score;
+          trick = [];
+        } else seat = (seat + 1) % 4;
+        play = chooseHeuristicPlay(legalMoves(hands[seat], trick, obs.trump), trick, obs.trump, seat);
+      }
+    });
+    grouped[deal.findIndex(h => h.includes(focal))].push(scores);
+  }
+  assert.deepEqual(owner.dealsBySeat, grouped.map(g => g.length));
+  assert.deepEqual(owner.dealsBySeat, [105, 105, 0, 210]);
+  const possible = grouped.filter(g => g.length);
+  moves.forEach((_, i) => {
+    const expected = possible.reduce((s, g) => s + g.reduce((sum, row) => sum + row[i], 0) / g.length, 0) / possible.length;
+    assert.ok(Math.abs(expected - owner.expectedTeamPoints[i]) < 1e-10);
+  });
+  assert.deepEqual(owner.best.map(i => moves[i].map(cardName)), [["3♠", "3♣"]]);
+  assert.deepEqual(models["suit-pair"].best.map(i => moves[i].map(cardName)), [["3♠", "A♦"]]);
+  assert.throws(() => compareMoveModels(obs, [obs.hand[0]]), /only unseen copy/);
+  assert.throws(() => compareMoveModels(obs, [], {maxDeals: 1}), EnumerationLimitError);
 });

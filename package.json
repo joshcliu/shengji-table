@@ -24,6 +24,7 @@
     "research:play-rounds": "node --experimental-strip-types scripts/card-play-matchup.mjs",
     "research:expert": "node --experimental-strip-types scripts/expert-comparison.mjs",
     "research:play": "node --experimental-strip-types scripts/card-play-demo.mjs",
+    "research:moves": "node --experimental-strip-types scripts/compare-short-moves.mjs",
     "research:rollout": "node --experimental-strip-types scripts/rollout-demo.mjs",
     "test:api": "node tests/api.test.mjs",
     "test:presence": "node tests/presence-api.test.mjs",
