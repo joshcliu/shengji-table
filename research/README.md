@@ -132,3 +132,9 @@ The current 24 generated cases contain five pair-lead histories, but the pair co
 The deliberately designed [pair comparison](PAIR_COMPARISON.md) supplements this random batch. Independent evaluation and sampler checks are recorded in [the held-out results](results/heldout-inference.json).
 
 For sampled deals, expected move values, and paired flipping experiments, see [Inference and search for the full table](SEARCH.md).
+
+### Hosted play and response log
+
+Share the site's `/pilot` route to play P01–P07. A participant selects cards and confirms one move per position. The pilot keeps progress in the database and uses a random browser-local token to resume it. Use separate browser profiles for different participants on a shared device.
+
+The Sites database table `pilot_moves` contains one row for each confirmed move, including partial sessions. Use Site database access to read the rows. Filter `study = 'short-moves-v1'`, group by `participant`, and join `position` to the packet ID. The zero-based `option_index` indexes that position's canonical legal moves, `cards` gives the same choice by face, and `played_at` is Unix time in milliseconds. Seven distinct positions indicate a completed session. The participant route uses only the public packet.

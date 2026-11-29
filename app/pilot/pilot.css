@@ -1,0 +1,57 @@
+.move-pilot { min-height: 100vh; color: #203e34; background: #f7f6ef; }
+.pilot-nav { height: 64px; padding: 0 clamp(18px, 5vw, 60px); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); background: #fdfcf6; }
+.pilot-brand { display: inline-flex; align-items:center; gap:10px; font-size:20px; font-weight:700; letter-spacing:-.6px; }
+.pilot-brand .brand-mark { width:31px; height:35px; font-size:22px; }
+.pilot-nav button { background:transparent; border:1px solid #cdd2c5; border-radius:6px; padding:7px 12px; }
+.pilot-wrap { max-width:840px; margin:auto; padding:24px 20px 48px; }
+.pilot-label { font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+.move-pilot h1, .move-pilot h2, .move-pilot p { margin:0; }
+.move-pilot h1 { font:normal clamp(32px, 5vw, 50px)/1.1 Georgia, serif; letter-spacing:-.035em; }
+.move-pilot h1:focus { outline:none; }
+.move-pilot h2 { font-size:17px; font-weight:650; }
+.pilot-intro { margin:clamp(30px, 10vh, 110px) auto; max-width:630px; padding:clamp(25px, 5vw, 54px); border-radius:18px; background:#214c3d; color:#fff9e8; }
+.pilot-intro .pilot-label { color:#d4c493; margin-bottom:18px; }
+.pilot-intro p:not(.pilot-label) { margin-top:18px; line-height:1.65; font-size:16px; }
+.pilot-action { padding:12px 20px; border:0; border-radius:7px; background:#234c3d; color:#faf9eb; font-weight:700; min-width:120px; min-height:43px; }
+.pilot-intro .pilot-action { margin-top:25px; background:#f9e9ba; color:#223d32; }
+.pilot-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:0 0 16px; }
+.pilot-heading .pilot-label { color:#61765f; margin-bottom:5px; }
+.pilot-trump { border:1px solid #d3d7c8; border-radius:6px; padding:8px 12px; color:#53664e; white-space:nowrap; }
+.pilot-trump strong { color:#203e34; }
+.pilot-felt { position:relative; display:grid; grid-template-columns:1fr 1.1fr 1fr; grid-template-rows:auto auto auto; align-items:center; gap:0 8px; padding:15px 20px; min-height:244px; border:6px solid #224438; border-radius:22px; background:radial-gradient(ellipse at 50% 40%, #356653, #214b3c); color:#fff8df; box-shadow:inset 0 0 0 1px #96af8d55; }
+.pilot-seat { text-align:center; line-height:1.45; font-size:13px; }
+.pilot-seat b { color:#fffdf0; }
+.pilot-seat small { display:block; color:#d8e2d2; }
+.ps-0 { grid-area:3/2; } .ps-1 { grid-area:2/3; } .ps-2 { grid-area:1/2; } .ps-3 { grid-area:2/1; }
+.pilot-felt-middle { grid-area:2/2; margin:auto; font:italic 22px Georgia,serif; color:#e3ce96; text-align:center; }
+.pilot-trick-cards { display:flex; justify-content:center; gap:3px; margin-top:3px; }
+.pilot-hand { display:grid; grid-template-columns:1fr auto; align-items:center; gap:14px; margin-top:13px; padding:18px; border:1px solid var(--border); border-radius:12px; background:#fffef9; }
+.pilot-hand p { margin-top:3px; color:#53664e; }
+.pilot-hand-cards { grid-row:2; display:flex; gap:7px; flex-wrap:wrap; }
+.pilot-hand .pilot-action { grid-row:2; }
+.pilot-hand-cards .card.selected { outline:2px solid #52703c; transform:translateY(-3px); }
+.pilot-hand-cards .card:disabled { opacity:.45; }
+.pilot-history { margin:21px 0 12px; }
+.pilot-history h2 { margin-bottom:8px; }
+.pilot-trick { display:flex; align-items:baseline; gap:12px; padding:9px 0; border-top:1px solid var(--border); }
+.pilot-trick ol { list-style:none; display:flex; padding:0; margin:0; flex-wrap:wrap; gap:4px 10px; }
+.pilot-trick ol li:not(:last-child)::after { content:" →"; color:#738573; }
+.pilot-trick li span, .pilot-trick small { color:#53664e; }
+.pilot-trick small { margin-left:auto; white-space:nowrap; }
+.pilot-rules { border-block:1px solid var(--border); padding:12px 0; color:#475e4b; }
+.pilot-rules summary { cursor:pointer; color:#203e34; font-weight:650; }
+.pilot-rules p { margin:10px 0; line-height:1.55; }
+.move-pilot .pilot-notice { padding:12px; background:#fff0cc; color:#513e19; margin-bottom:12px; border-radius:6px; }
+@media(max-width:600px) {
+  .pilot-wrap { padding:16px 12px 35px; } .pilot-nav { height:51px; }
+  .pilot-heading { align-items:flex-start; flex-direction:column; gap:7px; }
+  .pilot-trump { padding:4px 8px; font-size:13px; }
+  .pilot-felt { padding:9px 4px; min-height:210px; gap:0; }
+  .pilot-seat { font-size:12px; } .pilot-felt-middle { font-size:17px; }
+  .pilot-hand { padding:12px; gap:12px; }
+  .pilot-hand-cards .card { width:48px; height:70px; }
+  .pilot-hand .pilot-action { grid-row:3; grid-column:1 / -1; }
+  .pilot-hand-cards { grid-column:1 / -1; }
+  .pilot-trick { flex-wrap:wrap; gap:4px 10px; } .pilot-trick ol { width:100%; }
+  .pilot-trick small { margin:0; }
+}

@@ -27,3 +27,16 @@ export const playerPresence = sqliteTable(
   },
   (table) => [primaryKey({ columns: [table.roomCode, table.playerKey] })],
 );
+
+export const pilotMoves = sqliteTable(
+  "pilot_moves",
+  {
+    study: text("study").notNull(),
+    participant: text("participant").notNull(),
+    position: text("position").notNull(),
+    optionIndex: integer("option_index").notNull(),
+    cards: text("cards").notNull(),
+    playedAt: integer("played_at").notNull(),
+  },
+  table => [primaryKey({columns: [table.study, table.participant, table.position]})],
+);
