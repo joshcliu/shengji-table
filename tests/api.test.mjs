@@ -35,6 +35,10 @@ const tables = await Promise.all(keys.map((key) => call("/api/table", key)));
 assert(
   tables.every((t) => t.code === tables[0].code && t.seats.every(Boolean)),
 );
+const friendsBoards = await Promise.all(keys.map((key) => call("/api/finding-friends", key)));
+assert(tables.every(t => t.mode === "classic" && t.seats.length === 4));
+assert(friendsBoards.every(t => t.mode === "friends" && t.code === friendsBoards[0].code));
+assert.notEqual(friendsBoards[0].code, tables[0].code);
 // Each browser gets exactly one solo table, even across simultaneous first opens.
 const solo = "/api/solo";
 const [alice, aliceAgain, bob] = await Promise.all(

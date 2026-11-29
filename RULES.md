@@ -17,7 +17,7 @@ The rule profile is explicit because Shengji has regional variations. Its founda
 
 ## Finding Friends (找朋友)
 
-The leader can choose Finding Friends and the player count in either lobby. Every two seats, rounded up, add one deck. The bottom is the largest size up to eight that leaves equal hands.
+Open the Finding Friends tab for its own multiplayer table. The lobby automatically seats three to six players, with bots filling open seats. The leader can also set a fixed size before dealing. The number of hands stays fixed during a game. For private practice, choose Finding Friends in the Solo play lobby. Every two seats, rounded up, add one deck. The bottom is the largest size up to eight that leaves equal hands.
 
 | Players | Decks | Cards per hand | Bottom | Attackers’ target |
 | --- | --- | --- | --- | --- |

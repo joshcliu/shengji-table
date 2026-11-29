@@ -320,9 +320,16 @@ function Rules({ close, solo, friends, players, callCount }: { close: () => void
     </div>
   );
 }
-export default function ShengjiTable({ solo: initialSolo = false }: { solo?: boolean }) {
-  const pathname = usePathname();
-  const solo = pathname ? pathname.replace(/\/$/, "") === "/solo" : initialSolo;
+const BOARDS = {
+  shared: { path: "/", endpoint: "/api/table", label: ["Shared table", "公共牌桌"], icon: UsersRound },
+  friends: { path: "/finding-friends", endpoint: "/api/finding-friends", label: ["Finding Friends", "找朋友"], icon: Flag },
+  solo: { path: "/solo", endpoint: "/api/solo", label: ["Solo play", "单人练习"], icon: UserRound },
+} as const;
+type Board = keyof typeof BOARDS;
+
+export default function ShengjiTable({ initialBoard = "shared" }: { initialBoard?: Board }) {
+  const pathname = usePathname()?.replace(/\/$/, "");
+  const board: Board = pathname == null ? initialBoard : pathname === BOARDS.friends.path ? "friends" : pathname === BOARDS.solo.path ? "solo" : "shared";
   const [rules, setRules] = useState(false);
   function switchTable(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -343,8 +350,8 @@ export default function ShengjiTable({ solo: initialSolo = false }: { solo?: boo
   }, []);
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = language === "en" ? "Shengji Table — 升级" : "升级牌桌";
-  }, [language]);
+    document.title = BOARDS[board].label[language === "en" ? 0 : 1] + (language === "en" ? " · Shengji" : " · 升级");
+  }, [language, board]);
   function changeLanguage() {
     const next = language === "en" ? "zh-CN" : "en";
     setLanguage(next);
@@ -365,13 +372,12 @@ export default function ShengjiTable({ solo: initialSolo = false }: { solo?: boo
               <span className="brand-light">{t(" / table", " / 牌桌")}</span>
             </span>
           </div>
-          <nav className="table-picker" data-solo={solo} aria-label={t("Choose a table", "选择牌桌")}>
-            <a href="/" onClick={switchTable} aria-current={solo ? undefined : "page"}>
-              <UsersRound size={16} aria-hidden="true" /> {t("Shared table", "公共牌桌")}
-            </a>
-            <a href="/solo" onClick={switchTable} aria-current={solo ? "page" : undefined}>
-              <UserRound size={16} aria-hidden="true" /> {t("Play solo", "单人练习")}
-            </a>
+          <nav className="table-picker" data-board={board} aria-label={t("Choose a table", "选择牌桌")}>
+            {Object.entries(BOARDS).map(([id, { path, label, icon: Icon }]) => (
+              <a key={id} href={path} onClick={switchTable} aria-current={board === id ? "page" : undefined}>
+                <Icon size={16} aria-hidden="true" /> {t(label[0], label[1])}
+              </a>
+            ))}
           </nav>
           <nav
             className="table-nav"
@@ -389,16 +395,17 @@ export default function ShengjiTable({ solo: initialSolo = false }: { solo?: boo
             </button>
           </nav>
         </header>
-        <Table key={solo ? "solo" : "shared"} solo={solo} rules={rules} setRules={setRules} />
+        <Table key={board} board={board} rules={rules} setRules={setRules} />
       </main>
     </TextContext.Provider>
   );
 }
 
-function Table({ solo, rules, setRules }: { solo: boolean; rules: boolean; setRules: (open: boolean) => void }) {
+function Table({ board, rules, setRules }: { board: Board; rules: boolean; setRules: (open: boolean) => void }) {
   const t = useContext(TextContext);
-  const endpoint = solo ? "/api/solo" : "/api/table";
-  const resumeKey = solo ? RESUME_KEY + "-solo" : RESUME_KEY;
+  const solo = board === "solo";
+  const endpoint = BOARDS[board].endpoint;
+  const resumeKey = board === "shared" ? RESUME_KEY : RESUME_KEY + "-" + board;
   const [room, setRoom] = useState<RoomView | null>(null),
     [name, setName] = useState(""),
     [selected, setSelected] = useState<number[]>([]),
@@ -793,8 +800,8 @@ function Table({ solo, rules, setRules }: { solo: boolean; rules: boolean; setRu
         ? [{ name: player.name, seat }]
         : [],
     ) ?? [];
-  const friends = room?.mode === "friends";
-  const players = room?.seats.length ?? 4;
+  const friends = board === "friends" || room?.mode === "friends";
+  const players = room?.seats.length ?? (board === "friends" ? 3 : 4);
   // Calls already announced in a saved round remain in force through scoring.
   const callCount = g?.friends?.calls.length || friendCount(players);
   const dealerAlone = friends && callCount === 0;
@@ -908,7 +915,7 @@ function Table({ solo, rules, setRules }: { solo: boolean; rules: boolean; setRu
         <aside className="sidebar">
           <div className="sidebar-heading">
             <h1>
-              {solo ? t("Your solo table", "单人牌桌") : you < 0
+              {board === "friends" ? t("Finding Friends", "找朋友") : solo ? t("Your solo table", "单人牌桌") : you < 0
                 ? t("Join the table", "加入牌桌")
                 : t("Your table", "我的牌桌")}
             </h1>
@@ -937,7 +944,7 @@ function Table({ solo, rules, setRules }: { solo: boolean; rules: boolean; setRu
                     if (
                       !busy &&
                       name.trim() &&
-                      room.seats.some((s) => s?.kind !== "human")
+                      room.canJoin
                     )
                       act({ type: "join", name });
                   }}
@@ -958,17 +965,17 @@ function Table({ solo, rules, setRules }: { solo: boolean; rules: boolean; setRu
                     disabled={
                       busy ||
                       !name.trim() ||
-                      room.seats.every((s) => s?.kind === "human")
+                      !room.canJoin
                     }
                     type="submit"
                   >
-                    {room.seats.every((s) => s?.kind === "human")
+                    {!room.canJoin
                       ? t("Table is full", "座位已满")
                       : t("Join game", "入座")}{" "}
                     <ArrowRight size={17} />
                   </button>
                   <p className="join-help">
-                    {room.seats.every((s) => s?.kind === "human")
+                    {!room.canJoin
                       ? t(
                           "All seats are taken. You can watch the game.",
                           "座位已满，你可以在这里旁观。",
@@ -978,6 +985,8 @@ function Table({ solo, rules, setRules }: { solo: boolean; rules: boolean; setRu
                             "Take over a bot and continue with its current hand.",
                             "入座后，你将接手机器人当前的手牌。",
                           )
+                        : room.autoSize
+                        ? t("The lobby grows from three to six as people join. Bots fill open seats.", "大厅随玩家加入从三人扩至六人，空位由机器人补上。")
                         : t(
                             "You’ll replace a bot. Friends can join whenever they’re ready.",
                             "你将接替一个机器人，朋友也可以随后加入。",
@@ -1219,7 +1228,7 @@ function Table({ solo, rules, setRules }: { solo: boolean; rules: boolean; setRu
           <div className="table-toolbar">
             <div>
               <span className="table-title">
-                {solo ? t("Your solo table", "单人牌桌") : t("The shared table", "公共牌桌")}
+                {solo ? t("Your solo table", "单人牌桌") : board === "friends" ? t("Finding Friends table", "找朋友牌桌") : t("The shared table", "公共牌桌")}
               </span>
               <span className="mode-tag">
                 {g
@@ -1356,17 +1365,21 @@ function Table({ solo, rules, setRules }: { solo: boolean; rules: boolean; setRu
                 </section>
               );
             })}
-          {room?.host && !g && (
+          {room?.host && !g && (solo || friends) && (
             <section className="game-setup" aria-label={t("Game setup", "开局设置")}>
-              <label>{t("Game mode", "玩法")}
+              {solo && <label>{t("Game mode", "玩法")}
                 <select aria-label={t("Game mode", "玩法")} value={room.mode} disabled={busy}
                   onChange={(e) => act({ type: "configure-game", mode: e.target.value, players: 4 })}>
                   <option value="classic" disabled={room.seats.filter((p) => p?.kind === "human").length > 4}>{t("Fixed partners", "固定搭档")}</option>
                   <option value="friends">{t("Finding Friends", "找朋友")}</option>
                 </select>
-              </label>
+              </label>}
               {friends && <label>{t("Players", "人数")}
-                <select aria-label={t("Players", "人数")} value={players} disabled={busy} onChange={(e) => act({ type: "configure-game", mode: "friends", players: Number(e.target.value) })}>
+                <select aria-label={t("Players", "人数")} value={room.autoSize ? "auto" : players} disabled={busy}
+                  onChange={(e) => act(e.target.value === "auto"
+                    ? { type: "configure-game", mode: "friends", autoSize: true }
+                    : { type: "configure-game", mode: "friends", players: Number(e.target.value) })}>
+                  {board === "friends" && <option value="auto">{t("Auto (3–6)", "自动（3–6 人）")}</option>}
                   {[3, 4, 5, 6].map((n) => <option key={n} value={n} disabled={n < room.seats.filter((p) => p?.kind === "human").length}>{n}</option>)}
                 </select>
               </label>}
@@ -1681,7 +1694,7 @@ function Table({ solo, rules, setRules }: { solo: boolean; rules: boolean; setRu
                         "坐在朋友对面即可成为搭档。",
                       )}
                 </p>
-                {you < 0 && room.seats.some((p) => p?.kind !== "human") && (
+                {you < 0 && room.canJoin && (
                   <a className="light-button join-shortcut" href="#join-name">
                     {t("Choose a nickname to join", "输入昵称入座")}{" "}
                     <ArrowRight size={15} />

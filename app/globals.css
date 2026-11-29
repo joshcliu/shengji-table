@@ -2243,7 +2243,7 @@ input::placeholder {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 3px;
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -2253,14 +2253,15 @@ input::placeholder {
   content: "";
   position: absolute;
   inset: 3px auto 3px 3px;
-  width: calc((100% - 6px) / 2);
+  width: calc((100% - 6px) / 3);
   background: var(--green);
   border-radius: 8px;
   box-shadow: 0 1px 3px #19332a26;
   transition: transform 160ms ease-out;
   pointer-events: none;
 }
-.table-picker[data-solo="true"]::before { transform: translateX(100%); }
+.table-picker[data-board="friends"]::before { transform: translateX(100%); }
+.table-picker[data-board="solo"]::before { transform: translateX(200%); }
 .table-picker a {
   position: relative;
   display: inline-flex;
@@ -2297,7 +2298,7 @@ input::placeholder {
 @media (forced-colors: active) {
   .table-picker a[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
-@media (max-width: 760px) {
+@media (max-width: 880px) {
   .topbar {
     height: auto;
     flex-wrap: wrap;
@@ -2305,7 +2306,12 @@ input::placeholder {
     padding-block: 10px;
   }
   .table-picker { order: 1; width: 100%; }
-  .table-picker a { min-height: 44px; }
+  .table-picker a { min-height: 44px; padding-inline: 4px; }
+}
+
+@media (max-width: 460px) {
+  .table-picker a { font-size: 12px; }
+  .table-picker svg { display: none; }
 }
 
 .game-setup, .friend-picker > div {

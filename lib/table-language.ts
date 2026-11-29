@@ -81,6 +81,8 @@ const errors: Record<string, string> = {
     "首家只能出同一门牌，所有主牌算同一门。",
   "No legal bot action found.": "机器人暂时无法出牌，请重试。",
   "Enter your name.": "请输入昵称。",
+  "Choose the other board to play that game.": "请切换到对应的牌桌。",
+  "Automatic sizing is only available in Finding Friends.": "只有找朋友牌桌支持自动调整人数。",
   "All four seats are taken by players.": "四个座位都有人了，你可以旁观。",
   "That seat is unavailable.": "这个座位暂不可用。",
   "Join this table before playing.": "请先入座。",

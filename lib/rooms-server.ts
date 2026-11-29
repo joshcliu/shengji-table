@@ -5,6 +5,8 @@ import {
   createSharedTable,
   fillBotSeats,
   SHARED_TABLE_CODE,
+  CLASSIC_TABLE_CODE,
+  FRIENDS_TABLE_CODE,
   updateRoom,
   viewRoom,
   exportRound,
@@ -109,9 +111,30 @@ export async function create(request: Request) {
 }
 // Only /api/solo can select this target. The public room-code route takes strings.
 export const SOLO_TABLE = Symbol("solo");
-async function read(request: Request, target: string | typeof SOLO_TABLE) {
+export const PUBLIC_CLASSIC = Symbol("public classic");
+export const PUBLIC_FRIENDS = Symbol("public friends");
+type TableTarget = string | typeof SOLO_TABLE | typeof PUBLIC_CLASSIC | typeof PUBLIC_FRIENDS;
+type RoomRow = { state: string; version: number };
+async function read(request: Request, target: TableTarget) {
   let code: string;
-  if (target === SOLO_TABLE) {
+  let row: RoomRow | null = null;
+  const publicBoard = target === PUBLIC_CLASSIC || target === PUBLIC_FRIENDS;
+  if (publicBoard) {
+    // Keep the original shared row (including its seats and archives) on the board
+    // matching its saved rules. Only the other board needs a new room.
+    const mode = target === PUBLIC_FRIENDS ? "friends" : "classic";
+    const resolved = await db().prepare(
+      `SELECT board.code, r.state, r.version FROM
+       (SELECT CASE WHEN COALESCE((SELECT json_extract(state, '$.mode') FROM rooms WHERE code=?), 'classic')=?
+                    THEN ? ELSE ? END AS code) AS board
+       LEFT JOIN rooms r ON r.code=board.code`
+    ).bind(SHARED_TABLE_CODE, mode, SHARED_TABLE_CODE, mode === "friends" ? FRIENDS_TABLE_CODE : CLASSIC_TABLE_CODE)
+     .first<{ code: string; state: string | null; version: number | null }>();
+    if (!resolved) throw new Error("Game database unavailable.");
+    code = resolved.code;
+    if (resolved.state !== null && resolved.version !== null)
+      row = {state: resolved.state, version: resolved.version};
+  } else if (target === SOLO_TABLE) {
     const digest = await crypto.subtle.digest(
       "SHA-256", new TextEncoder().encode("shengji-solo:" + keyOf(request)),
     );
@@ -121,15 +144,15 @@ async function read(request: Request, target: string | typeof SOLO_TABLE) {
   } else {
     throw new Error("Enter an eight-character room code.");
   }
-  let row = await db()
+  if (!publicBoard) row = await db()
     .prepare("SELECT state,version FROM rooms WHERE code = ?")
     .bind(code)
-    .first<{ state: string; version: number }>();
-  if (!row && (code === SHARED_TABLE_CODE || target === SOLO_TABLE)) {
+    .first<RoomRow>();
+  if (!row && (publicBoard || code === SHARED_TABLE_CODE || target === SOLO_TABLE)) {
     // A fixed primary key plus INSERT OR IGNORE makes simultaneous first visits safe.
     const table = target === SOLO_TABLE
       ? { ...createRoom(code, "You", keyOf(request)), solo: true }
-      : createSharedTable();
+      : createSharedTable(code, target === PUBLIC_FRIENDS ? "friends" : "classic");
     await db()
       .prepare(
         "INSERT OR IGNORE INTO rooms (code,state,version,updated_at) VALUES (?,?,0,?)",
@@ -139,7 +162,7 @@ async function read(request: Request, target: string | typeof SOLO_TABLE) {
     row = await db()
       .prepare("SELECT state,version FROM rooms WHERE code = ?")
       .bind(code)
-      .first<{ state: string; version: number }>();
+      .first<RoomRow>();
   }
   if (!row) throw new Error("Table not found. Check the room code.");
   return {
@@ -147,7 +170,7 @@ async function read(request: Request, target: string | typeof SOLO_TABLE) {
     version: row.version,
   };
 }
-export async function get(request: Request, target: string | typeof SOLO_TABLE) {
+export async function get(request: Request, target: TableTarget) {
   const { room, version } = await read(request, target);
   const code = room.code;
   const key = request.headers.get("X-Seat-Key") || "";
@@ -195,7 +218,7 @@ export async function get(request: Request, target: string | typeof SOLO_TABLE) 
     presence = await observePresence(room, key, now);
   return response(viewRoom(room, key, version, now, presence));
 }
-export async function post(request: Request, target: string | typeof SOLO_TABLE) {
+export async function post(request: Request, target: TableTarget) {
   checkOrigin(request);
   const key = keyOf(request),
     body = await bodyOf(request),
