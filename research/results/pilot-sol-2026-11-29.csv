@@ -1,0 +1,22 @@
+study,model,agent,participant,position,option_index,cards,agent_rationale,played_at
+short-moves-v1-sol,gpt-6.2-sol,A,6f413d5d1e8cfa58994cbeea,P01,1,5♥ 4♦,Seat 3’s 10♠ pair wins this trick. Keep a side-suit ace and a trump for the last two tricks.,1795993290030
+short-moves-v1-sol,gpt-6.2-sol,A,6f413d5d1e8cfa58994cbeea,P02,2,3♠ 3♣,"Partner’s 10♠ pair is safe, so keep both side-suit aces.",1795993290455
+short-moves-v1-sol,gpt-6.2-sol,A,6f413d5d1e8cfa58994cbeea,P03,1,K♥,"If partner wins this diamond trick, it’s our only chance to score. Seat 0 has the last 10♠.",1795993290789
+short-moves-v1-sol,gpt-6.2-sol,A,6f413d5d1e8cfa58994cbeea,P04,5,A♦ 3♣,Seat 0’s spade pair wins. Discard two cards worth zero points and keep both trumps.,1795993291132
+short-moves-v1-sol,gpt-6.2-sol,A,6f413d5d1e8cfa58994cbeea,P05,1,3♣,Leading the club can draw a diamond trump before exposing the 10♠.,1795993291501
+short-moves-v1-sol,gpt-6.2-sol,A,6f413d5d1e8cfa58994cbeea,P06,1,5♥ A♦,Give up only five points while keeping a trump that can protect the remaining 5♥.,1795993291778
+short-moves-v1-sol,gpt-6.2-sol,A,6f413d5d1e8cfa58994cbeea,P07,1,A♥,Overtake the 5♥ already on the table and secure its five points.,1795993292231
+short-moves-v1-sol,gpt-6.2-sol,B,931e52ef028a6300e38b7b57,P01,1,5♥ 4♦,Put the five on partner’s pair and keep an ace and a trump.,1795993293068
+short-moves-v1-sol,gpt-6.2-sol,B,931e52ef028a6300e38b7b57,P02,2,3♠ 3♣,Follow with the spade and keep both aces for later tricks.,1795993293841
+short-moves-v1-sol,gpt-6.2-sol,B,931e52ef028a6300e38b7b57,P03,1,K♥,"Give partner the ten points if their diamond wins, before seat 0 can trump the last trick.",1795993294220
+short-moves-v1-sol,gpt-6.2-sol,B,931e52ef028a6300e38b7b57,P04,5,A♦ 3♣,Keep both heart trumps to contest the remaining 10♠ and the final trick.,1795993294590
+short-moves-v1-sol,gpt-6.2-sol,B,931e52ef028a6300e38b7b57,P05,0,10♠,Force the remaining spades to follow while the ten can win on rank.,1795993294936
+short-moves-v1-sol,gpt-6.2-sol,B,931e52ef028a6300e38b7b57,P06,1,5♥ A♦,Keep the club trump for a chance to capture the remaining 10♠.,1795993295271
+short-moves-v1-sol,gpt-6.2-sol,B,931e52ef028a6300e38b7b57,P07,0,5♥,Save the ace to catch K♥ on the final trick if seat 1 follows clubs.,1795993295555
+short-moves-v1-sol,gpt-6.2-sol,C,83cc528f79a5cb0971bffc4c,P01,1,5♥ 4♦,"Put five points on partner’s spade pair if it holds, while keeping an ace and a trump.",1795993296207
+short-moves-v1-sol,gpt-6.2-sol,C,83cc528f79a5cb0971bffc4c,P02,2,3♠ 3♣,Follow with the last trump and keep both side-suit aces.,1795993296618
+short-moves-v1-sol,gpt-6.2-sol,C,83cc528f79a5cb0971bffc4c,P03,0,5♥,Keep K♥ to beat the remaining 5♥ if hearts are led on the last trick.,1795993296885
+short-moves-v1-sol,gpt-6.2-sol,C,83cc528f79a5cb0971bffc4c,P04,5,A♦ 3♣,Keep both trumps after the spade pair takes the trick.,1795993297317
+short-moves-v1-sol,gpt-6.2-sol,C,83cc528f79a5cb0971bffc4c,P05,1,3♣,Give opponents a chance to spend a trump before exposing the ten.,1795993297690
+short-moves-v1-sol,gpt-6.2-sol,C,83cc528f79a5cb0971bffc4c,P06,1,5♥ A♦,Keep a trump and a five that can score on a later trick.,1795993298028
+short-moves-v1-sol,gpt-6.2-sol,C,83cc528f79a5cb0971bffc4c,P07,1,A♥,Overtrump to take five points and gain the final lead.,1795993298464
