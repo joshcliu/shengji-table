@@ -1,4 +1,4 @@
-import type { Game, Occupant } from "./engine.ts";
+import { sideOf, type Game, type Occupant } from "./engine.ts";
 import type { Room } from "./room.ts";
 
 export function roundArchive(
@@ -85,9 +85,10 @@ export function humanRound(archive: Archive, id: string, endedAt: number) {
     round: g.round,
     startingDealer: g.startingDealer,
     dealer: g.dealer,
+    ...(g.friends && { mode: "friends", friends: g.friends }),
     levelsAtStart: g.levels.map(
       (level, team) =>
-        level - (g.result?.winner === team ? g.result.advance : 0),
+        level - (g.result && g.result.winner === (g.friends ? sideOf(g, team) : team) ? g.result.advance : 0),
     ),
     levelsAtEnd: g.levels,
     finalSeats: archive.players.map((p) => ({

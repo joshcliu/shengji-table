@@ -19,6 +19,8 @@ const botNames: Record<string, string> = {
   Pine: "青松",
   Bamboo: "青竹",
   Lotus: "荷花",
+  Willow: "杨柳",
+  Maple: "枫树",
 };
 
 export function seatName(
@@ -33,6 +35,14 @@ export function seatName(
 
 // Existing rooms and older clients share the same English API messages.
 const errors: Record<string, string> = {
+  "Only the leader can change the game in the lobby.": "只有桌主能在开局前更改玩法。",
+  "Select cards for the bottom.": "请选择要扣的底牌。",
+  "Choose a valid game and table size.": "请选择有效的玩法和人数。",
+  "Choose enough seats for everyone at the table.": "座位数不能少于已入座的玩家人数。",
+  "All seats are taken by players.": "座位已满，你可以旁观。",
+  "Finding Friends uses the heuristic bot.": "找朋友模式使用规则型机器人。",
+  "Choose distinct non-trump friend calls.": "请选择不同的非主牌和次序。",
+  "Follow with the required triples in the led suit.": "请跟足首家花色的三张同牌。",
   "Browser storage is required to preserve your seat. Enable it and reload.":
     "请启用浏览器存储并刷新页面，以便保留你的座位。",
   "Connection interrupted. Try again.": "连接中断，请重试。",
@@ -112,6 +122,8 @@ const errors: Record<string, string> = {
 };
 
 export function tableError(message: string, t: TableText) {
+  const bury = /^Bury exactly (\d+) cards\.$/.exec(message);
+  if (bury) return t(message, `须扣 ${bury[1]} 张底牌。`);
   const count = /^Play (\d+) cards?\.$/.exec(message);
   if (count) return t(message, `本墩须出 ${count[1]} 张牌。`);
   const pairs = /^You must follow with (\d+) pairs? in the led suit\.$/.exec(

@@ -13,6 +13,7 @@ import {
   type DecisionSource,
   type BotStyle,
 } from "./engine.ts";
+import { tableSize, type FriendChoice } from "./friends.ts";
 import { observeCardPlay } from "../inference/card-belief.ts";
 import {
   cardPlayCandidates,
@@ -39,6 +40,7 @@ export type Seat = {
 export type Room = {
   code: string;
   solo?: boolean;
+  mode?: "classic" | "friends";
   hostKey: string;
   seats: (Seat | null)[];
   game: Game | null;
@@ -60,6 +62,9 @@ export type RoomAction = {
   seat?: number;
   style?: string;
   cards?: number[];
+  mode?: string;
+  players?: number;
+  calls?: FriendChoice[];
   requestId?: string;
   hintConsulted?: boolean;
   ready?: boolean;
@@ -136,10 +141,13 @@ export function defaultBot(
   style: TableBot | "random" = DEFAULT_BOT,
 ): Seat {
   return {
-    name: ["Cedar", "Pine", "Bamboo", "Lotus"][seat],
+    name: ["Cedar", "Pine", "Bamboo", "Lotus", "Willow", "Maple"][seat],
     kind: style,
     key: null,
   };
+}
+function tableStyle(room: Room) {
+  return room.mode === "friends" ? "heuristic" : room.botStyle ?? DEFAULT_BOT;
 }
 /** Also fills vacant seats in tables saved before bots became the default. */
 export function fillBotSeats(room: Room) {
@@ -149,7 +157,7 @@ export function fillBotSeats(room: Room) {
       if (player?.kind === "heuristic") player.kind = DEFAULT_BOT;
   }
   room.seats = room.seats.map(
-    (player, seat) => player ?? defaultBot(seat, room.botStyle),
+    (player, seat) => player ?? defaultBot(seat, tableStyle(room)),
   );
   return room;
 }
@@ -228,6 +236,7 @@ export function tableBotAction(
   style: TableBot | "random",
   knownHeuristics = 0,
 ): GameAction {
+  if (game.friends) return botAction(game, game.hands[game.turn], game.turn, style === "random" ? "random" : "heuristic");
   if (style === "v2" && game.phase === "bury")
     return {
       type: "bury",
@@ -349,13 +358,13 @@ function applyRoomAction(
       s?.kind !== "human" ? [i] : [],
     );
     if (!available.length)
-      throw new Error("All four seats are taken by players.");
+      throw new Error(room.seats.length === 4 ? "All four seats are taken by players." : "All seats are taken by players.");
     const at =
       action.seat ?? available[Math.floor(Math.random() * available.length)];
     if (
       !Number.isInteger(at) ||
       at < 0 ||
-      at > 3 ||
+      at >= room.seats.length ||
       room.seats[at]?.kind === "human"
     )
       throw new Error("That seat is unavailable.");
@@ -392,7 +401,7 @@ function applyRoomAction(
       typeof target !== "number" ||
       !Number.isInteger(target) ||
       target < 0 ||
-      target > 3 ||
+      target >= room.seats.length ||
       target === seat
     )
       throw new Error("Choose another seat at the table.");
@@ -423,7 +432,7 @@ function applyRoomAction(
     clearReadiness(room);
     // Move identities together, so both people keep their connection and leadership.
     [room.seats[seat], room.seats[target]] = [
-      room.seats[target] ?? defaultBot(target, room.botStyle),
+      room.seats[target] ?? defaultBot(target, tableStyle(room)),
       room.seats[seat],
     ];
     return;
@@ -459,7 +468,7 @@ function applyRoomAction(
       typeof target !== "number" ||
       !Number.isInteger(target) ||
       target < 0 ||
-      target > 3 ||
+      target >= room.seats.length ||
       target === seat
     )
       throw new Error("Choose another seated player.");
@@ -471,7 +480,25 @@ function applyRoomAction(
     room.hostKey = player.key;
     return;
   }
+  if (action.type === "configure-game") {
+    if (!host || room.game) throw new Error("Only the leader can change the game in the lobby.");
+    const count = action.players;
+    if ((action.mode !== "classic" && action.mode !== "friends") ||
+        typeof count !== "number" || !Number.isInteger(count) || count < 3 || count > 6 ||
+        (action.mode === "classic" && count !== 4)) throw new Error("Choose a valid game and table size.");
+    if (count < room.seats.filter((p) => p?.kind === "human").length)
+      throw new Error("Choose enough seats for everyone at the table.");
+    if (count === room.seats.length && action.mode === (room.mode ?? "classic")) return;
+    const overflow = room.seats.slice(count).filter((p) => p?.kind === "human");
+    room.mode = action.mode;
+    room.seats = Array.from({ length: count }, (_, i) => room.seats[i]?.kind === "human"
+      ? room.seats[i] : overflow.shift() ?? defaultBot(i, tableStyle(room)));
+    clearReadiness(room);
+    clearSeatSwaps(room);
+    return;
+  }
   if (action.type === "set-bot-style") {
+    if (room.mode === "friends") throw new Error("Finding Friends uses the heuristic bot.");
     if (!host)
       throw new Error("Only the room leader can choose the table bots.");
     if (room.game && room.game.phase !== "complete")
@@ -492,19 +519,19 @@ function applyRoomAction(
     if (room.game && room.game.phase !== "complete")
       throw new Error("Finish this round before changing seats.");
     const at = action.seat;
-    if (typeof at !== "number" || !Number.isInteger(at) || at < 0 || at > 3)
+    if (typeof at !== "number" || !Number.isInteger(at) || at < 0 || at >= room.seats.length)
       throw new Error("Invalid seat.");
     if (room.seats[at!]?.kind === "human")
       throw new Error("A human is already in that seat.");
     room.seats[at] = defaultBot(
       at,
-      action.type === "bot" &&
+      room.mode !== "friends" && action.type === "bot" &&
         (action.style === "random" ||
           action.style === "heuristic" ||
           action.style === "v2" ||
           action.style === "v1")
         ? action.style
-        : room.botStyle,
+        : tableStyle(room),
     );
     return;
   }
@@ -512,7 +539,7 @@ function applyRoomAction(
     clearSeatSwaps(room, [key]);
     clearReadiness(room);
     const name = room.seats[seat]!.name;
-    room.seats[seat] = defaultBot(seat, room.botStyle);
+    room.seats[seat] = defaultBot(seat, tableStyle(room));
     if (room.game && room.game.phase !== "complete")
       room.game.events.push({
         type: "seat-change",
@@ -530,7 +557,7 @@ function applyRoomAction(
     if (room.game?.phase === "complete") room.previous = room.game;
     room.seats = room.seats.map((player, index) =>
       player?.key !== key && isDisconnected(player, presence, now)
-        ? defaultBot(index, room.botStyle)
+        ? defaultBot(index, tableStyle(room))
         : player,
     );
     fillBotSeats(room);
@@ -556,16 +583,17 @@ function applyRoomAction(
     clearReadiness(room);
     const prior = room.game;
     if (prior) room.previous = prior;
-    room.game =
-      prior && prior.result && prior.result.matchWinner === null
-        ? newGame(
-            shuffledDeck(),
-            prior.result.nextDealer,
-            prior.levels,
-            prior.round + 1,
-            now,
-          )
-        : newGame(shuffledDeck(), 0, [2, 2], 1, now);
+    const continuing = prior?.result && prior.result.matchWinner === null;
+    const players = room.seats.length;
+    const friends = room.mode === "friends";
+    room.game = newGame(
+      shuffledDeck(Math.random, tableSize(players).decks),
+      continuing ? prior.result!.nextDealer : 0,
+      continuing ? prior.levels : Array(friends ? players : 2).fill(2),
+      continuing ? prior.round + 1 : 1,
+      now,
+      friends ? players : undefined,
+    );
     if (prior?.result?.matchWinner === null)
       room.game.matchStart = prior.matchStart;
     room.game.events[0].lineup = researchLineup(room);
@@ -584,8 +612,8 @@ function applyRoomAction(
         now >= game.deal!.botCheckAt
       ) {
         game.deal!.botCheckAt = now + 1000;
-        for (let offset = 0; offset < 4; offset++) {
-          const caller = (game.dealer + offset) % 4;
+        for (let offset = 0; offset < room.seats.length; offset++) {
+          const caller = (game.dealer + offset) % room.seats.length;
           const player = room.seats[caller];
           if (!player || !botControlled(player, presence, now)) continue;
           const move = botAction(
@@ -625,7 +653,7 @@ function applyRoomAction(
     const style =
       actor.kind === "human"
         ? isDisconnected(actor, presence, now)
-          ? (room.botStyle ?? DEFAULT_BOT)
+          ? tableStyle(room)
           : "heuristic"
         : actor.kind;
     const knownHeuristics = room.seats.reduce(
@@ -704,7 +732,8 @@ export function viewRoom(
     : undefined;
   return {
     code: room.code,
-    botStyle: room.botStyle ?? DEFAULT_BOT,
+    botStyle: tableStyle(room),
+    mode: room.mode ?? "classic",
     version,
     needsPresenceSync:
       presenceChanged(room, presence, now) ||
@@ -738,7 +767,7 @@ export function viewRoom(
             ),
             disconnected: isDisconnected(s, presence, now),
             botControlled: botControlled(s, presence, now),
-            level: Math.min(g?.levels[i % 2] ?? 2, 14),
+            level: Math.min(g?.levels[g.friends ? i : i % 2] ?? 2, 14),
           }
         : null,
     ),
@@ -747,8 +776,9 @@ export function viewRoom(
       ? {
           id: g.events[0].at,
           rulesVersion: g.rulesVersion,
+          friends: g.friends,
           phase: g.phase,
-          dealt: g.deal?.dealt ?? 25,
+          dealt: g.deal?.dealt ?? g.initialHands[0].length,
           callRemaining:
             g.deal && g.phase === "calling"
               ? Math.max(0, Math.ceil((g.deal.closesAt - now) / 1000))

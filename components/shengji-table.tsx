@@ -34,6 +34,9 @@ import {
   cardName,
   DEAL_INTERVAL_MS,
   effectiveSuit,
+  friendOptions,
+  suggestedFriends,
+  sideOf,
   face,
   FINAL_CALL_MS,
   rank,
@@ -64,8 +67,16 @@ import {
   type TableText,
 } from "@/lib/table-language";
 
+import { friendCount, tableSize, type FriendChoice } from "@/lib/game/friends";
+
 const TextContext = createContext<TableText>(tableText("en"));
 const POS = ["south", "east", "north", "west"];
+const FORMATIONS: Record<number, string[]> = {
+  3: ["south", "east", "west"],
+  4: POS,
+  5: ["south", "east lower", "east upper", "west upper", "west lower"],
+  6: ["south", "east lower", "east upper", "north", "west upper", "west lower"],
+};
 const SUIT_NAMES = {
   S: ["Spades", "黑桃"],
   H: ["Hearts", "红桃"],
@@ -152,7 +163,8 @@ function MiniCards({ cards }: { cards: number[] }) {
     </div>
   );
 }
-function Rules({ close, solo }: { close: () => void; solo: boolean }) {
+function Rules({ close, solo, friends, players }: { close: () => void; solo: boolean; friends: boolean; players: number }) {
+  const size = tableSize(players);
   const t = useContext(TextContext);
   const panel = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -201,6 +213,17 @@ function Rules({ close, solo }: { close: () => void; solo: boolean }) {
           <X size={20} />
         </button>
         <h2 id="rules-title">{t("How to play", "玩法指南")}</h2>
+        {friends ? <>
+          <p className="guide-intro">{t("The dealer calls cards to find partners. Watch which player plays the requested copy.", "庄家叫牌找朋友。留意是谁打出了指定的那一张。")}</p>
+          <ol className="quick-start">
+            <li><strong>{t("Deal and declare trump", "发牌与亮主")}</strong>
+              <p>{t(`${players} players use ${size.decks} decks. Each gets ${size.hand} cards, with ${size.bottom} in the bottom. Flip level cards during the deal. More matching cards beat fewer; joker sets can call no trump.`, `${players} 人使用 ${size.decks} 副牌，每人 ${size.hand} 张，底牌 ${size.bottom} 张。发牌时可亮级牌，多张同牌可反少张，王对子或三张王可亮无主。`)}</p></li>
+            <li><strong>{t("Call your friends", "叫朋友")}</strong>
+              <p>{t(`When burying, the dealer chooses ${friendCount(players) === 1 ? "one non-trump card" : "two non-trump cards"} and which copy of each counts. Whoever plays that occurrence joins the dealer. A buried call can go unanswered, and one player can fulfill multiple calls.`, `扣底时庄家指定 ${friendCount(players)} 个非主牌及其出场次序。打出指定那张牌的人成为庄家搭档。叫到的牌若在底牌里，该名额落空；一人可以应多个叫牌。`)}</p></li>
+            <li><strong>{t("Follow and score", "跟牌与计分")}</strong>
+              <p>{t(`Follow suit and match triples and pairs as far as possible. Points stay with the trick winner. When a friend is revealed, their earlier points join the dealer’s side. Attackers need ${size.target} to take over, then gain a level per ${size.target / 2} extra points. Levels belong to players; the next dealer is the next winning-side seat in play order.`, `尽量跟足首家花色、三张和对子。分牌归赢墩者；亮明搭档后，此前所得分数也归入庄家方。闲家满 ${size.target} 分上台，此后每多 ${size.target / 2} 分升一级。每人单独记级，下一庄按出牌顺序轮到获胜方的下一位。`)}</p></li>
+          </ol>
+        </> : <>
         <p className="guide-intro">
           {t(
             "You and the player opposite you are partners. Together, try to catch the 5s, 10s and kings. Those are the cards worth points.",
@@ -286,6 +309,7 @@ function Rules({ close, solo }: { close: () => void; solo: boolean }) {
             <p>{body}</p>
           </details>
         ))}
+        </>}
         <button className="primary" onClick={close}>
           {t("Back to the table", "返回牌桌")} <ArrowRight size={17} />
         </button>
@@ -362,14 +386,13 @@ export default function ShengjiTable({ solo: initialSolo = false }: { solo?: boo
             </button>
           </nav>
         </header>
-        <Table key={solo ? "solo" : "shared"} solo={solo} openRules={() => setRules(true)} />
-        {rules && <Rules solo={solo} close={() => setRules(false)} />}
+        <Table key={solo ? "solo" : "shared"} solo={solo} rules={rules} setRules={setRules} />
       </main>
     </TextContext.Provider>
   );
 }
 
-function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
+function Table({ solo, rules, setRules }: { solo: boolean; rules: boolean; setRules: (open: boolean) => void }) {
   const t = useContext(TextContext);
   const endpoint = solo ? "/api/solo" : "/api/table";
   const resumeKey = solo ? RESUME_KEY + "-solo" : RESUME_KEY;
@@ -378,6 +401,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
     [selected, setSelected] = useState<number[]>([]),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
+    [friendDraft, setFriendDraft] = useState<{ game: number; calls: FriendChoice[] } | null>(null),
     [resetPrompt, setResetPrompt] = useState(false),
     [leaderTarget, setLeaderTarget] = useState(""),
     [connected, setConnected] = useState(true),
@@ -580,6 +604,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
             (e as Error & { status?: number }).status !== 409 ||
             silent ||
             [
+              "configure-game",
               "transfer-leader",
               "switch-seat",
               "ready",
@@ -765,9 +790,21 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
         ? [{ name: player.name, seat }]
         : [],
     ) ?? [];
+  const friends = room?.mode === "friends";
+  const players = room?.seats.length ?? 4;
+  const size = tableSize(players);
+  const position = (seat: number) => FORMATIONS[players][(seat - anchor + players) % players];
+  const attackSide = g ? 1 - sideOf(g, g.dealer) : 1;
   const teamNames = [0, 1].map((team) =>
-    [team, team + 2].map(nameAt).join(" + "),
+    (room?.seats.flatMap((_, seat) => (g ? sideOf(g, seat) : seat % 2) === team ? [nameAt(seat)] : []) ?? []).join(" + "),
   );
+  const calls = g?.friends && canBury
+    ? friendDraft?.game === g.id ? friendDraft.calls : suggestedFriends(g.hand, g.trump, players)
+    : [];
+  const duplicateCalls = new Set(calls.map((c) => c.face + "/" + c.occurrence)).size !== calls.length;
+  function editCall(index: number, change: Partial<FriendChoice>) {
+    if (g) setFriendDraft({ game: g.id, calls: calls.map((c, i) => i === index ? { ...c, ...change } : c) });
+  }
   const waitingForBury = g?.phase === "bury" && !canBury;
   const dealerName = g ? nameAt(g.dealer) : t("the dealer", "庄家");
   const validCall = !!g?.bidOptions.some(
@@ -786,7 +823,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
     const staged = [...selected, card];
     if (isCalling)
       return g.bidOptions.some((bid) => staged.every((c) => bid.includes(c)));
-    if (canBury) return staged.length <= 8;
+    if (canBury) return staged.length <= size.bottom;
     return g.phase === "play" && canCompletePlay(g.hand, staged, lead, trump);
   };
   const completedTrick = trickReview ? g?.tricks.at(-1) : undefined;
@@ -801,7 +838,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
     : !g
       ? t("Waiting for players", "等待玩家")
       : g.phase === "dealing"
-        ? t(`Dealing · ${g.dealt}/25 cards`, `发牌中 · ${g.dealt}/25 张`)
+        ? t(`Dealing · ${g.dealt}/${size.hand} cards`, `发牌中 · ${g.dealt}/${size.hand} 张`)
         : g.phase === "calling"
           ? t(
               `Final calls · ${g.callRemaining}s`,
@@ -848,6 +885,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
   const totalTaken = g?.points.reduce((a, b) => a + b, 0) || 0;
   return (
     <>
+      {rules && <Rules solo={solo} friends={friends} players={players} close={() => setRules(false)} />}
       {updating && (
         <div className="update-overlay">
           <div className="update-notice" role="status">
@@ -869,7 +907,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                 : t("Your table", "我的牌桌")}
             </h1>
             <p>
-              {solo ? t("Play with one bot partner and two bot opponents.", "和一位机器人搭档，对战两位机器人。") : t(
+              {friends ? t("Called cards reveal the dealer’s partners.", "打出指定牌的玩家成为庄家搭档。") : solo ? t("Play with one bot partner and two bot opponents.", "和一位机器人搭档，对战两位机器人。") : t(
                 "Partners sit opposite. Bots fill the open seats.",
                 "对面是你的搭档，空位由机器人补上。",
               )}
@@ -926,8 +964,8 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                   <p className="join-help">
                     {room.seats.every((s) => s?.kind === "human")
                       ? t(
-                          "Four players are seated. You can watch the game.",
-                          "四人已坐满，你可以在这里旁观。",
+                          "All seats are taken. You can watch the game.",
+                          "座位已满，你可以在这里旁观。",
                         )
                       : g && g.phase !== "complete"
                         ? t(
@@ -947,6 +985,13 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                   </p>
                 </form>
               )}
+              {friends ? <section className="score-panel friends-calls" aria-label={t("Friend calls", "叫朋友牌")}>
+                <div className="section-label">{t("Friend calls", "叫朋友牌")} <Flag size={14} /></div>
+                {g?.friends?.calls.length ? g.friends.calls.map((c) => <div className="friend-call" key={c.face + "/" + c.occurrence}>
+                  <strong>{cardName(c.face * 2)} <small>{t(`copy ${c.occurrence}`, `第 ${c.occurrence} 张`)}</small></strong>
+                  <span>{c.seat !== null ? nameAt(c.seat) : g.phase === "complete" ? t("Unclaimed", "无人应叫") : t("Unrevealed", "待揭晓")}</span>
+                </div>) : <p>{t("The dealer calls friends when burying the bottom.", "庄家扣底时指定朋友牌。")}</p>}
+              </section> : (
               <section className="score-panel">
                 <div className="section-label">
                   {t("THE PARTNERSHIPS", "搭档与级数")} <Flag size={14} />
@@ -966,6 +1011,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                   </div>
                 ))}
               </section>
+              )}
               <details className="table-settings">
                 <summary>
                   <Settings2 size={16} />
@@ -1032,7 +1078,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                   className="leader-panel bot-setting"
                   aria-label={t("Table bots", "本桌机器人")}
                 >
-                  {room.host && (!g || g.phase === "complete") ? (
+                  {!friends && room.host && (!g || g.phase === "complete") ? (
                     <>
                       <label className="label" htmlFor="table-bots">
                         {t("Table bots", "本桌机器人")}
@@ -1172,7 +1218,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
               <span className="mode-tag">
                 {g
                   ? t(`Round ${g.round}`, `第 ${g.round} 局`)
-                  : t("FOUR-PLAYER SHENGJI", "四人升级")}
+                  : friends ? t("Finding Friends", "找朋友") : t("FOUR-PLAYER SHENGJI", "四人升级")}
               </span>
             </div>
             {g && you >= 0 && g.phase !== "complete" && (
@@ -1195,9 +1241,9 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                 </>
               ) : (
                 <>
-                  <span>{t("108 CARDS", "108 张")}</span>
+                  <span>{t(`${size.decks * 54} CARDS`, `${size.decks * 54} 张`)}</span>
                   <span className="chip-divider" />
-                  {t("2 DECKS", "两副牌")}
+                  {t(`${size.decks} DECKS`, `${size.decks} 副牌`)}
                 </>
               )}
             </div>
@@ -1304,10 +1350,27 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                 </section>
               );
             })}
+          {room?.host && !g && (
+            <section className="game-setup" aria-label={t("Game setup", "开局设置")}>
+              <label>{t("Game mode", "玩法")}
+                <select aria-label={t("Game mode", "玩法")} value={room.mode} disabled={busy}
+                  onChange={(e) => act({ type: "configure-game", mode: e.target.value, players: 4 })}>
+                  <option value="classic" disabled={room.seats.filter((p) => p?.kind === "human").length > 4}>{t("Fixed partners", "固定搭档")}</option>
+                  <option value="friends">{t("Finding Friends", "找朋友")}</option>
+                </select>
+              </label>
+              {friends && <label>{t("Players", "人数")}
+                <select aria-label={t("Players", "人数")} value={players} disabled={busy} onChange={(e) => act({ type: "configure-game", mode: "friends", players: Number(e.target.value) })}>
+                  {[3, 4, 5, 6].map((n) => <option key={n} value={n} disabled={n < room.seats.filter((p) => p?.kind === "human").length}>{n}</option>)}
+                </select>
+              </label>}
+              {friends && <p>{t(`${size.decks} decks · ${size.hand} cards each · ${size.bottom} in the bottom`, `${size.decks} 副牌 · 每人 ${size.hand} 张 · 底牌 ${size.bottom} 张`)}</p>}
+            </section>
+          )}
           {solo && room && !g && (
             <section className="ready-panel">
               <div>
-                <strong>{t("Three bots are ready.", "三位机器人已就位。")}</strong>
+                <strong>{t(`${players - 1} bots are ready.`, `${players - 1} 位机器人已就位。`)}</strong>
                 <p>{t("Return here in the same browser to resume. Rounds are recorded for research.", "在同一浏览器中可返回续玩。牌局将记录用于研究。")}</p>
               </div>
               <button className="primary" disabled={busy || !room.canStart} onClick={() => act({ type: "start" })}>
@@ -1372,16 +1435,14 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
               </div>
             </section>
           )}
-          <div className="felt-table">
+          <div className="felt-table" data-players={players}>
             <div className="felt-line" />
             <div className="table-watermark">
               升<br />
               <span>{t("SHENGJI", "升级")}</span>
             </div>
-            {room && [0, 1, 2, 3].map((seat) => {
-              const relative = (seat - anchor + 4) % 4,
-                player = room?.seats[seat],
-                active =
+            {room && room.seats.map((player, seat) => {
+              const active =
                   !!g &&
                   !liveCalling &&
                   g.turn === seat &&
@@ -1414,7 +1475,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
               return (
                 <div
                   key={seat}
-                  className={`seat ${POS[relative]} ${active ? "active" : ""} ${player?.disconnected ? "disconnected" : ""} ${active && g.turnRemaining !== null && g.turnRemaining <= 10 ? "urgent" : ""}`}
+                  className={`seat ${position(seat)} ${active ? "active" : ""} ${player?.disconnected ? "disconnected" : ""} ${active && g.turnRemaining !== null && g.turnRemaining <= 10 ? "urgent" : ""}`}
                   role="group"
                   aria-label={[
                     nameAt(seat),
@@ -1459,6 +1520,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                         <span className="you-tag">{t("YOU", "你")}</span>
                       )}
                     </strong>
+                    {g?.friends?.calls.some((c) => c.seat === seat) && seat !== g.dealer && <span className="friend-badge">{t("Friend", "搭档")}</span>}
                     {player?.disconnected && (
                       <span
                         className="seat-offline"
@@ -1591,19 +1653,19 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
             ) : !g ? (
               <div className="table-welcome">
                 <h2>
-                  {you >= 0
+                  {friends ? t("Finding Friends", "找朋友") : you >= 0
                     ? t("Your partner", "你的搭档")
                     : t("Choose a seat", "选择座位")}
                 </h2>
                 <p>
-                  {you >= 0
+                  {friends ? t(`${players} players · ${size.decks} decks`, `${players} 人 · ${size.decks} 副牌`) : you >= 0
                     ? nameAt((you + 2) % 4)
                     : t(
                         "Bots are ready. Friends can join anytime.",
                         "机器人已就位，朋友可随时加入。",
                       )}
                   <br />
-                  {you >= 0
+                  {friends ? t("Partners are revealed during play.", "搭档将在出牌时揭晓。") : you >= 0
                     ? t(
                         "Switch seats before the game to change partners.",
                         "开赛前可通过换座选择搭档。",
@@ -1680,7 +1742,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                     <p>
                       {nameAt(g.bid.seat)}
                       {g.phase === "dealing"
-                        ? t(` · Dealing ${g.dealt}/25`, ` · 发牌 ${g.dealt}/25`)
+                        ? t(` · Dealing ${g.dealt}/${size.hand}`, ` · 发牌 ${g.dealt}/${size.hand}`)
                         : g.phase === "calling"
                           ? t(
                               ` · Final calls: ${g.callRemaining}s`,
@@ -1695,7 +1757,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                 ) : (
                   <p>
                     {g.phase === "dealing"
-                      ? t(`Dealing ${g.dealt}/25`, `发牌 ${g.dealt}/25`)
+                      ? t(`Dealing ${g.dealt}/${size.hand}`, `发牌 ${g.dealt}/${size.hand}`)
                       : g.phase === "calling"
                         ? t(
                             `Final calls: ${g.callRemaining}s`,
@@ -1716,7 +1778,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
             ) : g.phase === "bury" ? (
               <div className="table-welcome">
                 <span className="eyebrow">
-                  {t("THE EIGHT-CARD BOTTOM", "八张底牌")}
+                  {t("THE BOTTOM", "底牌")}
                 </span>
                 <h2>
                   {g.dealer === you
@@ -1725,10 +1787,10 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                 </h2>
                 <p>
                   {g.dealer === you
-                    ? t("Choose eight cards to bury.", "请选八张手牌扣底。")
+                    ? t(`Choose ${size.bottom} cards to bury.`, `请选择 ${size.bottom} 张手牌扣底。`)
                     : t(
-                        `${dealerName} is choosing eight cards to bury.`,
-                        `${dealerName}正在选八张牌扣底。`,
+                        `${dealerName} is choosing ${size.bottom} cards to bury.`,
+                        `${dealerName}正在选 ${size.bottom} 张牌扣底。`,
                       )}
                   <br />
                   {t(
@@ -1743,22 +1805,22 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                   className="table-score"
                   role="status"
                   aria-label={t(
-                    `${teamNames[1 - (g.dealer % 2)]} attacking points: ${g.points[1 - (g.dealer % 2)]} out of 80`,
-                    `闲家 ${teamNames[1 - (g.dealer % 2)]} 已得 ${g.points[1 - (g.dealer % 2)]} 分，目标 80 分`,
+                    `${teamNames[attackSide]} attacking points: ${g.points[attackSide]} out of ${size.target}`,
+                    `闲家 ${teamNames[attackSide]} 已得 ${g.points[attackSide]} 分，目标 ${size.target} 分`,
                   )}
                 >
                   <span>{t("ATTACKING POINTS", "闲家得分")}</span>
                   <strong>
-                    {g.points[1 - (g.dealer % 2)]}
-                    <small> / 80</small>
+                    {g.points[attackSide]}
+                    <small> / {size.target}</small>
                   </strong>
                   <span className="attacking-team">
-                    {teamNames[1 - (g.dealer % 2)]}
+                    {teamNames[attackSide]}
                   </span>
                 </div>
                 {displayed.map((p) => (
                   <div
-                    className={`trick-play ${POS[(p.seat - anchor + 4) % 4]} ${p.seat === winningSeat ? "winning-play" : ""}`}
+                    className={`trick-play ${position(p.seat)} ${p.seat === winningSeat ? "winning-play" : ""}`}
                     key={`${g.tricks.length - (completedTrick ? 1 : 0)}-${p.seat}`}
                     data-completed={completedTrick ? true : undefined}
                     style={trickReview ? { animationDelay: `${trickReview.duration - 180}ms` } : undefined}
@@ -1787,7 +1849,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                       `${g.tricks.length} TRICKS · ${totalTaken} POINTS TAKEN`,
                       `已打 ${g.tricks.length} 墩 · 已收 ${totalTaken} 分`,
                     )
-                  : t("PARTNERS SIT OPPOSITE", "对家是搭档")}
+                  : friends ? t("FINDING FRIENDS", "找朋友") : t("PARTNERS SIT OPPOSITE", "对家是搭档")}
               </span>
               <span>
                 {g
@@ -1909,6 +1971,22 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                 )}
               </div>
             )}
+            {friends && canBury && g && <fieldset className="friend-picker">
+              <legend>{t("Call your friends", "指定朋友牌")}</legend>
+              {calls.map((c, i) => <div key={i}>
+                <label>{t(`Friend ${i + 1}`, `朋友 ${i + 1}`)}
+                  <select aria-label={t(`Friend ${i + 1}`, `朋友 ${i + 1}`)} value={c.face} onChange={(e) => editCall(i, { face: Number(e.target.value) })}>
+                    {friendOptions(g.trump).map((f) => <option key={f} value={f}>{cardName(f * 2)}</option>)}
+                  </select>
+                </label>
+                <label>{t("Copy played", "第几张打出")}
+                  <select aria-label={t(`Copy played for friend ${i + 1}`, `朋友 ${i + 1} 的出牌次序`)} value={c.occurrence} onChange={(e) => editCall(i, { occurrence: Number(e.target.value) })}>
+                    {Array.from({ length: size.decks }, (_, n) => <option key={n} value={n + 1}>{n + 1}</option>)}
+                  </select>
+                </label>
+              </div>)}
+              {duplicateCalls && <p role="status">{t("Choose a different card or copy for each call.", "每个叫牌请选择不同的牌或次序。")}</p>}
+            </fieldset>}
             {waitingForBury && you >= 0 && (
               <div className="hand-actions">
                 <span className="selection-count">
@@ -1934,8 +2012,8 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                         )
                       : canBury
                         ? t(
-                            "Select eight cards from your 33-card hand to bury",
-                            "从 33 张手牌中选八张扣底",
+                            `Select ${size.bottom} cards to bury`,
+                            `请选择 ${size.bottom} 张牌扣底`,
                           )
                         : !myTurn
                           ? t("Waiting for your turn", "等待轮到你")
@@ -1979,12 +2057,12 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
                   ) : g.phase === "bury" ? (
                     <button
                       className="primary"
-                      disabled={!canBury || busy || selected.length !== 8}
-                      onClick={() => act({ type: "bury", cards: selected })}
+                      disabled={!canBury || busy || duplicateCalls || selected.length !== size.bottom}
+                      onClick={() => act({ type: "bury", cards: selected, ...(friends && { calls }) })}
                     >
                       {t(
-                        `Bury ${selected.length}/8 cards`,
-                        `扣底 ${selected.length}/8 张`,
+                        `Bury ${selected.length}/${size.bottom} cards`,
+                        `扣底 ${selected.length}/${size.bottom} 张`,
                       )}{" "}
                       <ChevronDown size={16} />
                     </button>
@@ -2098,7 +2176,7 @@ function Table({ solo, openRules }: { solo: boolean; openRules: () => void }) {
             </section>
           )}
           <footer className="game-footer">
-            <button onClick={openRules}>
+            <button onClick={() => setRules(true)}>
               {t("Table rules", "牌桌规则")} <ArrowUpRight size={12} />
             </button>
           </footer>

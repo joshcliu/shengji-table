@@ -15,4 +15,17 @@ The rule profile is explicit because Shengji has regional variations. Its founda
 
 - Human card plays allow 60 seconds; burying the bottom allows five minutes. Expiry triggers one legal move by the heuristic policy; the seat stays human and gets the full allowance for its next turn. The timed deal and shared calling window are unchanged.
 
-Not included: finding-friends partnerships, three-deck rules, chaodi/bottom stealing, protected ranks, the jack hook, or configurable regional variants. These do not alter the implemented four-player match flow.
+## Finding Friends (找朋友)
+
+The leader can choose Finding Friends and the player count in either lobby. Every two seats, rounded up, add one deck. The bottom is the largest size up to eight that leaves equal hands.
+
+| Players | Decks | Cards per hand | Bottom | Attackers’ target |
+| --- | --- | --- | --- | --- |
+| 3 | 2 | 34 | 6 | 80 |
+| 4 | 2 | 25 | 8 | 80 |
+| 5 | 3 | 31 | 7 | 120 |
+| 6 | 3 | 26 | 6 | 120 |
+
+The dealer calls one friend at three to five seats and two friends at six. Each call specifies a non-trump face and which played copy counts. The calls become public when the dealer buries the bottom. Only cards actually played count, including multiple copies in a pair or triple. If a call falls in the bottom or is fulfilled by the dealer or a previous friend, the dealer side can finish short. Partners bring their previously captured points with them.
+
+Three decks allow matching triples, consecutive triples, and triple declarations. Follow the led suit, then match triples and pairs as far as possible. The bottom multiplier remains twice the number of cards led. Scoring thresholds and level steps are 40 and 20 points per deck, respectively. Each winning player advances individually. The next dealer is the next winning-side player in play order after the prior dealer. Empty seats use the heuristic bot with publicly revealed allegiances.

@@ -31,17 +31,17 @@ export function parseResume(
       typeof value.code !== "string" ||
       !Number.isInteger(value.seat) ||
       value.seat < -1 ||
-      value.seat > 3 ||
+      value.seat > 5 ||
       !(value.gameId === null || Number.isFinite(value.gameId)) ||
       !(value.phase === null || typeof value.phase === "string") ||
       ((value.trickNumber !== undefined || value.trickSize !== undefined) &&
         (!Number.isInteger(value.trickNumber) || value.trickNumber < 0 ||
-         !Number.isInteger(value.trickSize) || value.trickSize < 0 || value.trickSize > 3)) ||
+         !Number.isInteger(value.trickSize) || value.trickSize < 0 || value.trickSize > 5)) ||
       !Array.isArray(value.selected) ||
-      value.selected.length > 33 ||
+      value.selected.length > 40 ||
       !value.selected.every(
         (card: unknown) =>
-          Number.isInteger(card) && Number(card) >= 0 && Number(card) < 108,
+          Number.isInteger(card) && Number(card) >= 0 && Number(card) < 162,
       ) ||
       typeof value.autoplay !== "boolean" ||
       typeof value.name !== "string" ||
