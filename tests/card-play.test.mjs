@@ -238,12 +238,16 @@ test("live table bots choose the search move at 64 samples or the leader's heuri
     seed: 9871 + 46,
   }).choice;
   assert.notDeepEqual(v1, baseline);
+  const v2 = searchCardPlay(observeCardPlay(g), {
+    samples: 64, seed: 9871 + 46, policy: "partnership",
+  }).choice;
   for (const [style, expected] of [
+    ["v2", v2],
     ["v1", v1],
     ["heuristic", baseline],
   ]) {
     const room = createRoom("ABCDEFGH", "Host", "host");
-    if (style === "heuristic")
+    if (style !== "v2")
       updateRoom(room, "host", { type: "set-bot-style", style });
     room.game = structuredClone(g);
     assert.throws(
@@ -264,8 +268,8 @@ test("bot preference is shared, survives seat replacement, and upgrades old defa
   room.seats[1].kind = "heuristic";
   room.seats[2] = null;
   fillBotSeats(room);
-  assert.equal(room.seats[1].kind, "v1");
-  assert.equal(room.seats[2].kind, "v1");
+  assert.equal(room.seats[1].kind, "v2");
+  assert.equal(room.seats[2].kind, "v2");
   updateRoom(room, "friend", { type: "join", name: "Friend", seat: 1 });
   assert.throws(
     () =>

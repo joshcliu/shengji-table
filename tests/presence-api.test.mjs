@@ -119,7 +119,7 @@ try {
   assert.equal(round.status, "reset");
   const coveredBury = round.events.find((e) => e.type === "bury");
   assert.equal(coveredBury.source, "cover");
-  assert.equal(coveredBury.policy, "v1");
+  assert.equal(coveredBury.policy, "v2");
   assert.equal(coveredBury.participant, round.finalSeats[0].participant);
   await call(path, keys[0], { type: "start", version: v.version }, 400);
   assert.deepEqual(
@@ -157,7 +157,7 @@ try {
   assert.equal(v.leaderSeat, lobbyLeader);
   assert.deepEqual(
     v.seats.map((s) => s.kind),
-    ["v1", "human", "human", "v1"],
+    ["v2", "human", "human", "v2"],
   );
   assert.deepEqual(
     v.seats.slice(1, 3).map((s) => s.name),

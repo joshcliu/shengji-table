@@ -107,16 +107,29 @@ export async function create(request: Request) {
     presence = await observePresence(room, key, now);
   return response(viewRoom(room, key, 0, now, presence), 201);
 }
-export async function read(code: string) {
-  if (!/^[A-Z2-9]{8}$/.test(code))
+// Only /api/solo can select this target. The public room-code route takes strings.
+export const SOLO_TABLE = Symbol("solo");
+async function read(request: Request, target: string | typeof SOLO_TABLE) {
+  let code: string;
+  if (target === SOLO_TABLE) {
+    const digest = await crypto.subtle.digest(
+      "SHA-256", new TextEncoder().encode("shengji-solo:" + keyOf(request)),
+    );
+    code = "solo-" + Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+  } else if (/^[A-Z2-9]{8}$/.test(target)) {
+    code = target;
+  } else {
     throw new Error("Enter an eight-character room code.");
+  }
   let row = await db()
     .prepare("SELECT state,version FROM rooms WHERE code = ?")
     .bind(code)
     .first<{ state: string; version: number }>();
-  if (!row && code === SHARED_TABLE_CODE) {
+  if (!row && (code === SHARED_TABLE_CODE || target === SOLO_TABLE)) {
     // A fixed primary key plus INSERT OR IGNORE makes simultaneous first visits safe.
-    const table = createSharedTable();
+    const table = target === SOLO_TABLE
+      ? { ...createRoom(code, "You", keyOf(request)), solo: true }
+      : createSharedTable();
     await db()
       .prepare(
         "INSERT OR IGNORE INTO rooms (code,state,version,updated_at) VALUES (?,?,0,?)",
@@ -134,8 +147,9 @@ export async function read(code: string) {
     version: row.version,
   };
 }
-export async function get(request: Request, code: string) {
-  const { room, version } = await read(code);
+export async function get(request: Request, target: string | typeof SOLO_TABLE) {
+  const { room, version } = await read(request, target);
+  const code = room.code;
   const key = request.headers.get("X-Seat-Key") || "";
   const query = new URL(request.url).searchParams;
   if (query.get("export") === "human") {
@@ -181,11 +195,12 @@ export async function get(request: Request, code: string) {
     presence = await observePresence(room, key, now);
   return response(viewRoom(room, key, version, now, presence));
 }
-export async function post(request: Request, code: string) {
+export async function post(request: Request, target: string | typeof SOLO_TABLE) {
   checkOrigin(request);
   const key = keyOf(request),
     body = await bodyOf(request),
-    { room, version } = await read(code);
+    { room, version } = await read(request, target);
+  const code = room.code;
   if (body.version !== version)
     return response({ error: "Table updated. Please try again." }, 409);
   const now = Date.now(),

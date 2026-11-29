@@ -2230,3 +2230,37 @@ input::placeholder {
     gap: 8px;
   }
 }
+
+.table-picker {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f1f3eb;
+}
+.table-picker a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 7px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.table-picker a:hover { background: #e0e7d5; }
+.table-picker a[aria-current="page"] { color: #fffefa; background: var(--green); }
+@media (max-width: 760px) {
+  .topbar {
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 10px;
+    padding-block: 10px;
+  }
+  .table-picker { order: 1; width: 100%; }
+  .table-picker a { flex: 1; }
+}

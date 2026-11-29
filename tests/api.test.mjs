@@ -35,10 +35,36 @@ const tables = await Promise.all(keys.map((key) => call("/api/table", key)));
 assert(
   tables.every((t) => t.code === tables[0].code && t.seats.every(Boolean)),
 );
+// Each browser gets exactly one solo table, even across simultaneous first opens.
+const solo = "/api/solo";
+const [alice, aliceAgain, bob] = await Promise.all(
+  [keys[0], keys[0], keys[1]].map((key) => call(solo, key)),
+);
+assert.equal(alice.code, aliceAgain.code);
+assert.equal(new Set([alice.code, bob.code, tables[0].code]).size, 3);
+for (const table of [alice, bob]) {
+  assert.equal(table.host, true);
+  assert.equal(table.canStart, true);
+  assert.equal(table.requiresReady, false);
+  assert.deepEqual(table.seats.map(s => s.kind), ["human", "v2", "v2", "v2"]);
+}
+await call("/api/rooms/" + alice.code, keys[1], undefined, 400);
+const [alicePlaying, bobPlaying] = await Promise.all([alice, bob].map((table, i) =>
+  call(solo, keys[i], { type: "start", version: table.version }),
+));
+assert.equal(alicePlaying.game.phase, "dealing");
+assert.equal(bobPlaying.game.phase, "dealing");
+await call(solo, keys[0], { type: "reset", version: alicePlaying.version });
+const bobResumed = await call(solo, keys[1]);
+assert.equal(bobResumed.game.id, bobPlaying.game.id);
+assert.equal(bobResumed.version, bobPlaying.version);
+assert.equal((await call(solo + "?export=human", keys[0])).rounds.length, 1);
+assert.equal((await call(solo + "?export=human", keys[1])).rounds.length, 0);
+assert.equal((await call("/api/table", keys[0])).you, tables[0].you);
 // Exercise races in an isolated local table, preserving the shared preview.
 let setup = await call("/api/rooms", keys[0], { name: "Setup" }, 201);
 const setupPath = "/api/rooms/" + setup.code;
-assert.equal(setup.seats.filter((s) => s.kind === "v1").length, 3);
+assert.equal(setup.seats.filter((s) => s.kind === "v2").length, 3);
 for (const style of ["heuristic", "v2", "v1"]) {
   setup = await call(setupPath, keys[0], {
     type: "set-bot-style",
@@ -433,7 +459,7 @@ await delay(2100);
 v = await call(path, keys[0], { type: "tick", version: v.version });
 const oldHand = (await call(path, keys[2])).game.hand;
 v = await call(path, keys[2], { type: "leave", version: v.version });
-assert.equal(v.seats[2].kind, "v1");
+assert.equal(v.seats[2].kind, "v2");
 assert.deepEqual(v.game.hand, []);
 const newcomer = randomBytes(32).toString("hex");
 v = await call(path, newcomer, {

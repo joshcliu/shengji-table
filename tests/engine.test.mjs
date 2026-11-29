@@ -395,7 +395,7 @@ test("friends can select an open partner seat without displacing players", () =>
 test("shared table starts with bots and the first seated player becomes host", () => {
   const room = createSharedTable();
   assert.equal(viewRoom(room, "visitor", 0).you, -1);
-  assert(room.seats.every((s) => s.kind === "v1" && s.key === null));
+  assert(room.seats.every((s) => s.kind === "v2" && s.key === null));
   updateRoom(room, "first", { type: "join", name: "Joshua", seat: 0 });
   updateRoom(room, "second", { type: "join", name: "Jiarui", seat: 2 });
   assert.equal(viewRoom(room, "first", 2).host, true);
@@ -638,7 +638,7 @@ test("a player takes over a bot's existing hand, and leaving returns control to 
   assert(room.game.events.at(-1).detail.includes("Jiarui"));
   updateRoom(room, "host", { type: "leave" }, 62000);
   assert.equal(room.hostKey, "friend");
-  assert.equal(room.seats[0].kind, "v1");
+  assert.equal(room.seats[0].kind, "v2");
   assert.deepEqual(viewRoom(room, "host", 3).game.hand, []);
   const phase = room.game.phase;
   updateRoom(room, "friend", { type: "tick" }, 65000);
@@ -649,7 +649,7 @@ test("a player takes over a bot's existing hand, and leaving returns control to 
   );
   updateRoom(room, "friend", { type: "leave" }, 66000);
   assert.equal(room.hostKey, "");
-  assert(room.seats.every((s) => s.kind === "v1"));
+  assert(room.seats.every((s) => s.kind === "v2"));
   updateRoom(room, "newcomer", { type: "join", name: "New host" }, 67000);
   assert.equal(room.hostKey, "newcomer");
 });
@@ -689,8 +689,8 @@ test("older empty seats become bots without replacing existing players or their 
   fillBotSeats(room);
   assert.equal(room.seats[0], host);
   assert(room.seats.every(Boolean));
-  assert.equal(room.seats[1].kind, "v1");
-  assert.equal(room.seats[3].kind, "v1");
+  assert.equal(room.seats[1].kind, "v2");
+  assert.equal(room.seats[3].kind, "v2");
 });
 
 test("only the current leader can pass leadership, and only to a seated human", () => {
@@ -750,7 +750,7 @@ test("players can switch with bots and swap human seats before starting", () => 
   updateRoom(room, "friend", { type: "join", name: "Jiarui", seat: 1 });
   updateRoom(room, "friend", { type: "switch-seat", seat: 2 });
   assert.equal(viewRoom(room, "friend", 0).you, 2);
-  assert.equal(room.seats[1].kind, "v1");
+  assert.equal(room.seats[1].kind, "v2");
   assert.equal(room.seats[0].key, "host");
   updateRoom(room, "third", { type: "join", name: "Third", seat: 1 });
   updateRoom(room, "fourth", { type: "join", name: "Fourth", seat: 3 });
@@ -1382,7 +1382,7 @@ test("reset and restart clear disconnected humans, preserve connected seats, and
     assert.deepEqual(room.previous, archive);
     assert.deepEqual(
       room.seats.map((s) => s.kind),
-      ["v1", "human", "human", "v1"],
+      ["v2", "human", "human", "v2"],
     );
     assert.deepEqual(
       room.seats.map((s) => s.key),
@@ -1471,7 +1471,7 @@ test("waiting-table reset clears offline seats and pending swaps but uses fresh 
   assert.equal(room.hostKey, "host", "reconnected leader retains leadership");
   assert.equal(
     room.seats[2].kind,
-    "v1",
+    "v2",
     "15 seconds without a heartbeat is disconnected",
   );
   assert.equal(

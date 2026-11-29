@@ -26,7 +26,7 @@ import {
 } from "../inference/partnership-play.ts";
 
 export type TableBot = "v1" | "v2" | "heuristic";
-const DEFAULT_BOT: TableBot = "v1";
+const DEFAULT_BOT: TableBot = "v2";
 export type Seat = {
   name: string;
   kind: "human" | TableBot | "random";
@@ -37,6 +37,7 @@ export type Seat = {
 };
 export type Room = {
   code: string;
+  solo?: boolean;
   hostKey: string;
   seats: (Seat | null)[];
   game: Game | null;
@@ -201,6 +202,7 @@ function playerReady(player: Seat | null, presence: Presence, now: number) {
   );
 }
 function requiresReady(room: Room) {
+  if (room.solo) return false;
   return (
     !room.game ||
     (room.game.phase === "complete" && room.game.result?.matchWinner !== null)
@@ -337,6 +339,9 @@ function applyRoomAction(
 ) {
   const seat = seatFor(room, key),
     host = key === room.hostKey;
+  if (room.solo && seat < 0) throw new Error("This is a personal table.");
+  if (room.solo && action.type === "leave")
+    throw new Error("Your seat stays reserved at your personal table.");
   if (action.type === "join") {
     if (seat >= 0) return;
     const available = room.seats.flatMap((s, i) =>
