@@ -8,6 +8,7 @@ import {
   throwComponents,
 } from "../game/engine.ts";
 import type { Game, Play } from "../game/engine.ts";
+import type { InferenceModel } from "./exact.ts";
 
 export type PlayObservation = Pick<
   Game,
@@ -83,6 +84,12 @@ const bit = (zone: number) => 1 << zone;
 /** Draw joint current hands and bottom uniformly conditional on hard public evidence.
  * Count feasible completions (up to floating-point precision) before assigning each copy. */
 export function prepareCardSampler(o: PlayObservation) {
+  return preparePlayDistribution(o, "table").draw;
+}
+
+/** The research models share exposed ownership (including cards shown in a
+ * reduced throw). Only the live table model also infers from throw outcomes. */
+export function preparePlayDistribution(o: PlayObservation, model: InferenceModel | "table") {
   const history = [
     ...o.tricks.map((t) => t.plays),
     ...(o.trick.length ? [o.trick] : []),
@@ -121,9 +128,9 @@ export function prepareCardSampler(o: PlayObservation) {
       later[seat].push(...cards);
       if (play === lead) continue;
       const follow = cards.filter((c) => suits[c] === led);
-      if (follow.length < lead.cards.length)
+      if (model !== "frequency" && follow.length < lead.cards.length)
         for (const c of unknown) if (suits[c] === led) allowed[c] &= ~bit(seat);
-      if (pairs(follow).length < requiredPairs) {
+      if ((model === "suit-pair" || model === "table") && pairs(follow).length < requiredPairs) {
         // All pairs in this suit then held were used. A remaining copy therefore
         // cannot be paired with another remaining copy or a subsequently shown one.
         for (const c of unknown)
@@ -135,6 +142,7 @@ export function prepareCardSampler(o: PlayObservation) {
     const attempt = o.failedThrows[lead.cards[0]] ?? lead.cards;
     if (shape(attempt, o.trump) === "throw") {
       for (const card of attempt) allowed[card] &= bit(lead.seat);
+      if (model !== "table") continue;
       // Every component before the one forced out was unbeatable. On a
       // successful throw the same is true of every component.
       const failed = attempt.length !== lead.cards.length;
@@ -213,7 +221,22 @@ export function prepareCardSampler(o: PlayObservation) {
     throw Error(
       "No allocation satisfies the known cards and following obligations.",
     );
-  return function draw(random: () => number) {
+  // For coupling the nested research distributions: ownership, hand sizes and
+  // exposed cards already hold in draws from the preceding model.
+  function acceptsFollowing(hands: number[][]) {
+    for (const seat of [0, 1, 2, 3]) {
+      if (seat === o.turn) continue;
+      const seen = new Set<number>();
+      for (const c of hands[seat]) {
+        if (!(allowed[c] & bit(seat))) return false;
+        const f = face(c);
+        if ((noPair[f] & bit(seat)) && seen.has(f)) return false;
+        seen.add(f);
+      }
+    }
+    return true;
+  }
+  function draw(random: () => number) {
     const zones = [[], [], [], [], []] as number[][];
     zones[o.turn] = [...o.hand];
     if (o.knownBottom) zones[BOTTOM] = [...o.knownBottom];
@@ -247,5 +270,6 @@ export function prepareCardSampler(o: PlayObservation) {
         return null;
     }
     return { hands, bottom: zones[BOTTOM] };
-  };
+  }
+  return {draw, acceptsFollowing};
 }

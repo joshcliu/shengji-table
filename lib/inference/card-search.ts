@@ -147,6 +147,26 @@ function playOut(
   return g.result!;
 }
 
+/** Full-round heuristic values on one hypothetical deal, in attacking points.
+ * If several attempted throws resolve to the same lead, reuse the continuation. */
+export function prepareHeuristicRollouts(o: PlayObservation, moves: number[][]) {
+  const throws = moves.map(cards => !o.trick.length && shape(cards, o.trump) === "throw");
+  return (hands: number[][], bottom: number[]) => {
+    for (const hand of hands) hand.sort((a, b) => a - b);
+    const scores = new Map<string, number>();
+    return moves.map((cards, i) => {
+      const actual = throws[i] ? resolveThrow(cards, hands, o.turn, o.trump) : cards;
+      const key = actual.join(",");
+      let score = scores.get(key);
+      if (score === undefined) {
+        score = playOut(o, hands, bottom, actual, null, null, 0).points;
+        scores.set(key, score);
+      }
+      return score;
+    });
+  };
+}
+
 export function searchCardPlay(
   o: PlayObservation,
   {

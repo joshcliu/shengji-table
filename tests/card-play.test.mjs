@@ -18,10 +18,12 @@ import {
 import {
   observeCardPlay,
   prepareCardSampler,
+  preparePlayDistribution,
 } from "../lib/inference/card-belief.ts";
 import {
   cardPlayCandidates,
   searchCardPlay,
+  prepareHeuristicRollouts,
 } from "../lib/inference/card-search.ts";
 import { seededRandom } from "../lib/inference/scenarios.ts";
 import {
@@ -289,4 +291,61 @@ test("bot preference is shared, survives seat replacement, and upgrades old defa
     publicView.seats.map((s) => s.kind),
     ["human", "heuristic", "heuristic", "heuristic"],
   );
+});
+
+test("archival model supports agree with forward suit and pair obligations", () => {
+  // Check candidate parent worlds independently by restoring all public cards
+  // and evaluating each obligation at the original turn.
+  const rng = seededRandom(9661129);
+  let ruledOutBySuit = 0, ruledOutByPair = 0;
+  for (const [seed, turn] of [[965, 33], [966, 46], [969, 24], [970, 38], [972, 48]]) {
+    const o = observeCardPlay(seededPosition(seed, turn));
+    const [freq, suit, pair] = ["frequency", "suit", "suit-pair"].map(m => preparePlayDistribution(o, m));
+    const history = [...o.tricks.map(t => t.plays), o.trick].filter(t => t.length);
+    function obligations(world) {
+      const hands = world.hands.map(h => [...h]);
+      for (const p of history.flat()) hands[p.seat].push(...p.cards);
+      let suits = true, pairs = true;
+      for (const trick of history) for (const [i, p] of trick.entries()) {
+        if (i) {
+          const led = trick[0].cards;
+          const inSuit = c => effectiveSuit(c, o.trump) === effectiveSuit(led[0], o.trump);
+          const h = hands[p.seat];
+          if (p.cards.filter(inSuit).length !== Math.min(led.length, h.filter(inSuit).length)) suits = false;
+          try { validateFollow(h, p.cards, led, o.trump); } catch { pairs = false; }
+        }
+        hands[p.seat] = hands[p.seat].filter(c => !p.cards.includes(c));
+      }
+      return [suits, pairs];
+    }
+    for (let i = 0; i < 45; i++) {
+      const a = freq.draw(rng), b = suit.draw(rng), c = pair.draw(rng);
+      for (const world of [a,b,c]) {
+        const [suits, pairs] = obligations(world);
+        assert.equal(suit.acceptsFollowing(world.hands), suits);
+        assert.equal(pair.acceptsFollowing(world.hands), pairs);
+      }
+      assert(suit.acceptsFollowing(b.hands));
+      assert(pair.acceptsFollowing(c.hands));
+      ruledOutBySuit += Number(!suit.acceptsFollowing(a.hands));
+      ruledOutByPair += Number(!pair.acceptsFollowing(b.hands));
+    }
+  }
+  assert(ruledOutBySuit > 0 && ruledOutByPair > 0);
+});
+
+test("archival rollout returns the same point values as direct full-engine play", () => {
+  const g = seededPosition(965, 64);
+  const o = observeCardPlay(g);
+  const {moves} = cardPlayCandidates(o, 32, true);
+  const world = preparePlayDistribution(o, "suit-pair").draw(seededRandom(6174));
+  const scores = prepareHeuristicRollouts(o, moves)(world.hands, world.bottom);
+  for (const [i, cards] of moves.entries()) {
+    const game = structuredClone(g);
+    game.hands = structuredClone(world.hands);
+    game.kitty = [...world.bottom];
+    applyAction(game, game.turn, {type: "play", cards}, 0);
+    while (game.phase === "play") applyAction(game, game.turn, botAction(game, game.hands[game.turn], game.turn), 0);
+    assert.equal(scores[i], game.result.points);
+  }
 });
