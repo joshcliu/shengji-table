@@ -1,0 +1,533 @@
+{
+  "heldout": [
+    {
+      "batch": "exact",
+      "histories": 96,
+      "queries": 1452,
+      "suitShiftHistories": 39,
+      "pairShiftHistories": 1,
+      "metrics": {
+        "presenceBrier": {
+          "models": {
+            "frequency": {
+              "mean": 0.2234228454926507,
+              "historyBootstrap95": [
+                0.2204487417235125,
+                0.22619619515604386
+              ]
+            },
+            "suit": {
+              "mean": 0.20774582375063075,
+              "historyBootstrap95": [
+                0.20090304955500984,
+                0.21403528431940208
+              ]
+            },
+            "suit-pair": {
+              "mean": 0.20679353997006414,
+              "historyBootstrap95": [
+                0.19964983725047397,
+                0.21344610937811662
+              ]
+            }
+          },
+          "pairedDifferences": [
+            {
+              "left": "frequency",
+              "right": "suit",
+              "difference": -0.01567702174201994,
+              "historyBootstrap95": [
+                -0.02155778412698413,
+                -0.010340109183803342
+              ]
+            },
+            {
+              "left": "suit",
+              "right": "suit-pair",
+              "difference": -0.0009522837805666088,
+              "historyBootstrap95": [
+                -0.0029608480714833317,
+                0.0
+              ]
+            }
+          ]
+        },
+        "countBrier": {
+          "models": {
+            "frequency": {
+              "mean": 0.47427533685650575,
+              "historyBootstrap95": [
+                0.4635672221980477,
+                0.48513064531368105
+              ]
+            },
+            "suit": {
+              "mean": 0.44360132640394184,
+              "historyBootstrap95": [
+                0.42695022493458856,
+                0.4593769969506602
+              ]
+            },
+            "suit-pair": {
+              "mean": 0.4417987892478693,
+              "historyBootstrap95": [
+                0.42480841627851995,
+                0.45825945103728954
+              ]
+            }
+          },
+          "pairedDifferences": [
+            {
+              "left": "frequency",
+              "right": "suit",
+              "difference": -0.030674010452563853,
+              "historyBootstrap95": [
+                -0.04238276913101629,
+                -0.020263992719161333
+              ]
+            },
+            {
+              "left": "suit",
+              "right": "suit-pair",
+              "difference": -0.0018025371560725096,
+              "historyBootstrap95": [
+                -0.005604462421022021,
+                0.0
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "batch": "largerSampled",
+      "histories": 24,
+      "queries": 711,
+      "suitShiftHistories": null,
+      "pairShiftHistories": null,
+      "metrics": {
+        "presenceBrier": {
+          "models": {
+            "frequency": {
+              "mean": 0.23274997518032411,
+              "historyBootstrap95": [
+                0.23000822639199314,
+                0.23548266279148755
+              ]
+            },
+            "suit": {
+              "mean": 0.2278911440348994,
+              "historyBootstrap95": [
+                0.2242400489869665,
+                0.2313324234824308
+              ]
+            },
+            "suit-pair": {
+              "mean": 0.22845611760049597,
+              "historyBootstrap95": [
+                0.22522086556076157,
+                0.23142862793401622
+              ]
+            }
+          },
+          "pairedDifferences": [
+            {
+              "left": "frequency",
+              "right": "suit",
+              "difference": -0.004858831145424716,
+              "historyBootstrap95": [
+                -0.007542211457160906,
+                -0.0025942533051313325
+              ]
+            },
+            {
+              "left": "suit",
+              "right": "suit-pair",
+              "difference": 0.0005649735655965685,
+              "historyBootstrap95": [
+                -0.0016061412401435788,
+                0.0027040248354449543
+              ]
+            }
+          ]
+        },
+        "countBrier": {
+          "models": {
+            "frequency": {
+              "mean": 0.5109223796345513,
+              "historyBootstrap95": [
+                0.49913590104919525,
+                0.5231122846727247
+              ]
+            },
+            "suit": {
+              "mean": 0.5011107019566617,
+              "historyBootstrap95": [
+                0.488080435785754,
+                0.5142740181514195
+              ]
+            },
+            "suit-pair": {
+              "mean": 0.5020435563957977,
+              "historyBootstrap95": [
+                0.4901740416819915,
+                0.5140678663363402
+              ]
+            }
+          },
+          "pairedDifferences": [
+            {
+              "left": "frequency",
+              "right": "suit",
+              "difference": -0.009811677677889579,
+              "historyBootstrap95": [
+                -0.015056270664021123,
+                -0.0054096748475286225
+              ]
+            },
+            {
+              "left": "suit",
+              "right": "suit-pair",
+              "difference": 0.0009328544391358427,
+              "historyBootstrap95": [
+                -0.002876208063870543,
+                0.004607061631063704
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "llm": {
+    "model": "Qwen3-4B-Instruct-2507",
+    "backend": {
+      "snapshot": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "mlx": "0.28.0",
+      "mlx_lm": "0.26.3",
+      "transformers": "4.55.2"
+    },
+    "conditions": {
+      "unassisted": {
+        "deals": 12,
+        "rounds": 24,
+        "wins": 3,
+        "winRate": 0.125,
+        "winRateDealBootstrap95": [
+          0,
+          0.25
+        ],
+        "meanPoints": 11.041666666666666,
+        "pointsDealBootstrap95": [
+          8.333333333333334,
+          13.958333333333334
+        ],
+        "decisions": 84,
+        "meanMsPerChoice": 475.32142857142856,
+        "meanInputTokensPerChoice": 241.78571428571428
+      },
+      "assisted": {
+        "deals": 12,
+        "rounds": 24,
+        "wins": 4,
+        "winRate": 0.16666666666666666,
+        "winRateDealBootstrap95": [
+          0.041666666666666664,
+          0.2916666666666667
+        ],
+        "meanPoints": 11.25,
+        "pointsDealBootstrap95": [
+          8.541666666666666,
+          13.958333333333334
+        ],
+        "decisions": 87,
+        "meanMsPerChoice": 621.3908045977012,
+        "meanInputTokensPerChoice": 382.39080459770116
+      },
+      "rollout": {
+        "deals": 12,
+        "rounds": 24,
+        "wins": 16,
+        "winRate": 0.6666666666666666,
+        "winRateDealBootstrap95": [
+          0.5416666666666666,
+          0.7916666666666666
+        ],
+        "meanPoints": 27.083333333333332,
+        "pointsDealBootstrap95": [
+          23.75,
+          30.833333333333332
+        ],
+        "decisions": 83,
+        "meanMsPerChoice": 1210.6506024096386,
+        "meanInputTokensPerChoice": 0.0
+      }
+    },
+    "assistedMinusUnassisted": {
+      "winRateDifference": {
+        "mean": 0.041666666666666664,
+        "dealBootstrap95": [
+          0,
+          0.125
+        ]
+      },
+      "pointsDifference": {
+        "mean": 0.20833333333333334,
+        "dealBootstrap95": [
+          -1.0416666666666667,
+          1.4583333333333333
+        ]
+      }
+    },
+    "dealDifferences": [
+      {
+        "seed": 425495129,
+        "winRateDifference": 0,
+        "pointsDifference": -5
+      },
+      {
+        "seed": 3079930890,
+        "winRateDifference": 0,
+        "pointsDifference": 0
+      },
+      {
+        "seed": 1439399355,
+        "winRateDifference": 0.5,
+        "pointsDifference": 5
+      },
+      {
+        "seed": 4093835116,
+        "winRateDifference": 0,
+        "pointsDifference": 0
+      },
+      {
+        "seed": 2453303581,
+        "winRateDifference": 0,
+        "pointsDifference": 0
+      },
+      {
+        "seed": 812772046,
+        "winRateDifference": 0,
+        "pointsDifference": 2.5
+      },
+      {
+        "seed": 3467207807,
+        "winRateDifference": 0,
+        "pointsDifference": 0
+      },
+      {
+        "seed": 1826676272,
+        "winRateDifference": 0,
+        "pointsDifference": 0
+      },
+      {
+        "seed": 186144737,
+        "winRateDifference": 0,
+        "pointsDifference": 0
+      },
+      {
+        "seed": 2840580498,
+        "winRateDifference": 0,
+        "pointsDifference": 0
+      },
+      {
+        "seed": 1200048963,
+        "winRateDifference": 0,
+        "pointsDifference": 0
+      },
+      {
+        "seed": 3854484724,
+        "winRateDifference": 0,
+        "pointsDifference": 0
+      }
+    ],
+    "limitation": "12 paired deals; intervals use deals, not 24 independent rounds. Timing is from the saved local run, not rerun now."
+  },
+  "savedSolSessions": {
+    "models": [
+      {
+        "model": "frequency",
+        "simulatedSessions": 3,
+        "humanParticipants": 0,
+        "decisions": 21,
+        "matches": 7,
+        "matchRate": 0.3333333333333333,
+        "meanRegretPoints": 0.5988284202569919,
+        "logLikelihoodBeta1": -19.523880511159454
+      },
+      {
+        "model": "suit",
+        "simulatedSessions": 3,
+        "humanParticipants": 0,
+        "decisions": 21,
+        "matches": 7,
+        "matchRate": 0.3333333333333333,
+        "meanRegretPoints": 0.5395691609977329,
+        "logLikelihoodBeta1": -19.939282971789666
+      },
+      {
+        "model": "suit-pair",
+        "simulatedSessions": 3,
+        "humanParticipants": 0,
+        "decisions": 21,
+        "matches": 9,
+        "matchRate": 0.42857142857142855,
+        "meanRegretPoints": 0.4125850340136062,
+        "logLikelihoodBeta1": -16.57133043224423
+      }
+    ],
+    "source": "pilot-sol-2026-11-29.csv",
+    "interpretation": "Three simulated sessions of one named model on the human packet; not humans or three independently trained models. Descriptive only, with no human sampling intervals."
+  },
+  "fullTable": [
+    {
+      "source": "card-play-sample-sweep.csv",
+      "samples": 1,
+      "deals": 128,
+      "rounds": 256,
+      "wins": 119,
+      "winRate": 0.46484375,
+      "ciLow": 0.40625,
+      "ciHigh": 0.5234375,
+      "meanNetLevels": -0.08203125
+    },
+    {
+      "source": "card-play-sample-sweep.csv",
+      "samples": 4,
+      "deals": 128,
+      "rounds": 256,
+      "wins": 129,
+      "winRate": 0.50390625,
+      "ciLow": 0.44921875,
+      "ciHigh": 0.55859375,
+      "meanNetLevels": 0.0234375
+    },
+    {
+      "source": "card-play-sample-sweep.csv",
+      "samples": 12,
+      "deals": 128,
+      "rounds": 256,
+      "wins": 169,
+      "winRate": 0.66015625,
+      "ciLow": 0.61328125,
+      "ciHigh": 0.70703125,
+      "meanNetLevels": 0.296875
+    },
+    {
+      "source": "card-play-sample-sweep.csv",
+      "samples": 32,
+      "deals": 128,
+      "rounds": 256,
+      "wins": 175,
+      "winRate": 0.68359375,
+      "ciLow": 0.6328125,
+      "ciHigh": 0.734375,
+      "meanNetLevels": 0.37109375
+    },
+    {
+      "source": "card-play-sample-sweep.csv",
+      "samples": 64,
+      "deals": 128,
+      "rounds": 256,
+      "wins": 191,
+      "winRate": 0.74609375,
+      "ciLow": 0.6953125,
+      "ciHigh": 0.79296875,
+      "meanNetLevels": 0.4765625
+    },
+    {
+      "source": "card-play-sample-sweep.csv",
+      "samples": 128,
+      "deals": 128,
+      "rounds": 256,
+      "wins": 195,
+      "winRate": 0.76171875,
+      "ciLow": 0.7109375,
+      "ciHigh": 0.8125,
+      "meanNetLevels": 0.49609375
+    },
+    {
+      "source": "card-play-sample-sweep.csv",
+      "samples": 256,
+      "deals": 128,
+      "rounds": 256,
+      "wins": 203,
+      "winRate": 0.79296875,
+      "ciLow": 0.74609375,
+      "ciHigh": 0.8359375,
+      "meanNetLevels": 0.578125
+    },
+    {
+      "source": "card-play-win-first-vs-v1.csv",
+      "samples": 64,
+      "deals": 128,
+      "rounds": 256,
+      "wins": 119,
+      "winRate": 0.46484375,
+      "ciLow": 0.4140625,
+      "ciHigh": 0.51171875,
+      "meanNetLevels": -0.10546875
+    },
+    {
+      "source": "v2-card-play-vs-v1.csv",
+      "samples": 64,
+      "deals": 96,
+      "rounds": 192,
+      "wins": 118,
+      "winRate": 0.6145833333333334,
+      "ciLow": 0.5520833333333334,
+      "ciHigh": 0.6770833333333334,
+      "meanNetLevels": 0.21875
+    },
+    {
+      "source": "v2-full-vs-heuristic.csv",
+      "samples": 64,
+      "deals": 64,
+      "rounds": 128,
+      "wins": 104,
+      "winRate": 0.8125,
+      "ciLow": 0.75,
+      "ciHigh": 0.875,
+      "meanNetLevels": 0.609375
+    },
+    {
+      "source": "v2-full-vs-v1.csv",
+      "samples": 64,
+      "deals": 128,
+      "rounds": 256,
+      "wins": 156,
+      "winRate": 0.609375,
+      "ciLow": 0.55859375,
+      "ciHigh": 0.66015625,
+      "meanNetLevels": 0.21875
+    },
+    {
+      "source": "v2-mixed-vs-v1.csv",
+      "samples": 64,
+      "deals": 128,
+      "rounds": 256,
+      "wins": 140,
+      "winRate": 0.546875,
+      "ciLow": 0.50390625,
+      "ciHigh": 0.59375,
+      "meanNetLevels": 0.0546875
+    },
+    {
+      "source": "v2-unknown-partner-vs-v1.csv",
+      "samples": 64,
+      "deals": 64,
+      "rounds": 128,
+      "wins": 63,
+      "winRate": 0.4921875,
+      "ciLow": 0.421875,
+      "ciHigh": 0.5625,
+      "meanNetLevels": -0.015625
+    }
+  ],
+  "uncertainty": {
+    "replicates": 10000,
+    "seed": 9661205,
+    "units": "Participants for humans, histories for hidden-card prediction, deals for paired playing policies.",
+    "scope": "Exploratory percentile intervals, conditional on fixed items/generation policies. No claim of population representativeness."
+  }
+}

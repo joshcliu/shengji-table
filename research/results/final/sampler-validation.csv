@@ -1,0 +1,10 @@
+fixture,model,accepted,maxAbsError
+No history: symmetric prior,frequency,1024,0.01009114583333337
+No history: symmetric prior,suit,1024,0.04524739583333337
+No history: symmetric prior,suit-pair,1024,0.03743489583333337
+Off-suit follow reveals a void,frequency,1024,0.020898437499999978
+Off-suit follow reveals a void,suit,1024,0.033203125
+Off-suit follow reveals a void,suit-pair,1024,0.0224609375
+Broken pair follow rules out matching copies,frequency,1024,0.026506696428571452
+Broken pair follow rules out matching copies,suit,1024,0.017717633928571452
+Broken pair follow rules out matching copies,suit-pair,1024,0.033203125

@@ -1,0 +1,3191 @@
+{
+  "exact": {
+    "histories": 96,
+    "queries": 1452,
+    "summary": {
+      "frequency": {
+        "presenceBrier": 0.22342284549265082,
+        "countBrier": 0.47427533685650575
+      },
+      "suit": {
+        "presenceBrier": 0.20774582375063086,
+        "countBrier": 0.4436013264039419
+      },
+      "suit-pair": {
+        "presenceBrier": 0.20679353997006428,
+        "countBrier": 0.4417987892478694
+      }
+    },
+    "rows": [
+      {
+        "seed": 4013974672,
+        "observer": 0,
+        "publicPlays": 4,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 21,
+            "presenceBrier": 0.2242063492063492,
+            "countBrier": 0.4563492063492063
+          },
+          "suit": {
+            "queries": 21,
+            "presenceBrier": 0.2242063492063492,
+            "countBrier": 0.4563492063492063
+          },
+          "suit-pair": {
+            "queries": 21,
+            "presenceBrier": 0.2242063492063492,
+            "countBrier": 0.4563492063492063
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 2373443137,
+        "observer": 1,
+        "publicPlays": 5,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.21377551020408164,
+            "countBrier": 0.4517006802721089
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.18600296296296295,
+            "countBrier": 0.403128888888889
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.18600296296296295,
+            "countBrier": 0.403128888888889
+          }
+        },
+        "suitShift": 0.4642857142857143,
+        "pairShift": 0
+      },
+      {
+        "seed": 732911602,
+        "observer": 2,
+        "publicPlays": 6,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.24376417233560088,
+            "countBrier": 0.5776643990929704
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.22184444444444443,
+            "countBrier": 0.5239555555555555
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.22184444444444443,
+            "countBrier": 0.5239555555555555
+          }
+        },
+        "suitShift": 0.4642857142857143,
+        "pairShift": 0
+      },
+      {
+        "seed": 3387347363,
+        "observer": 3,
+        "publicPlays": 7,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 9,
+            "presenceBrier": 0.22222222222222227,
+            "countBrier": 0.4444444444444444
+          },
+          "suit": {
+            "queries": 9,
+            "presenceBrier": 0.1111111111111111,
+            "countBrier": 0.2222222222222222
+          },
+          "suit-pair": {
+            "queries": 9,
+            "presenceBrier": 0.1111111111111111,
+            "countBrier": 0.2222222222222222
+          }
+        },
+        "suitShift": 0.6666666666666666,
+        "pairShift": 0
+      },
+      {
+        "seed": 1746815828,
+        "observer": 0,
+        "publicPlays": 8,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.4497777777777779
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.4497777777777779
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.4497777777777779
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 106284293,
+        "observer": 1,
+        "publicPlays": 4,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.23644444444444448,
+            "countBrier": 0.5297777777777778
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.23644444444444448,
+            "countBrier": 0.5297777777777778
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.23644444444444448,
+            "countBrier": 0.5297777777777778
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 2760720054,
+        "observer": 2,
+        "publicPlays": 5,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.2542517006802721,
+            "countBrier": 0.6564625850340136
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.2542517006802721,
+            "countBrier": 0.6564625850340136
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.2542517006802721,
+            "countBrier": 0.6564625850340136
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 1120188519,
+        "observer": 3,
+        "publicPlays": 6,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.21604938271604937,
+            "countBrier": 0.4391534391534392
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.19505555555555554,
+            "countBrier": 0.39775555555555553
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.19505555555555554,
+            "countBrier": 0.39775555555555553
+          }
+        },
+        "suitShift": 0.2857142857142857,
+        "pairShift": 0
+      },
+      {
+        "seed": 3774624280,
+        "observer": 0,
+        "publicPlays": 7,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.2239858906525573,
+            "countBrier": 0.4867724867724868
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.2239858906525573,
+            "countBrier": 0.4867724867724868
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.2239858906525573,
+            "countBrier": 0.4867724867724868
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 2134092745,
+        "observer": 1,
+        "publicPlays": 8,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.44977777777777794
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.20766666666666664,
+            "countBrier": 0.42066666666666663
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.20766666666666664,
+            "countBrier": 0.42066666666666663
+          }
+        },
+        "suitShift": 0.33333333333333337,
+        "pairShift": 0
+      },
+      {
+        "seed": 493561210,
+        "observer": 2,
+        "publicPlays": 4,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 21,
+            "presenceBrier": 0.23214285714285715,
+            "countBrier": 0.503968253968254
+          },
+          "suit": {
+            "queries": 21,
+            "presenceBrier": 0.21519922254616133,
+            "countBrier": 0.47836734693877553
+          },
+          "suit-pair": {
+            "queries": 21,
+            "presenceBrier": 0.21519922254616133,
+            "countBrier": 0.47836734693877553
+          }
+        },
+        "suitShift": 0.33333333333333337,
+        "pairShift": 0
+      },
+      {
+        "seed": 3147996971,
+        "observer": 3,
+        "publicPlays": 5,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.2399659863945578,
+            "countBrier": 0.5374149659863946
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.2399659863945578,
+            "countBrier": 0.5374149659863946
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.2399659863945578,
+            "countBrier": 0.5374149659863946
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 1507465436,
+        "observer": 0,
+        "publicPlays": 6,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.2179705215419501,
+            "countBrier": 0.44671201814058953
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.2179705215419501,
+            "countBrier": 0.44671201814058953
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.2179705215419501,
+            "countBrier": 0.44671201814058953
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 4161901197,
+        "observer": 1,
+        "publicPlays": 7,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.24550264550264547,
+            "countBrier": 0.5968253968253969
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.24550264550264547,
+            "countBrier": 0.5968253968253969
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.24550264550264547,
+            "countBrier": 0.5968253968253969
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 2521369662,
+        "observer": 2,
+        "publicPlays": 8,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.4497777777777779
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.4497777777777779
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.4497777777777779
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 880838127,
+        "observer": 3,
+        "publicPlays": 4,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.22222222222222227,
+            "countBrier": 0.44444444444444453
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.22222222222222227,
+            "countBrier": 0.44444444444444453
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.22222222222222227,
+            "countBrier": 0.44444444444444453
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 3535273888,
+        "observer": 0,
+        "publicPlays": 5,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.23384353741496597,
+            "countBrier": 0.5141723356009069
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.23384353741496597,
+            "countBrier": 0.5141723356009069
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.23384353741496597,
+            "countBrier": 0.5141723356009069
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 1894742353,
+        "observer": 1,
+        "publicPlays": 6,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.2016666666666667,
+            "countBrier": 0.41666666666666674
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.08796296296296298,
+            "countBrier": 0.19444444444444442
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.08796296296296298,
+            "countBrier": 0.19444444444444442
+          }
+        },
+        "suitShift": 0.8,
+        "pairShift": 0
+      },
+      {
+        "seed": 254210818,
+        "observer": 2,
+        "publicPlays": 7,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 9,
+            "presenceBrier": 0.1444444444444445,
+            "countBrier": 0.3422222222222222
+          },
+          "suit": {
+            "queries": 9,
+            "presenceBrier": 0.1444444444444445,
+            "countBrier": 0.3422222222222222
+          },
+          "suit-pair": {
+            "queries": 9,
+            "presenceBrier": 0.1444444444444445,
+            "countBrier": 0.3422222222222222
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 2908646579,
+        "observer": 3,
+        "publicPlays": 8,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.22444444444444447,
+            "countBrier": 0.4577777777777779
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.22444444444444447,
+            "countBrier": 0.4577777777777779
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.22444444444444447,
+            "countBrier": 0.4577777777777779
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 1268115044,
+        "observer": 0,
+        "publicPlays": 4,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.2256944444444445,
+            "countBrier": 0.4652777777777778
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.2256944444444445,
+            "countBrier": 0.4652777777777778
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.2256944444444445,
+            "countBrier": 0.4652777777777778
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 3922550805,
+        "observer": 1,
+        "publicPlays": 5,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.23996598639455782,
+            "countBrier": 0.5374149659863946
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.22902494331065754,
+            "countBrier": 0.5170068027210885
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.22902494331065754,
+            "countBrier": 0.5170068027210885
+          }
+        },
+        "suitShift": 0.25,
+        "pairShift": 0
+      },
+      {
+        "seed": 2282019270,
+        "observer": 2,
+        "publicPlays": 6,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.21825396825396826,
+            "countBrier": 0.4523809523809524
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.21825396825396826,
+            "countBrier": 0.4523809523809524
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.21825396825396826,
+            "countBrier": 0.4523809523809524
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 641487735,
+        "observer": 3,
+        "publicPlays": 7,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.2213403880070547,
+            "countBrier": 0.43915343915343924
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.2213403880070547,
+            "countBrier": 0.43915343915343924
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.2213403880070547,
+            "countBrier": 0.43915343915343924
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 3295923496,
+        "observer": 0,
+        "publicPlays": 8,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.22222222222222227,
+            "countBrier": 0.44444444444444453
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.21111111111111108,
+            "countBrier": 0.42222222222222217
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.21111111111111108,
+            "countBrier": 0.42222222222222217
+          }
+        },
+        "suitShift": 0.33333333333333337,
+        "pairShift": 0
+      },
+      {
+        "seed": 1655391961,
+        "observer": 1,
+        "publicPlays": 4,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.244212962962963,
+            "countBrier": 0.576388888888889
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.20989229024943307,
+            "countBrier": 0.5113378684807256
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.20989229024943307,
+            "countBrier": 0.5113378684807256
+          }
+        },
+        "suitShift": 0.6666666666666666,
+        "pairShift": 0
+      },
+      {
+        "seed": 14860426,
+        "observer": 2,
+        "publicPlays": 5,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 21,
+            "presenceBrier": 0.22947035957240042,
+            "countBrier": 0.49757045675413025
+          },
+          "suit": {
+            "queries": 21,
+            "presenceBrier": 0.21123809523809522,
+            "countBrier": 0.4647619047619048
+          },
+          "suit-pair": {
+            "queries": 21,
+            "presenceBrier": 0.21123809523809522,
+            "countBrier": 0.4647619047619048
+          }
+        },
+        "suitShift": 0.375,
+        "pairShift": 0
+      },
+      {
+        "seed": 2669296187,
+        "observer": 3,
+        "publicPlays": 6,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.21375661375661373,
+            "countBrier": 0.4444444444444445
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.21375661375661373,
+            "countBrier": 0.4444444444444445
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.21375661375661373,
+            "countBrier": 0.4444444444444445
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 1028764652,
+        "observer": 0,
+        "publicPlays": 7,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.22010582010582008,
+            "countBrier": 0.4444444444444444
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.2037333333333334,
+            "countBrier": 0.4143407407407409
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.2037333333333334,
+            "countBrier": 0.4143407407407409
+          }
+        },
+        "suitShift": 0.2857142857142857,
+        "pairShift": 0
+      },
+      {
+        "seed": 3683200413,
+        "observer": 1,
+        "publicPlays": 8,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 6,
+            "presenceBrier": 0.22222222222222224,
+            "countBrier": 0.4444444444444445
+          },
+          "suit": {
+            "queries": 6,
+            "presenceBrier": 0.22222222222222224,
+            "countBrier": 0.4444444444444445
+          },
+          "suit-pair": {
+            "queries": 6,
+            "presenceBrier": 0.22222222222222224,
+            "countBrier": 0.4444444444444445
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 2042668878,
+        "observer": 2,
+        "publicPlays": 4,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 24,
+            "presenceBrier": 0.22309027777777776,
+            "countBrier": 0.4496527777777777
+          },
+          "suit": {
+            "queries": 24,
+            "presenceBrier": 0.18888180272108843,
+            "countBrier": 0.38477891156462585
+          },
+          "suit-pair": {
+            "queries": 24,
+            "presenceBrier": 0.18888180272108843,
+            "countBrier": 0.38477891156462585
+          }
+        },
+        "suitShift": 0.6666666666666666,
+        "pairShift": 0
+      },
+      {
+        "seed": 402137343,
+        "observer": 3,
+        "publicPlays": 5,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.2244897959183673,
+            "countBrier": 0.5006802721088436
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.2244897959183673,
+            "countBrier": 0.5006802721088436
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.2244897959183673,
+            "countBrier": 0.5006802721088436
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 3056573104,
+        "observer": 0,
+        "publicPlays": 6,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.21833333333333335,
+            "countBrier": 0.43333333333333335
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.21833333333333335,
+            "countBrier": 0.43333333333333335
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.21833333333333335,
+            "countBrier": 0.43333333333333335
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 1416041569,
+        "observer": 1,
+        "publicPlays": 7,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.1875,
+            "countBrier": 0.345
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.1875,
+            "countBrier": 0.345
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.1875,
+            "countBrier": 0.345
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 4070477330,
+        "observer": 2,
+        "publicPlays": 8,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.4497777777777779
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.2076666666666667,
+            "countBrier": 0.42066666666666663
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.2076666666666667,
+            "countBrier": 0.42066666666666663
+          }
+        },
+        "suitShift": 0.33333333333333337,
+        "pairShift": 0
+      },
+      {
+        "seed": 2429945795,
+        "observer": 3,
+        "publicPlays": 4,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.22222222222222227,
+            "countBrier": 0.44444444444444453
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.1111111111111111,
+            "countBrier": 0.2222222222222222
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.1111111111111111,
+            "countBrier": 0.2222222222222222
+          }
+        },
+        "suitShift": 0.6666666666666666,
+        "pairShift": 0
+      },
+      {
+        "seed": 789414260,
+        "observer": 0,
+        "publicPlays": 5,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.23495370370370372,
+            "countBrier": 0.5208333333333334
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.19997165532879813,
+            "countBrier": 0.44784580498866206
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.19997165532879813,
+            "countBrier": 0.44784580498866206
+          }
+        },
+        "suitShift": 0.6666666666666666,
+        "pairShift": 0
+      },
+      {
+        "seed": 3443850021,
+        "observer": 1,
+        "publicPlays": 6,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.20663265306122444,
+            "countBrier": 0.44693877551020406
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.20663265306122444,
+            "countBrier": 0.44693877551020406
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.20663265306122444,
+            "countBrier": 0.44693877551020406
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 1803318486,
+        "observer": 2,
+        "publicPlays": 7,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.23597883597883593,
+            "countBrier": 0.5396825396825397
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.23597883597883593,
+            "countBrier": 0.5396825396825397
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.23597883597883593,
+            "countBrier": 0.5396825396825397
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 162786951,
+        "observer": 3,
+        "publicPlays": 8,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 9,
+            "presenceBrier": 0.22222222222222227,
+            "countBrier": 0.44444444444444453
+          },
+          "suit": {
+            "queries": 9,
+            "presenceBrier": 0.1111111111111111,
+            "countBrier": 0.2222222222222222
+          },
+          "suit-pair": {
+            "queries": 9,
+            "presenceBrier": 0.1111111111111111,
+            "countBrier": 0.2222222222222222
+          }
+        },
+        "suitShift": 0.6666666666666666,
+        "pairShift": 0
+      },
+      {
+        "seed": 2817222712,
+        "observer": 0,
+        "publicPlays": 4,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 21,
+            "presenceBrier": 0.2242063492063492,
+            "countBrier": 0.4563492063492063
+          },
+          "suit": {
+            "queries": 21,
+            "presenceBrier": 0.21358722060252672,
+            "countBrier": 0.4371355685131195
+          },
+          "suit-pair": {
+            "queries": 21,
+            "presenceBrier": 0.21358722060252672,
+            "countBrier": 0.4371355685131195
+          }
+        },
+        "suitShift": 0.33333333333333337,
+        "pairShift": 0
+      },
+      {
+        "seed": 1176691177,
+        "observer": 1,
+        "publicPlays": 5,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 9,
+            "presenceBrier": 0.20444444444444448,
+            "countBrier": 0.4222222222222222
+          },
+          "suit": {
+            "queries": 9,
+            "presenceBrier": 0.20444444444444448,
+            "countBrier": 0.4222222222222222
+          },
+          "suit-pair": {
+            "queries": 9,
+            "presenceBrier": 0.20444444444444448,
+            "countBrier": 0.4222222222222222
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 3831126938,
+        "observer": 2,
+        "publicPlays": 6,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 9,
+            "presenceBrier": 0.19753086419753088,
+            "countBrier": 0.4074074074074074
+          },
+          "suit": {
+            "queries": 9,
+            "presenceBrier": 0.1906721536351166,
+            "countBrier": 0.3895747599451303
+          },
+          "suit-pair": {
+            "queries": 9,
+            "presenceBrier": 0.03703703703703704,
+            "countBrier": 0.09876543209876544
+          }
+        },
+        "suitShift": 0.25,
+        "pairShift": 0.6666666666666667
+      },
+      {
+        "seed": 2190595403,
+        "observer": 3,
+        "publicPlays": 7,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.17083333333333336,
+            "countBrier": 0.36166666666666675
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.14814814814814817,
+            "countBrier": 0.3055555555555555
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.14814814814814817,
+            "countBrier": 0.3055555555555555
+          }
+        },
+        "suitShift": 0.4,
+        "pairShift": 0
+      },
+      {
+        "seed": 550063868,
+        "observer": 0,
+        "publicPlays": 8,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.44977777777777794
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.1235555555555556,
+            "countBrier": 0.26192592592592595
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.1235555555555556,
+            "countBrier": 0.26192592592592595
+          }
+        },
+        "suitShift": 0.6,
+        "pairShift": 0
+      },
+      {
+        "seed": 3204499629,
+        "observer": 1,
+        "publicPlays": 4,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.23495370370370372,
+            "countBrier": 0.5208333333333334
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.23495370370370372,
+            "countBrier": 0.5208333333333334
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.23495370370370372,
+            "countBrier": 0.5208333333333334
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 1563968094,
+        "observer": 2,
+        "publicPlays": 5,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.23520408163265305,
+            "countBrier": 0.5755102040816327
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.16888888888888892,
+            "countBrier": 0.3940740740740741
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.16888888888888892,
+            "countBrier": 0.3940740740740741
+          }
+        },
+        "suitShift": 0.6428571428571428,
+        "pairShift": 0
+      },
+      {
+        "seed": 4218403855,
+        "observer": 3,
+        "publicPlays": 6,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.2016666666666667,
+            "countBrier": 0.41666666666666674
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.2016666666666667,
+            "countBrier": 0.41666666666666674
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.2016666666666667,
+            "countBrier": 0.41666666666666674
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 2577872320,
+        "observer": 0,
+        "publicPlays": 7,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.17083333333333336,
+            "countBrier": 0.36166666666666675
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.14814814814814817,
+            "countBrier": 0.3055555555555555
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.14814814814814817,
+            "countBrier": 0.3055555555555555
+          }
+        },
+        "suitShift": 0.4,
+        "pairShift": 0
+      },
+      {
+        "seed": 937340785,
+        "observer": 1,
+        "publicPlays": 8,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.22444444444444447,
+            "countBrier": 0.4577777777777779
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.22444444444444447,
+            "countBrier": 0.4577777777777779
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.22444444444444447,
+            "countBrier": 0.4577777777777779
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 3591776546,
+        "observer": 2,
+        "publicPlays": 4,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 21,
+            "presenceBrier": 0.2242063492063492,
+            "countBrier": 0.4563492063492064
+          },
+          "suit": {
+            "queries": 21,
+            "presenceBrier": 0.2242063492063492,
+            "countBrier": 0.4563492063492064
+          },
+          "suit-pair": {
+            "queries": 21,
+            "presenceBrier": 0.2242063492063492,
+            "countBrier": 0.4563492063492064
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 1951245011,
+        "observer": 3,
+        "publicPlays": 5,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 21,
+            "presenceBrier": 0.21586491739552963,
+            "countBrier": 0.43974732750242956
+          },
+          "suit": {
+            "queries": 21,
+            "presenceBrier": 0.19992225461613222,
+            "countBrier": 0.4085519922254616
+          },
+          "suit-pair": {
+            "queries": 21,
+            "presenceBrier": 0.19992225461613222,
+            "countBrier": 0.4085519922254616
+          }
+        },
+        "suitShift": 0.375,
+        "pairShift": 0
+      },
+      {
+        "seed": 310713476,
+        "observer": 0,
+        "publicPlays": 6,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.22328042328042325,
+            "countBrier": 0.5015873015873017
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.22328042328042325,
+            "countBrier": 0.5015873015873017
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.22328042328042325,
+            "countBrier": 0.5015873015873017
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 2965149237,
+        "observer": 1,
+        "publicPlays": 7,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 9,
+            "presenceBrier": 0.21604938271604934,
+            "countBrier": 0.4074074074074074
+          },
+          "suit": {
+            "queries": 9,
+            "presenceBrier": 0.21604938271604934,
+            "countBrier": 0.4074074074074074
+          },
+          "suit-pair": {
+            "queries": 9,
+            "presenceBrier": 0.21604938271604934,
+            "countBrier": 0.4074074074074074
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 1324617702,
+        "observer": 2,
+        "publicPlays": 8,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.22222222222222227,
+            "countBrier": 0.44444444444444453
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.1111111111111111,
+            "countBrier": 0.2222222222222222
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.1111111111111111,
+            "countBrier": 0.2222222222222222
+          }
+        },
+        "suitShift": 0.6666666666666666,
+        "pairShift": 0
+      },
+      {
+        "seed": 3979053463,
+        "observer": 3,
+        "publicPlays": 4,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.2388888888888889,
+            "countBrier": 0.5444444444444443
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.2388888888888889,
+            "countBrier": 0.5444444444444443
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.2388888888888889,
+            "countBrier": 0.5444444444444443
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 2338521928,
+        "observer": 0,
+        "publicPlays": 5,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.22444444444444447,
+            "countBrier": 0.4577777777777779
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.22444444444444447,
+            "countBrier": 0.4577777777777779
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.22444444444444447,
+            "countBrier": 0.4577777777777779
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 697990393,
+        "observer": 1,
+        "publicPlays": 6,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.2209183673469388,
+            "countBrier": 0.45646258503401366
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.2209183673469388,
+            "countBrier": 0.45646258503401366
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.2209183673469388,
+            "countBrier": 0.45646258503401366
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 3352426154,
+        "observer": 2,
+        "publicPlays": 7,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.21604938271604937,
+            "countBrier": 0.4391534391534392
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.1592592592592593,
+            "countBrier": 0.33086419753086427
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.1592592592592593,
+            "countBrier": 0.33086419753086427
+          }
+        },
+        "suitShift": 0.7142857142857143,
+        "pairShift": 0
+      },
+      {
+        "seed": 1711894619,
+        "observer": 3,
+        "publicPlays": 8,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.22444444444444453,
+            "countBrier": 0.45777777777777784
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.22444444444444453,
+            "countBrier": 0.45777777777777784
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.22444444444444453,
+            "countBrier": 0.45777777777777784
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 71363084,
+        "observer": 0,
+        "publicPlays": 4,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.23888888888888893,
+            "countBrier": 0.5444444444444444
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.23888888888888893,
+            "countBrier": 0.5444444444444444
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.23888888888888893,
+            "countBrier": 0.5444444444444444
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 2725798845,
+        "observer": 1,
+        "publicPlays": 5,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 21,
+            "presenceBrier": 0.2242063492063492,
+            "countBrier": 0.4563492063492063
+          },
+          "suit": {
+            "queries": 21,
+            "presenceBrier": 0.2242063492063492,
+            "countBrier": 0.4563492063492063
+          },
+          "suit-pair": {
+            "queries": 21,
+            "presenceBrier": 0.2242063492063492,
+            "countBrier": 0.4563492063492063
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 1085267310,
+        "observer": 2,
+        "publicPlays": 6,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.22448979591836732,
+            "countBrier": 0.5006802721088435
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.22448979591836732,
+            "countBrier": 0.5006802721088435
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.22448979591836732,
+            "countBrier": 0.5006802721088435
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 3739703071,
+        "observer": 3,
+        "publicPlays": 7,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 9,
+            "presenceBrier": 0.22222222222222227,
+            "countBrier": 0.44444444444444453
+          },
+          "suit": {
+            "queries": 9,
+            "presenceBrier": 0.22222222222222227,
+            "countBrier": 0.44444444444444453
+          },
+          "suit-pair": {
+            "queries": 9,
+            "presenceBrier": 0.22222222222222227,
+            "countBrier": 0.44444444444444453
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 2099171536,
+        "observer": 0,
+        "publicPlays": 8,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.4497777777777779
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.4497777777777779
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.4497777777777779
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 458640001,
+        "observer": 1,
+        "publicPlays": 4,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.24111111111111116,
+            "countBrier": 0.5577777777777779
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.24111111111111116,
+            "countBrier": 0.5577777777777779
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.24111111111111116,
+            "countBrier": 0.5577777777777779
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 3113075762,
+        "observer": 2,
+        "publicPlays": 5,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.23384353741496597,
+            "countBrier": 0.5141723356009069
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.1699,
+            "countBrier": 0.40251111111111104
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.1699,
+            "countBrier": 0.40251111111111104
+          }
+        },
+        "suitShift": 0.6428571428571428,
+        "pairShift": 0
+      },
+      {
+        "seed": 1472544227,
+        "observer": 3,
+        "publicPlays": 6,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.20833333333333334,
+            "countBrier": 0.4166666666666667
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.20833333333333334,
+            "countBrier": 0.4166666666666667
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.20833333333333334,
+            "countBrier": 0.4166666666666667
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 4126979988,
+        "observer": 0,
+        "publicPlays": 7,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.2423280423280423,
+            "countBrier": 0.5396825396825398
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.2259555555555556,
+            "countBrier": 0.508562962962963
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.2259555555555556,
+            "countBrier": 0.508562962962963
+          }
+        },
+        "suitShift": 0.2857142857142857,
+        "pairShift": 0
+      },
+      {
+        "seed": 2486448453,
+        "observer": 1,
+        "publicPlays": 8,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 9,
+            "presenceBrier": 0.22222222222222227,
+            "countBrier": 0.4444444444444444
+          },
+          "suit": {
+            "queries": 9,
+            "presenceBrier": 0.22222222222222227,
+            "countBrier": 0.4444444444444444
+          },
+          "suit-pair": {
+            "queries": 9,
+            "presenceBrier": 0.22222222222222227,
+            "countBrier": 0.4444444444444444
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 845916918,
+        "observer": 2,
+        "publicPlays": 4,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.23495370370370372,
+            "countBrier": 0.5208333333333334
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.22124787414965985,
+            "countBrier": 0.49365787981859405
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.22124787414965985,
+            "countBrier": 0.49365787981859405
+          }
+        },
+        "suitShift": 0.33333333333333337,
+        "pairShift": 0
+      },
+      {
+        "seed": 3500352679,
+        "observer": 3,
+        "publicPlays": 5,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.23282312925170062,
+            "countBrier": 0.5326530612244897
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.23282312925170062,
+            "countBrier": 0.5326530612244897
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.23282312925170062,
+            "countBrier": 0.5326530612244897
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 1859821144,
+        "observer": 0,
+        "publicPlays": 6,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 21,
+            "presenceBrier": 0.22096695821185616,
+            "countBrier": 0.4431486880466472
+          },
+          "suit": {
+            "queries": 21,
+            "presenceBrier": 0.21352769679300293,
+            "countBrier": 0.43032069970845477
+          },
+          "suit-pair": {
+            "queries": 21,
+            "presenceBrier": 0.21352769679300293,
+            "countBrier": 0.43032069970845477
+          }
+        },
+        "suitShift": 0.375,
+        "pairShift": 0
+      },
+      {
+        "seed": 219289609,
+        "observer": 1,
+        "publicPlays": 7,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.24232804232804234,
+            "countBrier": 0.5396825396825398
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.24232804232804234,
+            "countBrier": 0.5396825396825398
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.24232804232804234,
+            "countBrier": 0.5396825396825398
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 2873725370,
+        "observer": 2,
+        "publicPlays": 8,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.23644444444444448,
+            "countBrier": 0.5297777777777779
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.23644444444444448,
+            "countBrier": 0.5297777777777779
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.23644444444444448,
+            "countBrier": 0.5297777777777779
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 1233193835,
+        "observer": 3,
+        "publicPlays": 4,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.2256944444444445,
+            "countBrier": 0.4652777777777777
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.20199546485260778,
+            "countBrier": 0.4165079365079365
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.20199546485260778,
+            "countBrier": 0.4165079365079365
+          }
+        },
+        "suitShift": 0.33333333333333337,
+        "pairShift": 0
+      },
+      {
+        "seed": 3887629596,
+        "observer": 0,
+        "publicPlays": 5,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.21201814058956914,
+            "countBrier": 0.4427437641723356
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.20172335600907032,
+            "countBrier": 0.42376417233560093
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.20172335600907032,
+            "countBrier": 0.42376417233560093
+          }
+        },
+        "suitShift": 0.375,
+        "pairShift": 0
+      },
+      {
+        "seed": 2247098061,
+        "observer": 1,
+        "publicPlays": 6,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.233843537414966,
+            "countBrier": 0.5141723356009069
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.233843537414966,
+            "countBrier": 0.5141723356009069
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.233843537414966,
+            "countBrier": 0.5141723356009069
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 606566526,
+        "observer": 2,
+        "publicPlays": 7,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.22328042328042325,
+            "countBrier": 0.5015873015873017
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.21706666666666669,
+            "countBrier": 0.49434074074074075
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.21706666666666669,
+            "countBrier": 0.49434074074074075
+          }
+        },
+        "suitShift": 0.2857142857142857,
+        "pairShift": 0
+      },
+      {
+        "seed": 3261002287,
+        "observer": 3,
+        "publicPlays": 8,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.4497777777777779
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.4497777777777779
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.4497777777777779
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 1620470752,
+        "observer": 0,
+        "publicPlays": 4,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.2256944444444445,
+            "countBrier": 0.4652777777777779
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.21529549319727892,
+            "countBrier": 0.4440547052154195
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.21529549319727892,
+            "countBrier": 0.4440547052154195
+          }
+        },
+        "suitShift": 0.33333333333333337,
+        "pairShift": 0
+      },
+      {
+        "seed": 4274906513,
+        "observer": 1,
+        "publicPlays": 5,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 21,
+            "presenceBrier": 0.21586491739552963,
+            "countBrier": 0.43974732750242956
+          },
+          "suit": {
+            "queries": 21,
+            "presenceBrier": 0.20801693121693127,
+            "countBrier": 0.42016507936507935
+          },
+          "suit-pair": {
+            "queries": 21,
+            "presenceBrier": 0.20801693121693127,
+            "countBrier": 0.42016507936507935
+          }
+        },
+        "suitShift": 0.25,
+        "pairShift": 0
+      },
+      {
+        "seed": 2634374978,
+        "observer": 2,
+        "publicPlays": 6,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.2399659863945578,
+            "countBrier": 0.5374149659863945
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.2399659863945578,
+            "countBrier": 0.5374149659863945
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.2399659863945578,
+            "countBrier": 0.5374149659863945
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 993843443,
+        "observer": 3,
+        "publicPlays": 7,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.22444444444444447,
+            "countBrier": 0.4577777777777779
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.17155349794238686,
+            "countBrier": 0.36265432098765427
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.17155349794238686,
+            "countBrier": 0.36265432098765427
+          }
+        },
+        "suitShift": 0.33333333333333337,
+        "pairShift": 0
+      },
+      {
+        "seed": 3648279204,
+        "observer": 0,
+        "publicPlays": 8,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.2231111111111112,
+            "countBrier": 0.4497777777777779
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.16133333333333336,
+            "countBrier": 0.33333333333333337
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.16133333333333336,
+            "countBrier": 0.33333333333333337
+          }
+        },
+        "suitShift": 0.6666666666666666,
+        "pairShift": 0
+      },
+      {
+        "seed": 2007747669,
+        "observer": 1,
+        "publicPlays": 4,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.44977777777777794
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.44977777777777794
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.22311111111111118,
+            "countBrier": 0.44977777777777794
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 367216134,
+        "observer": 2,
+        "publicPlays": 5,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.2209183673469388,
+            "countBrier": 0.4564625850340136
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.2209183673469388,
+            "countBrier": 0.4564625850340136
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.2209183673469388,
+            "countBrier": 0.4564625850340136
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 3021651895,
+        "observer": 3,
+        "publicPlays": 6,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 9,
+            "presenceBrier": 0.21604938271604934,
+            "countBrier": 0.4074074074074074
+          },
+          "suit": {
+            "queries": 9,
+            "presenceBrier": 0.21604938271604934,
+            "countBrier": 0.4074074074074074
+          },
+          "suit-pair": {
+            "queries": 9,
+            "presenceBrier": 0.21604938271604934,
+            "countBrier": 0.4074074074074074
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 1381120360,
+        "observer": 0,
+        "publicPlays": 7,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.18666666666666668,
+            "countBrier": 0.37333333333333335
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.18666666666666668,
+            "countBrier": 0.37333333333333335
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.18666666666666668,
+            "countBrier": 0.37333333333333335
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 4035556121,
+        "observer": 1,
+        "publicPlays": 8,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.22444444444444447,
+            "countBrier": 0.4577777777777779
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.22444444444444447,
+            "countBrier": 0.4577777777777779
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.22444444444444447,
+            "countBrier": 0.4577777777777779
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 2395024586,
+        "observer": 2,
+        "publicPlays": 4,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.2277777777777778,
+            "countBrier": 0.4777777777777778
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.2277777777777778,
+            "countBrier": 0.4777777777777778
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.2277777777777778,
+            "countBrier": 0.4777777777777778
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 754493051,
+        "observer": 3,
+        "publicPlays": 5,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 15,
+            "presenceBrier": 0.2518707482993197,
+            "countBrier": 0.6136054421768707
+          },
+          "suit": {
+            "queries": 15,
+            "presenceBrier": 0.2518707482993197,
+            "countBrier": 0.6136054421768707
+          },
+          "suit-pair": {
+            "queries": 15,
+            "presenceBrier": 0.2518707482993197,
+            "countBrier": 0.6136054421768707
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 3408928812,
+        "observer": 0,
+        "publicPlays": 6,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.1708333333333334,
+            "countBrier": 0.36166666666666675
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.08333333333333336,
+            "countBrier": 0.2407407407407407
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.08333333333333336,
+            "countBrier": 0.2407407407407407
+          }
+        },
+        "suitShift": 0.6,
+        "pairShift": 0
+      },
+      {
+        "seed": 1768397277,
+        "observer": 1,
+        "publicPlays": 7,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.20833333333333334,
+            "countBrier": 0.4166666666666667
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.20833333333333334,
+            "countBrier": 0.4166666666666667
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.20833333333333334,
+            "countBrier": 0.4166666666666667
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 127865742,
+        "observer": 2,
+        "publicPlays": 8,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 12,
+            "presenceBrier": 0.24111111111111114,
+            "countBrier": 0.5577777777777779
+          },
+          "suit": {
+            "queries": 12,
+            "presenceBrier": 0.24111111111111114,
+            "countBrier": 0.5577777777777779
+          },
+          "suit-pair": {
+            "queries": 12,
+            "presenceBrier": 0.24111111111111114,
+            "countBrier": 0.5577777777777779
+          }
+        },
+        "suitShift": 0,
+        "pairShift": 0
+      },
+      {
+        "seed": 2782301503,
+        "observer": 3,
+        "publicPlays": 4,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 18,
+            "presenceBrier": 0.22569444444444445,
+            "countBrier": 0.4652777777777777
+          },
+          "suit": {
+            "queries": 18,
+            "presenceBrier": 0.21529549319727892,
+            "countBrier": 0.4440547052154195
+          },
+          "suit-pair": {
+            "queries": 18,
+            "presenceBrier": 0.21529549319727892,
+            "countBrier": 0.4440547052154195
+          }
+        },
+        "suitShift": 0.33333333333333337,
+        "pairShift": 0
+      }
+    ]
+  },
+  "largerSampled": {
+    "histories": 24,
+    "queries": 711,
+    "summary": {
+      "frequency": {
+        "presenceBrier": 0.23274997518032411,
+        "countBrier": 0.5109223796345513
+      },
+      "suit": {
+        "presenceBrier": 0.2278911440348994,
+        "countBrier": 0.5011107019566617
+      },
+      "suit-pair": {
+        "presenceBrier": 0.22845611760049597,
+        "countBrier": 0.5020435563957977
+      }
+    },
+    "rows": [
+      {
+        "seed": 1431312688,
+        "observer": 0,
+        "publicPlays": 2,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 36,
+            "presenceBrier": 0.24024372630649143,
+            "countBrier": 0.5264664755927192,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 36,
+            "presenceBrier": 0.2323636213938395,
+            "countBrier": 0.5135405858357748,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 36,
+            "presenceBrier": 0.2322775257958306,
+            "countBrier": 0.5134433640374078,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      },
+      {
+        "seed": 4085748449,
+        "observer": 1,
+        "publicPlays": 3,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 30,
+            "presenceBrier": 0.22894277572631835,
+            "countBrier": 0.5075785319010416,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 30,
+            "presenceBrier": 0.23094444274902343,
+            "countBrier": 0.5092937469482421,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 30,
+            "presenceBrier": 0.22680393854777017,
+            "countBrier": 0.5048720677693684,
+            "accepted": 1024,
+            "attempts": 2048
+          }
+        }
+      },
+      {
+        "seed": 2445216914,
+        "observer": 2,
+        "publicPlays": 4,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 33,
+            "presenceBrier": 0.22882608933882279,
+            "countBrier": 0.4887424237800367,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 33,
+            "presenceBrier": 0.22712976282293146,
+            "countBrier": 0.4843837275649562,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 33,
+            "presenceBrier": 0.22682146592573685,
+            "countBrier": 0.48298685478441644,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      },
+      {
+        "seed": 804685379,
+        "observer": 3,
+        "publicPlays": 2,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 30,
+            "presenceBrier": 0.22537631988525392,
+            "countBrier": 0.4754650115966797,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 30,
+            "presenceBrier": 0.22245171864827473,
+            "countBrier": 0.472781499226888,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 30,
+            "presenceBrier": 0.22798102696736652,
+            "countBrier": 0.4801191329956055,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      },
+      {
+        "seed": 3459121140,
+        "observer": 0,
+        "publicPlays": 3,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 27,
+            "presenceBrier": 0.23643878654197412,
+            "countBrier": 0.5458164215087891,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 27,
+            "presenceBrier": 0.23194058736165366,
+            "countBrier": 0.5399832548918547,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 27,
+            "presenceBrier": 0.23940065171983507,
+            "countBrier": 0.55001343621148,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      },
+      {
+        "seed": 1818589605,
+        "observer": 1,
+        "publicPlays": 4,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 24,
+            "presenceBrier": 0.22372519969940186,
+            "countBrier": 0.4628461996714274,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 24,
+            "presenceBrier": 0.21965249379475912,
+            "countBrier": 0.4587694009145101,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 24,
+            "presenceBrier": 0.22489686806996664,
+            "countBrier": 0.4686278502146403,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      },
+      {
+        "seed": 178058070,
+        "observer": 2,
+        "publicPlays": 2,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 33,
+            "presenceBrier": 0.23618513165098248,
+            "countBrier": 0.5066412145441229,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 33,
+            "presenceBrier": 0.23229928450150925,
+            "countBrier": 0.499252666126598,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 33,
+            "presenceBrier": 0.23498988874030835,
+            "countBrier": 0.5032849167332505,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      },
+      {
+        "seed": 2832493831,
+        "observer": 3,
+        "publicPlays": 3,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 24,
+            "presenceBrier": 0.22812235355377197,
+            "countBrier": 0.47358131408691406,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 24,
+            "presenceBrier": 0.215844988822937,
+            "countBrier": 0.45096564292907715,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 24,
+            "presenceBrier": 0.22615230083465576,
+            "countBrier": 0.4685707092285156,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      },
+      {
+        "seed": 1191962296,
+        "observer": 0,
+        "publicPlays": 4,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 30,
+            "presenceBrier": 0.24329586029052735,
+            "countBrier": 0.5623493830362956,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 30,
+            "presenceBrier": 0.23926804860432943,
+            "countBrier": 0.5537233352661133,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 30,
+            "presenceBrier": 0.2409149169921875,
+            "countBrier": 0.5581457138061523,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      },
+      {
+        "seed": 3846398057,
+        "observer": 1,
+        "publicPlays": 2,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 33,
+            "presenceBrier": 0.22906340974749942,
+            "countBrier": 0.49196277965198865,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 33,
+            "presenceBrier": 0.22568844303940283,
+            "countBrier": 0.48399364587032434,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 33,
+            "presenceBrier": 0.23381490418405243,
+            "countBrier": 0.5006660114635121,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      },
+      {
+        "seed": 2205866522,
+        "observer": 2,
+        "publicPlays": 3,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 30,
+            "presenceBrier": 0.23699925740559896,
+            "countBrier": 0.5303476333618165,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 30,
+            "presenceBrier": 0.23114535013834636,
+            "countBrier": 0.5189977645874023,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 30,
+            "presenceBrier": 0.2319782574971517,
+            "countBrier": 0.5236799240112304,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      },
+      {
+        "seed": 565334987,
+        "observer": 3,
+        "publicPlays": 4,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 33,
+            "presenceBrier": 0.22717146439985794,
+            "countBrier": 0.4860499410918265,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 33,
+            "presenceBrier": 0.22830006570527048,
+            "countBrier": 0.48485224174730707,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 33,
+            "presenceBrier": 0.22546753738865707,
+            "countBrier": 0.4787233526056463,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      },
+      {
+        "seed": 3219770748,
+        "observer": 0,
+        "publicPlays": 2,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 33,
+            "presenceBrier": 0.24446288022128018,
+            "countBrier": 0.5623545213179155,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 33,
+            "presenceBrier": 0.2424135786114317,
+            "countBrier": 0.5546622998786696,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 33,
+            "presenceBrier": 0.2337630878795277,
+            "countBrier": 0.5409026868415602,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      },
+      {
+        "seed": 1579239213,
+        "observer": 1,
+        "publicPlays": 3,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 27,
+            "presenceBrier": 0.2279274198744032,
+            "countBrier": 0.4960441589355469,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 27,
+            "presenceBrier": 0.23026353341561775,
+            "countBrier": 0.49108618277090565,
+            "accepted": 1024,
+            "attempts": 2069
+          },
+          "suit-pair": {
+            "queries": 27,
+            "presenceBrier": 0.22238106197781032,
+            "countBrier": 0.47646162245008683,
+            "accepted": 1024,
+            "attempts": 2098
+          }
+        }
+      },
+      {
+        "seed": 4233674974,
+        "observer": 2,
+        "publicPlays": 4,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 33,
+            "presenceBrier": 0.22379539952133642,
+            "countBrier": 0.4623474352287524,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 33,
+            "presenceBrier": 0.2117274602254232,
+            "countBrier": 0.4390678983746153,
+            "accepted": 1024,
+            "attempts": 2250
+          },
+          "suit-pair": {
+            "queries": 33,
+            "presenceBrier": 0.21445126966996628,
+            "countBrier": 0.4462588339140921,
+            "accepted": 1024,
+            "attempts": 2324
+          }
+        }
+      },
+      {
+        "seed": 2593143439,
+        "observer": 3,
+        "publicPlays": 2,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 24,
+            "presenceBrier": 0.21777053674062094,
+            "countBrier": 0.49228715896606445,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 24,
+            "presenceBrier": 0.21882100900014242,
+            "countBrier": 0.498554786046346,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 24,
+            "presenceBrier": 0.21322230497996011,
+            "countBrier": 0.48590707778930664,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      },
+      {
+        "seed": 952611904,
+        "observer": 0,
+        "publicPlays": 3,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 33,
+            "presenceBrier": 0.23119779066606003,
+            "countBrier": 0.5015368028120561,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 33,
+            "presenceBrier": 0.22115441524621213,
+            "countBrier": 0.4758104266542377,
+            "accepted": 1024,
+            "attempts": 2247
+          },
+          "suit-pair": {
+            "queries": 33,
+            "presenceBrier": 0.21430365244547525,
+            "countBrier": 0.4643546595717921,
+            "accepted": 1024,
+            "attempts": 2185
+          }
+        }
+      },
+      {
+        "seed": 3607047665,
+        "observer": 1,
+        "publicPlays": 4,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 24,
+            "presenceBrier": 0.24230380853017172,
+            "countBrier": 0.5511854489644369,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 24,
+            "presenceBrier": 0.21423717339833578,
+            "countBrier": 0.4944520791371663,
+            "accepted": 1024,
+            "attempts": 3076
+          },
+          "suit-pair": {
+            "queries": 24,
+            "presenceBrier": 0.22043176492055258,
+            "countBrier": 0.5033838748931885,
+            "accepted": 1024,
+            "attempts": 3080
+          }
+        }
+      },
+      {
+        "seed": 1966516130,
+        "observer": 2,
+        "publicPlays": 2,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 36,
+            "presenceBrier": 0.23531466060214573,
+            "countBrier": 0.5175238185458713,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 36,
+            "presenceBrier": 0.23424879709879556,
+            "countBrier": 0.512721061706543,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 36,
+            "presenceBrier": 0.23423351181877983,
+            "countBrier": 0.5141031477186415,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      },
+      {
+        "seed": 325984595,
+        "observer": 3,
+        "publicPlays": 3,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 21,
+            "presenceBrier": 0.24395606631324404,
+            "countBrier": 0.5693678174700055,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 21,
+            "presenceBrier": 0.2414453143165225,
+            "countBrier": 0.5651515779041109,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 21,
+            "presenceBrier": 0.2351009732200986,
+            "countBrier": 0.5523754301525298,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      },
+      {
+        "seed": 2980420356,
+        "observer": 0,
+        "publicPlays": 4,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 30,
+            "presenceBrier": 0.22912658055623372,
+            "countBrier": 0.494828987121582,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 30,
+            "presenceBrier": 0.21270167032877604,
+            "countBrier": 0.46595967610677086,
+            "accepted": 1024,
+            "attempts": 2375
+          },
+          "suit-pair": {
+            "queries": 30,
+            "presenceBrier": 0.21911904017130535,
+            "countBrier": 0.4768606821695964,
+            "accepted": 1024,
+            "attempts": 2372
+          }
+        }
+      },
+      {
+        "seed": 1339888821,
+        "observer": 1,
+        "publicPlays": 2,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 30,
+            "presenceBrier": 0.2308319091796875,
+            "countBrier": 0.5082728703816731,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 30,
+            "presenceBrier": 0.22787481943766277,
+            "countBrier": 0.5043397267659505,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 30,
+            "presenceBrier": 0.23386452992757162,
+            "countBrier": 0.5116039276123047,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      },
+      {
+        "seed": 3994324582,
+        "observer": 2,
+        "publicPlays": 3,
+        "leadPolicy": "uniform",
+        "scores": {
+          "frequency": {
+            "queries": 33,
+            "presenceBrier": 0.23915637623180042,
+            "countBrier": 0.5456730813691111,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 33,
+            "presenceBrier": 0.24106109503543738,
+            "countBrier": 0.5525536970658735,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 33,
+            "presenceBrier": 0.23468095606023615,
+            "countBrier": 0.5409390998609138,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      },
+      {
+        "seed": 2353793047,
+        "observer": 3,
+        "publicPlays": 4,
+        "leadPolicy": "pairs-first",
+        "scores": {
+          "frequency": {
+            "queries": 24,
+            "presenceBrier": 0.23356362183888754,
+            "countBrier": 0.5090481440226237,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit": {
+            "queries": 24,
+            "presenceBrier": 0.23013460636138916,
+            "countBrier": 0.5023969014485677,
+            "accepted": 1024,
+            "attempts": 1024
+          },
+          "suit-pair": {
+            "queries": 24,
+            "presenceBrier": 0.23234522342681885,
+            "countBrier": 0.5056062539418539,
+            "accepted": 1024,
+            "attempts": 1024
+          }
+        }
+      }
+    ]
+  },
+  "sampleValidation": [
+    {
+      "name": "No history: symmetric prior",
+      "models": {
+        "frequency": {
+          "accepted": 1024,
+          "maxAbsError": 0.01009114583333337
+        },
+        "suit": {
+          "accepted": 1024,
+          "maxAbsError": 0.04524739583333337
+        },
+        "suit-pair": {
+          "accepted": 1024,
+          "maxAbsError": 0.03743489583333337
+        }
+      }
+    },
+    {
+      "name": "Off-suit follow reveals a void",
+      "models": {
+        "frequency": {
+          "accepted": 1024,
+          "maxAbsError": 0.020898437499999978
+        },
+        "suit": {
+          "accepted": 1024,
+          "maxAbsError": 0.033203125
+        },
+        "suit-pair": {
+          "accepted": 1024,
+          "maxAbsError": 0.0224609375
+        }
+      }
+    },
+    {
+      "name": "Broken pair follow rules out matching copies",
+      "models": {
+        "frequency": {
+          "accepted": 1024,
+          "maxAbsError": 0.026506696428571452
+        },
+        "suit": {
+          "accepted": 1024,
+          "maxAbsError": 0.017717633928571452
+        },
+        "suit-pair": {
+          "accepted": 1024,
+          "maxAbsError": 0.033203125
+        }
+      }
+    }
+  ]
+}

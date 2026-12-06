@@ -1,5 +1,11 @@
 # Exact hidden-hand inference
 
+The completed six-person move-choice pilot and paper-ready tables/figures are
+documented in [FINAL_RESULTS.md](FINAL_RESULTS.md). Its corrected participant
+dataset is [data/participants-2026-12-05.json](data/participants-2026-12-05.json).
+This is the final human task; the separate 18-item probability form below was
+not administered.
+
 This library compares the three hidden-hand models on reduced Shengji hands. The full table uses levels-first V1 by default. See the [pilot and experiment instructions](PILOT.md) for the participant form, response scoring, held-out evaluations, and local LLM comparison.
 
 ## Run

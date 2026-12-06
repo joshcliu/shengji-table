@@ -1,0 +1,4 @@
+fixture,frequency,suit,suit-pair
+No history: symmetric prior,6,6,6
+Off-suit follow reveals a void,30,24,24
+Broken pair follow rules out matching copies,140,140,100

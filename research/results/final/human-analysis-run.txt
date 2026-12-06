@@ -1,0 +1,47 @@
+
+> shengji-table@0.1.0 research:final
+> node --experimental-strip-types scripts/analyze-final-results.mjs
+
+{
+  "participants": 6,
+  "decisions": 42,
+  "human": {
+    "frequency": {
+      "profiles": 6,
+      "decisions": 42,
+      "matches": 18,
+      "matchRate": 0.42857142857142855,
+      "meanRegretPoints": 0.9718442932728648,
+      "logLikelihoodBeta1": -54.71442768898558,
+      "randomChoiceExpectedMatches": 14.500000000000004
+    },
+    "suit": {
+      "profiles": 6,
+      "decisions": 42,
+      "matches": 22,
+      "matchRate": 0.5238095238095238,
+      "meanRegretPoints": 0.9347505668934243,
+      "logLikelihoodBeta1": -56.47618499119837,
+      "randomChoiceExpectedMatches": 14.500000000000004
+    },
+    "suit-pair": {
+      "profiles": 6,
+      "decisions": 42,
+      "matches": 23,
+      "matchRate": 0.5476190476190477,
+      "meanRegretPoints": 0.9069727891156467,
+      "logLikelihoodBeta1": -53.90694657877416,
+      "randomChoiceExpectedMatches": 14.500000000000004
+    }
+  },
+  "mainBatch": {
+    "deals": 24,
+    "turns": 296,
+    "choices": 154,
+    "pairSupportReductions": 12,
+    "pairChangesMoveValues": 9,
+    "pairDisjointBestMoves": 0,
+    "frequencySuitDisjointBestMoves": 1,
+    "selection": "Half the deals were selected for a broken-pair opening; this is not a natural-play prevalence estimate."
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-05",
+  "command": "npm run research:reproduce",
+  "checks": [
+    {
+      "experiment": "exact-smoke.json",
+      "status": "exact JSON reproduction",
+      "sha256": "f5e37f1e6ceb9d00bbd8cdea917ef41a40ca128f79e7ceb84591c27c04b74417"
+    },
+    {
+      "experiment": "pair-evidence.json",
+      "status": "exact JSON reproduction",
+      "sha256": "06070b9ae173dde14e5af613875c56b54fca8a78e3a836a20b33edf6a143d4b4"
+    },
+    {
+      "experiment": "heldout-inference.json",
+      "status": "exact JSON reproduction",
+      "sha256": "fac09515b70d328c983c18f792f5aa4bbb36dd37595a42f2a0968bfd685bb44c"
+    },
+    {
+      "experiment": "move-comparison.json",
+      "status": "byte-identical reproduction",
+      "sha256": "a7aa0b911b0ca215d8e8a0318ce62bec3919130f3ec194b1b054e8671aaf496d"
+    },
+    {
+      "experiment": "move-pilot-positions.json",
+      "status": "byte-identical reproduction",
+      "sha256": "1b5814ce7db24af184124ec1bb19de1f9c1a6ba524e78ca49c228cfbf458671a"
+    },
+    {
+      "experiment": "move-pilot.md",
+      "status": "byte-identical reproduction",
+      "sha256": "162fddeeac199e3920ad202633013e08b7f5fdc3e394e29b9bd009fa55c7afa1"
+    },
+    {
+      "experiment": "lookahead-evaluation.json",
+      "status": "all 14 policies/scores reproduced; timings and source revision excluded",
+      "sha256": "1bb72a538bbfb31f92b4d3010a9cf92a3686eb25117741f8765ef20510fc46b7"
+    },
+    {
+      "experiment": "human-move-analysis.json",
+      "status": "six human participants, 42 legal choices scored against recomputed utilities",
+      "sha256": "cb50547b7b01b66f415b7e38e314e04d3fde0d48eb41d10a64aa73340804582a"
+    }
+  ],
+  "llm": "Saved frozen-model run summarized separately. No new LLM inference or human responses generated."
+}

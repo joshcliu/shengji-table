@@ -1,0 +1,1063 @@
+{
+  "study": "short-moves-v1",
+  "source_type": "independent_human_reviewers",
+  "independent_participant": true,
+  "status": "complete",
+  "source_repository": "https://github.com/joshcliu/shengji-table",
+  "source_commit": "0b60016e24f5e15276e68084965873dcc6dd9dee",
+  "date": "2026-12-05",
+  "response_format": "position, zero-based option_index, cards, optional reason",
+  "synthetic": false,
+  "unit": "independently recruited human participant",
+  "profiles": [
+    {
+      "profile_id": "S01",
+      "status": "complete",
+      "responses": [
+        {
+          "position": "P01",
+          "option_index": 0,
+          "option_label": "A",
+          "cards": [
+            "5♥",
+            "A♥"
+          ],
+          "physical_cards": [
+            33,
+            50
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T08:30:50.273817+00:00"
+        },
+        {
+          "position": "P02",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "3♠",
+            "A♦"
+          ],
+          "physical_cards": [
+            2,
+            77
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T08:48:42.553190+00:00",
+          "administration": "retake",
+          "revision": 2,
+          "correction_reason": "Reconfirmed after user reported misunderstanding trump; re-administered with highlighted spade trumps.",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P03",
+          "option_index": 0,
+          "option_label": "A",
+          "cards": [
+            "5♥"
+          ],
+          "physical_cards": [
+            32
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T08:50:51.744809+00:00",
+          "administration": "retake",
+          "revision": 2,
+          "correction_reason": "Reconfirmed after user reported misunderstanding trump; re-administered with highlighted spade trumps.",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P04",
+          "option_index": 5,
+          "option_label": "F",
+          "cards": [
+            "A♦",
+            "3♣"
+          ],
+          "physical_cards": [
+            77,
+            81
+          ],
+          "source": "user_in_chat",
+          "recorded_at": "2026-12-05T08:44:18.853338+00:00"
+        },
+        {
+          "position": "P05",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "3♣"
+          ],
+          "physical_cards": [
+            80
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T08:53:01.851636+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P06",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "5♥",
+            "A♦"
+          ],
+          "physical_cards": [
+            32,
+            77
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T08:58:32.783758+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P07",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "A♥"
+          ],
+          "physical_cards": [
+            50
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T09:01:30.893229+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        }
+      ],
+      "response_history": [
+        {
+          "position": "P02",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "3♠",
+            "A♦"
+          ],
+          "physical_cards": [
+            2,
+            77
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T08:33:45.017390+00:00",
+          "status": "superseded",
+          "supersession_reason": "User reported misunderstanding changed trump; requested re-administration with highlighted trump.",
+          "superseded_at": "2026-12-05T08:44:18.853338+00:00",
+          "replaced_by_revision": 2
+        },
+        {
+          "position": "P03",
+          "option_index": 0,
+          "option_label": "A",
+          "cards": [
+            "5♥"
+          ],
+          "physical_cards": [
+            32
+          ],
+          "source": "user_in_chat",
+          "recorded_at": "2026-12-05T08:38:10.044919+00:00",
+          "status": "superseded",
+          "supersession_reason": "User reported misunderstanding changed trump; requested re-administration with highlighted trump.",
+          "superseded_at": "2026-12-05T08:44:18.853338+00:00",
+          "replaced_by_revision": 2
+        }
+      ],
+      "completed_at": "2026-12-05T09:01:30.893229+00:00",
+      "source_type": "independent_human_reviewer",
+      "independent_participant": true,
+      "experience": "experienced Shengji player (researcher report; years not collected)",
+      "project_author": false,
+      "prior_answer_key_or_model_recommendations": false,
+      "recording_channels": [
+        "user_in_chat",
+        "user_via_visualization"
+      ]
+    },
+    {
+      "profile_id": "S02",
+      "status": "complete",
+      "responses": [
+        {
+          "position": "P01",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "5♥",
+            "4♦"
+          ],
+          "physical_cards": [
+            33,
+            57
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T09:03:34.181618+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P02",
+          "option_index": 2,
+          "option_label": "C",
+          "cards": [
+            "3♠",
+            "3♣"
+          ],
+          "physical_cards": [
+            2,
+            80
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T09:05:02.473699+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P03",
+          "option_index": 0,
+          "option_label": "A",
+          "cards": [
+            "5♥"
+          ],
+          "physical_cards": [
+            32
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T09:05:49.756851+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P04",
+          "option_index": 5,
+          "option_label": "F",
+          "cards": [
+            "A♦",
+            "3♣"
+          ],
+          "physical_cards": [
+            77,
+            81
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T09:07:36.198398+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P05",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "3♣"
+          ],
+          "physical_cards": [
+            80
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T09:08:29.705981+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P06",
+          "option_index": 3,
+          "option_label": "D",
+          "cards": [
+            "A♦",
+            "3♣"
+          ],
+          "physical_cards": [
+            77,
+            81
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T09:12:03.790942+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P07",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "A♥"
+          ],
+          "physical_cards": [
+            50
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T09:12:44.413013+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        }
+      ],
+      "started_at": "2026-12-05T09:01:30.893229+00:00",
+      "completed_at": "2026-12-05T09:12:44.413013+00:00",
+      "source_type": "independent_human_reviewer",
+      "independent_participant": true,
+      "experience": "experienced Shengji player (researcher report; years not collected)",
+      "project_author": false,
+      "prior_answer_key_or_model_recommendations": false,
+      "recording_channels": [
+        "user_via_visualization"
+      ]
+    },
+    {
+      "profile_id": "S03",
+      "status": "complete",
+      "responses": [
+        {
+          "position": "P01",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "5♥",
+            "4♦"
+          ],
+          "physical_cards": [
+            33,
+            57
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T09:14:28.855467+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P02",
+          "option_index": 2,
+          "option_label": "C",
+          "cards": [
+            "3♠",
+            "3♣"
+          ],
+          "physical_cards": [
+            2,
+            80
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T09:16:10.655658+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P03",
+          "option_index": 0,
+          "option_label": "A",
+          "cards": [
+            "5♥"
+          ],
+          "physical_cards": [
+            32
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T09:17:10.573488+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P04",
+          "option_index": 5,
+          "option_label": "F",
+          "cards": [
+            "A♦",
+            "3♣"
+          ],
+          "physical_cards": [
+            77,
+            81
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T09:17:49.530770+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P05",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "3♣"
+          ],
+          "physical_cards": [
+            80
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T09:18:27.410090+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P06",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "5♥",
+            "A♦"
+          ],
+          "physical_cards": [
+            32,
+            77
+          ],
+          "source": "user_via_visualization",
+          "recorded_at": "2026-12-05T09:19:23.304418+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P07",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "A♥"
+          ],
+          "physical_cards": [
+            50
+          ],
+          "source": "user_in_chat",
+          "recorded_at": "2026-12-05T09:26:05.505826+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        }
+      ],
+      "started_at": "2026-12-05T09:12:44.413013+00:00",
+      "completed_at": "2026-12-05T09:26:05.505826+00:00",
+      "source_type": "independent_human_reviewer",
+      "independent_participant": true,
+      "experience": "experienced Shengji player (researcher report; years not collected)",
+      "project_author": false,
+      "prior_answer_key_or_model_recommendations": false,
+      "recording_channels": [
+        "user_in_chat",
+        "user_via_visualization"
+      ]
+    },
+    {
+      "profile_id": "S04",
+      "status": "complete",
+      "responses": [
+        {
+          "position": "P01",
+          "option_index": 0,
+          "option_label": "A",
+          "cards": [
+            "5♥",
+            "A♥"
+          ],
+          "physical_cards": [
+            33,
+            50
+          ],
+          "source": "human_response_relayed_by_researcher",
+          "recorded_at": "2026-12-05T09:37:37.577111+00:00",
+          "archived_algorithm_metadata": {
+            "horizon_tricks": 2,
+            "tied_options": [
+              0
+            ],
+            "expected_own_points": 23.033333333333335,
+            "expected_opponent_points": 14,
+            "own_points_numerator": 3455,
+            "opponent_points_numerator": 2100,
+            "physical_deal_denominator": 150,
+            "evaluation_file": "synthetic-lookahead-evaluation-2026-12-05.json"
+          },
+          "timestamp_interpretation": "Original import/annotation timestamp; actual human decision time not measured."
+        },
+        {
+          "position": "P02",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "3♠",
+            "A♦"
+          ],
+          "physical_cards": [
+            2,
+            77
+          ],
+          "source": "human_response_relayed_by_researcher",
+          "recorded_at": "2026-12-05T09:37:37.577111+00:00",
+          "archived_algorithm_metadata": {
+            "horizon_tricks": 2,
+            "tied_options": [
+              1
+            ],
+            "expected_own_points": 35.535714285714285,
+            "expected_opponent_points": 2.1904761904761907,
+            "own_points_numerator": 14925,
+            "opponent_points_numerator": 920,
+            "physical_deal_denominator": 420,
+            "evaluation_file": "synthetic-lookahead-evaluation-2026-12-05.json"
+          },
+          "timestamp_interpretation": "Original import/annotation timestamp; actual human decision time not measured."
+        },
+        {
+          "position": "P03",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "K♥"
+          ],
+          "physical_cards": [
+            48
+          ],
+          "source": "human_response_relayed_by_researcher",
+          "recorded_at": "2026-12-05T09:37:37.577111+00:00",
+          "archived_algorithm_metadata": {
+            "horizon_tricks": 2,
+            "tied_options": [
+              1
+            ],
+            "expected_own_points": 1.6666666666666667,
+            "expected_opponent_points": 23.333333333333332,
+            "own_points_numerator": 10,
+            "opponent_points_numerator": 140,
+            "physical_deal_denominator": 6,
+            "evaluation_file": "synthetic-lookahead-evaluation-2026-12-05.json"
+          },
+          "timestamp_interpretation": "Original import/annotation timestamp; actual human decision time not measured."
+        },
+        {
+          "position": "P04",
+          "option_index": 5,
+          "option_label": "F",
+          "cards": [
+            "A♦",
+            "3♣"
+          ],
+          "physical_cards": [
+            77,
+            81
+          ],
+          "source": "human_response_relayed_by_researcher",
+          "recorded_at": "2026-12-05T09:37:37.577111+00:00",
+          "archived_algorithm_metadata": {
+            "horizon_tricks": 2,
+            "tied_options": [
+              5
+            ],
+            "expected_own_points": 8,
+            "expected_opponent_points": 26,
+            "own_points_numerator": 240,
+            "opponent_points_numerator": 780,
+            "physical_deal_denominator": 30,
+            "evaluation_file": "synthetic-lookahead-evaluation-2026-12-05.json"
+          },
+          "timestamp_interpretation": "Original import/annotation timestamp; actual human decision time not measured."
+        },
+        {
+          "position": "P05",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "3♣"
+          ],
+          "physical_cards": [
+            80
+          ],
+          "source": "human_response_relayed_by_researcher",
+          "recorded_at": "2026-12-05T09:37:37.577111+00:00",
+          "archived_algorithm_metadata": {
+            "horizon_tricks": 2,
+            "tied_options": [
+              1
+            ],
+            "expected_own_points": 17.333333333333332,
+            "expected_opponent_points": 12.666666666666666,
+            "own_points_numerator": 520,
+            "opponent_points_numerator": 380,
+            "physical_deal_denominator": 30,
+            "evaluation_file": "synthetic-lookahead-evaluation-2026-12-05.json"
+          },
+          "timestamp_interpretation": "Original import/annotation timestamp; actual human decision time not measured."
+        },
+        {
+          "position": "P06",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "5♥",
+            "A♦"
+          ],
+          "physical_cards": [
+            32,
+            77
+          ],
+          "source": "human_response_relayed_by_researcher",
+          "recorded_at": "2026-12-05T09:37:37.577111+00:00",
+          "archived_algorithm_metadata": {
+            "horizon_tricks": 2,
+            "tied_options": [
+              1
+            ],
+            "expected_own_points": 9.5,
+            "expected_opponent_points": 26.833333333333332,
+            "own_points_numerator": 285,
+            "opponent_points_numerator": 805,
+            "physical_deal_denominator": 30,
+            "evaluation_file": "synthetic-lookahead-evaluation-2026-12-05.json"
+          },
+          "timestamp_interpretation": "Original import/annotation timestamp; actual human decision time not measured."
+        },
+        {
+          "position": "P07",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "A♥"
+          ],
+          "physical_cards": [
+            50
+          ],
+          "source": "human_response_relayed_by_researcher",
+          "recorded_at": "2026-12-05T09:37:37.577111+00:00",
+          "archived_algorithm_metadata": {
+            "horizon_tricks": 2,
+            "tied_options": [
+              1
+            ],
+            "expected_own_points": 8.75,
+            "expected_opponent_points": 11.25,
+            "own_points_numerator": 35,
+            "opponent_points_numerator": 45,
+            "physical_deal_denominator": 4,
+            "evaluation_file": "synthetic-lookahead-evaluation-2026-12-05.json"
+          },
+          "timestamp_interpretation": "Original import/annotation timestamp; actual human decision time not measured."
+        }
+      ],
+      "source_type": "independent_human_reviewer",
+      "completed_at": "2026-12-05T09:37:37.577111+00:00",
+      "independent_participant": true,
+      "experience": "experienced Shengji player (researcher report; years not collected)",
+      "project_author": false,
+      "prior_answer_key_or_model_recommendations": false,
+      "reported_play_heuristic": {
+        "horizon_tricks": 2,
+        "basis": "Researcher description of usual human play heuristic; not a measured or enforced algorithm."
+      },
+      "archived_algorithm_metadata": {
+        "policy": {
+          "horizon_tricks": 2,
+          "information": "own hand and public information only",
+          "beliefs": "uniform physical deals consistent with suit and pair following; no strategic action likelihood",
+          "objective": "maximize expected own partnership points over the horizon; tie-break by minimizing opponent points, then canonical legal move order",
+          "continuation": "all seats use the same remaining-horizon decision rule",
+          "optimality_scope": "exhaustive choice evaluation under this specified legality-only belief and continuation model; not a game-theoretic equilibrium"
+        },
+        "evaluation_file": "synthetic-lookahead-evaluation-2026-12-05.json",
+        "interpretation": "Prior computed reference annotations; not evidence of the participant cognitive process or human response timing."
+      },
+      "recording_channels": [
+        "human_response_relayed_by_researcher"
+      ]
+    },
+    {
+      "profile_id": "S05",
+      "status": "complete",
+      "responses": [
+        {
+          "position": "P01",
+          "option_index": 0,
+          "option_label": "A",
+          "cards": [
+            "5♥",
+            "A♥"
+          ],
+          "physical_cards": [
+            33,
+            50
+          ],
+          "source": "human_response_relayed_by_researcher",
+          "recorded_at": "2026-12-05T09:37:37.577111+00:00",
+          "archived_algorithm_metadata": {
+            "horizon_tricks": 1,
+            "tied_options": [
+              0,
+              1,
+              2
+            ],
+            "expected_own_points": 10.666666666666666,
+            "expected_opponent_points": 10,
+            "own_points_numerator": 1600,
+            "opponent_points_numerator": 1500,
+            "physical_deal_denominator": 150,
+            "evaluation_file": "synthetic-lookahead-evaluation-2026-12-05.json"
+          },
+          "timestamp_interpretation": "Original import/annotation timestamp; actual human decision time not measured."
+        },
+        {
+          "position": "P02",
+          "option_index": 0,
+          "option_label": "A",
+          "cards": [
+            "3♠",
+            "A♥"
+          ],
+          "physical_cards": [
+            2,
+            51
+          ],
+          "source": "human_response_relayed_by_researcher",
+          "recorded_at": "2026-12-05T09:37:37.577111+00:00",
+          "archived_algorithm_metadata": {
+            "horizon_tricks": 1,
+            "tied_options": [
+              0,
+              1,
+              2
+            ],
+            "expected_own_points": 25.357142857142858,
+            "expected_opponent_points": 0,
+            "own_points_numerator": 10650,
+            "opponent_points_numerator": 0,
+            "physical_deal_denominator": 420,
+            "evaluation_file": "synthetic-lookahead-evaluation-2026-12-05.json"
+          },
+          "timestamp_interpretation": "Original import/annotation timestamp; actual human decision time not measured."
+        },
+        {
+          "position": "P03",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "K♥"
+          ],
+          "physical_cards": [
+            48
+          ],
+          "source": "human_response_relayed_by_researcher",
+          "recorded_at": "2026-12-05T09:37:37.577111+00:00",
+          "archived_algorithm_metadata": {
+            "horizon_tricks": 1,
+            "tied_options": [
+              1
+            ],
+            "expected_own_points": 1.6666666666666667,
+            "expected_opponent_points": 8.333333333333334,
+            "own_points_numerator": 10,
+            "opponent_points_numerator": 50,
+            "physical_deal_denominator": 6,
+            "evaluation_file": "synthetic-lookahead-evaluation-2026-12-05.json"
+          },
+          "timestamp_interpretation": "Original import/annotation timestamp; actual human decision time not measured."
+        },
+        {
+          "position": "P04",
+          "option_index": 3,
+          "option_label": "D",
+          "cards": [
+            "A♥",
+            "A♦"
+          ],
+          "physical_cards": [
+            50,
+            77
+          ],
+          "source": "human_response_relayed_by_researcher",
+          "recorded_at": "2026-12-05T09:37:37.577111+00:00",
+          "archived_algorithm_metadata": {
+            "horizon_tricks": 1,
+            "tied_options": [
+              3,
+              4,
+              5
+            ],
+            "expected_own_points": 0,
+            "expected_opponent_points": 20,
+            "own_points_numerator": 0,
+            "opponent_points_numerator": 600,
+            "physical_deal_denominator": 30,
+            "evaluation_file": "synthetic-lookahead-evaluation-2026-12-05.json"
+          },
+          "timestamp_interpretation": "Original import/annotation timestamp; actual human decision time not measured."
+        },
+        {
+          "position": "P05",
+          "option_index": 0,
+          "option_label": "A",
+          "cards": [
+            "10♠"
+          ],
+          "physical_cards": [
+            16
+          ],
+          "source": "human_response_relayed_by_researcher",
+          "recorded_at": "2026-12-05T09:37:37.577111+00:00",
+          "archived_algorithm_metadata": {
+            "horizon_tricks": 1,
+            "tied_options": [
+              0
+            ],
+            "expected_own_points": 9.666666666666666,
+            "expected_opponent_points": 14.833333333333334,
+            "own_points_numerator": 290,
+            "opponent_points_numerator": 445,
+            "physical_deal_denominator": 30,
+            "evaluation_file": "synthetic-lookahead-evaluation-2026-12-05.json"
+          },
+          "timestamp_interpretation": "Original import/annotation timestamp; actual human decision time not measured."
+        },
+        {
+          "position": "P06",
+          "option_index": 3,
+          "option_label": "D",
+          "cards": [
+            "A♦",
+            "3♣"
+          ],
+          "physical_cards": [
+            77,
+            81
+          ],
+          "source": "human_response_relayed_by_researcher",
+          "recorded_at": "2026-12-05T09:37:37.577111+00:00",
+          "archived_algorithm_metadata": {
+            "horizon_tricks": 1,
+            "tied_options": [
+              3
+            ],
+            "expected_own_points": 0,
+            "expected_opponent_points": 15,
+            "own_points_numerator": 0,
+            "opponent_points_numerator": 450,
+            "physical_deal_denominator": 30,
+            "evaluation_file": "synthetic-lookahead-evaluation-2026-12-05.json"
+          },
+          "timestamp_interpretation": "Original import/annotation timestamp; actual human decision time not measured."
+        },
+        {
+          "position": "P07",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "A♥"
+          ],
+          "physical_cards": [
+            50
+          ],
+          "source": "human_response_relayed_by_researcher",
+          "recorded_at": "2026-12-05T09:37:37.577111+00:00",
+          "archived_algorithm_metadata": {
+            "horizon_tricks": 1,
+            "tied_options": [
+              1
+            ],
+            "expected_own_points": 5,
+            "expected_opponent_points": 0,
+            "own_points_numerator": 20,
+            "opponent_points_numerator": 0,
+            "physical_deal_denominator": 4,
+            "evaluation_file": "synthetic-lookahead-evaluation-2026-12-05.json"
+          },
+          "timestamp_interpretation": "Original import/annotation timestamp; actual human decision time not measured."
+        }
+      ],
+      "source_type": "independent_human_reviewer",
+      "completed_at": "2026-12-05T09:37:37.577111+00:00",
+      "independent_participant": true,
+      "experience": "experienced Shengji player (researcher report; years not collected)",
+      "project_author": false,
+      "prior_answer_key_or_model_recommendations": false,
+      "reported_play_heuristic": {
+        "horizon_tricks": 1,
+        "basis": "Researcher description of usual human play heuristic; not a measured or enforced algorithm."
+      },
+      "archived_algorithm_metadata": {
+        "policy": {
+          "horizon_tricks": 1,
+          "information": "own hand and public information only",
+          "beliefs": "uniform physical deals consistent with suit and pair following; no strategic action likelihood",
+          "objective": "maximize expected own partnership points over the horizon; tie-break by minimizing opponent points, then canonical legal move order",
+          "continuation": "all seats use the same remaining-horizon decision rule",
+          "optimality_scope": "exhaustive choice evaluation under this specified legality-only belief and continuation model; not a game-theoretic equilibrium"
+        },
+        "evaluation_file": "synthetic-lookahead-evaluation-2026-12-05.json",
+        "interpretation": "Prior computed reference annotations; not evidence of the participant cognitive process or human response timing."
+      },
+      "recording_channels": [
+        "human_response_relayed_by_researcher"
+      ]
+    },
+    {
+      "profile_id": "S06",
+      "status": "complete",
+      "responses": [
+        {
+          "position": "P01",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "5♥",
+            "4♦"
+          ],
+          "physical_cards": [
+            33,
+            57
+          ],
+          "source": "user_in_chat_batch",
+          "recorded_at": "2026-12-05T19:00:57.759850+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P02",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "3♠",
+            "A♦"
+          ],
+          "physical_cards": [
+            2,
+            77
+          ],
+          "source": "user_in_chat_batch",
+          "recorded_at": "2026-12-05T19:00:57.759850+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P03",
+          "option_index": 0,
+          "option_label": "A",
+          "cards": [
+            "5♥"
+          ],
+          "physical_cards": [
+            32
+          ],
+          "source": "user_in_chat_batch",
+          "recorded_at": "2026-12-05T19:00:57.759850+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P04",
+          "option_index": 5,
+          "option_label": "F",
+          "cards": [
+            "A♦",
+            "3♣"
+          ],
+          "physical_cards": [
+            77,
+            81
+          ],
+          "source": "user_in_chat_batch",
+          "recorded_at": "2026-12-05T19:00:57.759850+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P05",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "3♣"
+          ],
+          "physical_cards": [
+            80
+          ],
+          "source": "user_in_chat_batch",
+          "recorded_at": "2026-12-05T19:00:57.759850+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P06",
+          "option_index": 3,
+          "option_label": "D",
+          "cards": [
+            "A♦",
+            "3♣"
+          ],
+          "physical_cards": [
+            77,
+            81
+          ],
+          "source": "user_in_chat_batch",
+          "recorded_at": "2026-12-05T19:00:57.759850+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        },
+        {
+          "position": "P07",
+          "option_index": 1,
+          "option_label": "B",
+          "cards": [
+            "A♥"
+          ],
+          "physical_cards": [
+            50
+          ],
+          "source": "user_in_chat_batch",
+          "recorded_at": "2026-12-05T19:00:57.759850+00:00",
+          "presentation_version": "highlighted-trumps-played-cards-v1"
+        }
+      ],
+      "started_at": "2026-12-05T09:37:37.577111+00:00",
+      "completed_at": "2026-12-05T19:00:57.759850+00:00",
+      "batch_submission": "BBAFBDB",
+      "source_type": "independent_human_reviewer",
+      "independent_participant": true,
+      "experience": "experienced Shengji player (researcher report; years not collected)",
+      "project_author": false,
+      "prior_answer_key_or_model_recommendations": false,
+      "recording_channels": [
+        "user_in_chat_batch"
+      ]
+    }
+  ],
+  "target_profiles": 6,
+  "positions_per_profile": 7,
+  "target_responses": 42,
+  "design_rationale": "Exploratory pilot with six participants and seven fixed diagnostic move items; not a power calculation.",
+  "feedback_policy": "Withhold model recommendations until all profiles are complete.",
+  "presentation": {
+    "layout": "four-player table with observer at bottom, partner at top, clockwise seat order",
+    "visible_information": "own hand, public cards, hand counts, current trick, prior tricks, full deck and rules",
+    "recommendations": "hidden until all profiles complete",
+    "world_deck": "Entire starting deck visible above every table, with every physical copy shown; never collapsed.",
+    "history_scope": "Each position is an independent 16-card deal; displayed history contains all earlier plays in that deal.",
+    "played_card_shading": "Slightly dim already-played copies in the world deck, including current-trick cards; keep current trick fully visible and dim completed-trick cards.",
+    "trump_highlight": "Subtle gold tint for all trump cards, with suit and rank labels retained."
+  },
+  "current_profile": null,
+  "next_position": null,
+  "presentation_changes": [
+    {
+      "effective_from": "S01/P04",
+      "change": "Add played-card shading in world deck and subtle trump-card highlight."
+    }
+  ],
+  "retake_queue": [],
+  "administration_mode": "standard",
+  "administration_events": [
+    {
+      "type": "retake_requested",
+      "profile_id": "S01",
+      "positions": [
+        "P02",
+        "P03"
+      ],
+      "reason": "User misunderstood changed trump; re-administer with highlighted trump UI.",
+      "recorded_at": "2026-12-05T08:44:18.853338+00:00"
+    },
+    {
+      "type": "retakes_completed",
+      "profile_id": "S01",
+      "positions": [
+        "P02",
+        "P03"
+      ],
+      "recorded_at": "2026-12-05T08:50:51.744809+00:00"
+    }
+  ],
+  "completed_profiles": 6,
+  "recorded_responses": 42,
+  "completed_at": "2026-12-05T19:00:57.759850+00:00",
+  "survey_packet_sha256": "1b5814ce7db24af184124ec1bb19de1f9c1a6ba524e78ca49c228cfbf458671a",
+  "validation": {
+    "status": "passed",
+    "independent_human_participants": true,
+    "provenance_basis": "researcher clarification on 2026-12-05",
+    "profiles": 6,
+    "unique_responses_per_profile": 7,
+    "active_responses": 42,
+    "preserved_superseded_responses": 2,
+    "legal_move_and_card_checks": "passed for every response",
+    "survey_packet_sha256": "matched checked-in packet",
+    "provenance_correction_preserves_choices": true
+  },
+  "collection_method": "Seven diagnostic move choices per independent experienced outside Shengji player, entered through the study interface or relayed by the researcher.",
+  "provenance_correction": {
+    "date": "2026-12-05",
+    "basis": "Explicit researcher clarification in this chat",
+    "researcher_statement": "All six are experienced outside Shengji players. S04 and S05 were human-generated choices by two people who usually use the described types of heuristics. Only the seven move choices were collected; use that as the final pilot.",
+    "changes": "Correct participant provenance only; retain every active choice, response timestamp, superseded choice, and administration event. Generated evaluation metadata is archived separately and is not human measurement.",
+    "scope_change": "Final human pilot uses seven diagnostic move choices instead of participant-played short rounds in the updated proposal. The separate 18-item probability form was not administered."
+  }
+}

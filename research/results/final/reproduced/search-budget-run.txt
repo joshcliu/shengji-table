@@ -1,0 +1,4 @@
+27 nontrivial small-hand positions; ties for best count as agreement. Each budget uses 8 seeds per position.
+16 deals/move: agreement 175/216, mean regret 0.072 team points, mean absolute score error 0.686, accepted 58.7% of proposals.
+64 deals/move: agreement 196/216, mean regret 0.019 team points, mean absolute score error 0.340, accepted 59.5% of proposals.
+256 deals/move: agreement 208/216, mean regret 0.004 team points, mean absolute score error 0.165, accepted 59.8% of proposals.

@@ -1,0 +1,951 @@
+{
+  "synthetic": true,
+  "sourceCommit": "0b60016e24f5e15276e68084965873dcc6dd9dee",
+  "method": "Exhaustive finite-horizon recursive choice under uniform legality-only beliefs at every information set.",
+  "information": "Each acting seat uses only its own hand, public history, capacities, trump, and the public deck.",
+  "objective": "Maximize expected own partnership points; ties minimize expected opponent points, then canonical legal move order.",
+  "horizon": "Count the current partial trick, if any. Stop after the requested number of trick completions or deal end.",
+  "limitations": "No strategic action likelihoods or equilibrium guarantee. Synthetic algorithmic reference profiles, not human observations.",
+  "validation": "Hand-computable partner/opponent ace fixtures, point conservation, observation immutability, legal action checks. Packet: direct terminal-trick oracle for P04/P06; exact remaining-point conservation for P03/P05/P07.",
+  "positions": [
+    {
+      "position": "P01",
+      "policies": [
+        {
+          "horizonTricks": 1,
+          "optionIndex": 0,
+          "optionLabel": "A",
+          "physicalCards": [
+            33,
+            50
+          ],
+          "cards": [
+            "5♥",
+            "A♥"
+          ],
+          "tiedOptions": [
+            0,
+            1,
+            2
+          ],
+          "consistentPhysicalDeals": 150,
+          "scores": [
+            {
+              "optionIndex": 0,
+              "cards": [
+                "5♥",
+                "A♥"
+              ],
+              "moveKey": "16,25",
+              "ownPointSum": 1600,
+              "opponentPointSum": 1500,
+              "expectedOwnPoints": 10.666666666666666,
+              "expectedOpponentPoints": 10
+            },
+            {
+              "optionIndex": 1,
+              "cards": [
+                "5♥",
+                "4♦"
+              ],
+              "moveKey": "16,28",
+              "ownPointSum": 1600,
+              "opponentPointSum": 1500,
+              "expectedOwnPoints": 10.666666666666666,
+              "expectedOpponentPoints": 10
+            },
+            {
+              "optionIndex": 2,
+              "cards": [
+                "5♥",
+                "3♣"
+              ],
+              "moveKey": "16,40",
+              "ownPointSum": 1600,
+              "opponentPointSum": 1500,
+              "expectedOwnPoints": 10.666666666666666,
+              "expectedOpponentPoints": 10
+            },
+            {
+              "optionIndex": 3,
+              "cards": [
+                "A♥",
+                "4♦"
+              ],
+              "moveKey": "25,28",
+              "ownPointSum": 1150,
+              "opponentPointSum": 1200,
+              "expectedOwnPoints": 7.666666666666667,
+              "expectedOpponentPoints": 8
+            },
+            {
+              "optionIndex": 4,
+              "cards": [
+                "A♥",
+                "3♣"
+              ],
+              "moveKey": "25,40",
+              "ownPointSum": 1150,
+              "opponentPointSum": 1200,
+              "expectedOwnPoints": 7.666666666666667,
+              "expectedOpponentPoints": 8
+            },
+            {
+              "optionIndex": 5,
+              "cards": [
+                "4♦",
+                "3♣"
+              ],
+              "moveKey": "28,40",
+              "ownPointSum": 1150,
+              "opponentPointSum": 1200,
+              "expectedOwnPoints": 7.666666666666667,
+              "expectedOpponentPoints": 8
+            }
+          ],
+          "elapsedMs": 57.50666699999999
+        },
+        {
+          "horizonTricks": 2,
+          "optionIndex": 0,
+          "optionLabel": "A",
+          "physicalCards": [
+            33,
+            50
+          ],
+          "cards": [
+            "5♥",
+            "A♥"
+          ],
+          "tiedOptions": [
+            0
+          ],
+          "consistentPhysicalDeals": 150,
+          "scores": [
+            {
+              "optionIndex": 0,
+              "cards": [
+                "5♥",
+                "A♥"
+              ],
+              "moveKey": "16,25",
+              "ownPointSum": 3455,
+              "opponentPointSum": 2100,
+              "expectedOwnPoints": 23.033333333333335,
+              "expectedOpponentPoints": 14
+            },
+            {
+              "optionIndex": 1,
+              "cards": [
+                "5♥",
+                "4♦"
+              ],
+              "moveKey": "16,28",
+              "ownPointSum": 3035,
+              "opponentPointSum": 2505,
+              "expectedOwnPoints": 20.233333333333334,
+              "expectedOpponentPoints": 16.7
+            },
+            {
+              "optionIndex": 2,
+              "cards": [
+                "5♥",
+                "3♣"
+              ],
+              "moveKey": "16,40",
+              "ownPointSum": 2585,
+              "opponentPointSum": 3025,
+              "expectedOwnPoints": 17.233333333333334,
+              "expectedOpponentPoints": 20.166666666666668
+            },
+            {
+              "optionIndex": 3,
+              "cards": [
+                "A♥",
+                "4♦"
+              ],
+              "moveKey": "25,28",
+              "ownPointSum": 2375,
+              "opponentPointSum": 2660,
+              "expectedOwnPoints": 15.833333333333334,
+              "expectedOpponentPoints": 17.733333333333334
+            },
+            {
+              "optionIndex": 4,
+              "cards": [
+                "A♥",
+                "3♣"
+              ],
+              "moveKey": "25,40",
+              "ownPointSum": 2285,
+              "opponentPointSum": 3125,
+              "expectedOwnPoints": 15.233333333333333,
+              "expectedOpponentPoints": 20.833333333333332
+            },
+            {
+              "optionIndex": 5,
+              "cards": [
+                "4♦",
+                "3♣"
+              ],
+              "moveKey": "28,40",
+              "ownPointSum": 2305,
+              "opponentPointSum": 2910,
+              "expectedOwnPoints": 15.366666666666667,
+              "expectedOpponentPoints": 19.4
+            }
+          ],
+          "elapsedMs": 1460.111625
+        }
+      ],
+      "searchStats": {
+        "informationSets": 18879,
+        "physicalDeals": 85410,
+        "simulatedStates": 165666,
+        "forcedDecisions": 10141
+      }
+    },
+    {
+      "position": "P02",
+      "policies": [
+        {
+          "horizonTricks": 1,
+          "optionIndex": 0,
+          "optionLabel": "A",
+          "physicalCards": [
+            2,
+            51
+          ],
+          "cards": [
+            "3♠",
+            "A♥"
+          ],
+          "tiedOptions": [
+            0,
+            1,
+            2
+          ],
+          "consistentPhysicalDeals": 420,
+          "scores": [
+            {
+              "optionIndex": 0,
+              "cards": [
+                "3♠",
+                "A♥"
+              ],
+              "moveKey": "1,25",
+              "ownPointSum": 10650,
+              "opponentPointSum": 0,
+              "expectedOwnPoints": 25.357142857142858,
+              "expectedOpponentPoints": 0
+            },
+            {
+              "optionIndex": 1,
+              "cards": [
+                "3♠",
+                "A♦"
+              ],
+              "moveKey": "1,38",
+              "ownPointSum": 10650,
+              "opponentPointSum": 0,
+              "expectedOwnPoints": 25.357142857142858,
+              "expectedOpponentPoints": 0
+            },
+            {
+              "optionIndex": 2,
+              "cards": [
+                "3♠",
+                "3♣"
+              ],
+              "moveKey": "1,40",
+              "ownPointSum": 10650,
+              "opponentPointSum": 0,
+              "expectedOwnPoints": 25.357142857142858,
+              "expectedOpponentPoints": 0
+            }
+          ],
+          "elapsedMs": 127.82595800000013
+        },
+        {
+          "horizonTricks": 2,
+          "optionIndex": 1,
+          "optionLabel": "B",
+          "physicalCards": [
+            2,
+            77
+          ],
+          "cards": [
+            "3♠",
+            "A♦"
+          ],
+          "tiedOptions": [
+            1
+          ],
+          "consistentPhysicalDeals": 420,
+          "scores": [
+            {
+              "optionIndex": 0,
+              "cards": [
+                "3♠",
+                "A♥"
+              ],
+              "moveKey": "1,25",
+              "ownPointSum": 12865,
+              "opponentPointSum": 3300,
+              "expectedOwnPoints": 30.63095238095238,
+              "expectedOpponentPoints": 7.857142857142857
+            },
+            {
+              "optionIndex": 1,
+              "cards": [
+                "3♠",
+                "A♦"
+              ],
+              "moveKey": "1,38",
+              "ownPointSum": 14925,
+              "opponentPointSum": 920,
+              "expectedOwnPoints": 35.535714285714285,
+              "expectedOpponentPoints": 2.1904761904761907
+            },
+            {
+              "optionIndex": 2,
+              "cards": [
+                "3♠",
+                "3♣"
+              ],
+              "moveKey": "1,40",
+              "ownPointSum": 14825,
+              "opponentPointSum": 920,
+              "expectedOwnPoints": 35.29761904761905,
+              "expectedOpponentPoints": 2.1904761904761907
+            }
+          ],
+          "elapsedMs": 4212.272042
+        }
+      ],
+      "searchStats": {
+        "informationSets": 21383,
+        "physicalDeals": 232066,
+        "simulatedStates": 470043,
+        "forcedDecisions": 40188
+      }
+    },
+    {
+      "position": "P03",
+      "policies": [
+        {
+          "horizonTricks": 1,
+          "optionIndex": 1,
+          "optionLabel": "B",
+          "physicalCards": [
+            48
+          ],
+          "cards": [
+            "K♥"
+          ],
+          "tiedOptions": [
+            1
+          ],
+          "consistentPhysicalDeals": 6,
+          "scores": [
+            {
+              "optionIndex": 0,
+              "cards": [
+                "5♥"
+              ],
+              "moveKey": "16",
+              "ownPointSum": 5,
+              "opponentPointSum": 25,
+              "expectedOwnPoints": 0.8333333333333334,
+              "expectedOpponentPoints": 4.166666666666667
+            },
+            {
+              "optionIndex": 1,
+              "cards": [
+                "K♥"
+              ],
+              "moveKey": "24",
+              "ownPointSum": 10,
+              "opponentPointSum": 50,
+              "expectedOwnPoints": 1.6666666666666667,
+              "expectedOpponentPoints": 8.333333333333334
+            }
+          ],
+          "elapsedMs": 0.506333999999697
+        },
+        {
+          "horizonTricks": 2,
+          "optionIndex": 1,
+          "optionLabel": "B",
+          "physicalCards": [
+            48
+          ],
+          "cards": [
+            "K♥"
+          ],
+          "tiedOptions": [
+            1
+          ],
+          "consistentPhysicalDeals": 6,
+          "scores": [
+            {
+              "optionIndex": 0,
+              "cards": [
+                "5♥"
+              ],
+              "moveKey": "16",
+              "ownPointSum": 5,
+              "opponentPointSum": 145,
+              "expectedOwnPoints": 0.8333333333333334,
+              "expectedOpponentPoints": 24.166666666666668
+            },
+            {
+              "optionIndex": 1,
+              "cards": [
+                "K♥"
+              ],
+              "moveKey": "24",
+              "ownPointSum": 10,
+              "opponentPointSum": 140,
+              "expectedOwnPoints": 1.6666666666666667,
+              "expectedOpponentPoints": 23.333333333333332
+            }
+          ],
+          "elapsedMs": 0.5616669999999431
+        }
+      ],
+      "searchStats": {
+        "informationSets": 10,
+        "physicalDeals": 20,
+        "simulatedStates": 108,
+        "forcedDecisions": 76
+      }
+    },
+    {
+      "position": "P04",
+      "policies": [
+        {
+          "horizonTricks": 1,
+          "optionIndex": 3,
+          "optionLabel": "D",
+          "physicalCards": [
+            50,
+            77
+          ],
+          "cards": [
+            "A♥",
+            "A♦"
+          ],
+          "tiedOptions": [
+            3,
+            4,
+            5
+          ],
+          "consistentPhysicalDeals": 30,
+          "scores": [
+            {
+              "optionIndex": 0,
+              "cards": [
+                "K♥",
+                "A♥"
+              ],
+              "moveKey": "24,25",
+              "ownPointSum": 0,
+              "opponentPointSum": 900,
+              "expectedOwnPoints": 0,
+              "expectedOpponentPoints": 30
+            },
+            {
+              "optionIndex": 1,
+              "cards": [
+                "K♥",
+                "A♦"
+              ],
+              "moveKey": "24,38",
+              "ownPointSum": 0,
+              "opponentPointSum": 900,
+              "expectedOwnPoints": 0,
+              "expectedOpponentPoints": 30
+            },
+            {
+              "optionIndex": 2,
+              "cards": [
+                "K♥",
+                "3♣"
+              ],
+              "moveKey": "24,40",
+              "ownPointSum": 0,
+              "opponentPointSum": 900,
+              "expectedOwnPoints": 0,
+              "expectedOpponentPoints": 30
+            },
+            {
+              "optionIndex": 3,
+              "cards": [
+                "A♥",
+                "A♦"
+              ],
+              "moveKey": "25,38",
+              "ownPointSum": 0,
+              "opponentPointSum": 600,
+              "expectedOwnPoints": 0,
+              "expectedOpponentPoints": 20
+            },
+            {
+              "optionIndex": 4,
+              "cards": [
+                "A♥",
+                "3♣"
+              ],
+              "moveKey": "25,40",
+              "ownPointSum": 0,
+              "opponentPointSum": 600,
+              "expectedOwnPoints": 0,
+              "expectedOpponentPoints": 20
+            },
+            {
+              "optionIndex": 5,
+              "cards": [
+                "A♦",
+                "3♣"
+              ],
+              "moveKey": "38,40",
+              "ownPointSum": 0,
+              "opponentPointSum": 600,
+              "expectedOwnPoints": 0,
+              "expectedOpponentPoints": 20
+            }
+          ],
+          "elapsedMs": 0.467040999999881
+        },
+        {
+          "horizonTricks": 2,
+          "optionIndex": 5,
+          "optionLabel": "F",
+          "physicalCards": [
+            77,
+            81
+          ],
+          "cards": [
+            "A♦",
+            "3♣"
+          ],
+          "tiedOptions": [
+            5
+          ],
+          "consistentPhysicalDeals": 30,
+          "scores": [
+            {
+              "optionIndex": 0,
+              "cards": [
+                "K♥",
+                "A♥"
+              ],
+              "moveKey": "24,25",
+              "ownPointSum": 135,
+              "opponentPointSum": 1095,
+              "expectedOwnPoints": 4.5,
+              "expectedOpponentPoints": 36.5
+            },
+            {
+              "optionIndex": 1,
+              "cards": [
+                "K♥",
+                "A♦"
+              ],
+              "moveKey": "24,38",
+              "ownPointSum": 120,
+              "opponentPointSum": 1080,
+              "expectedOwnPoints": 4,
+              "expectedOpponentPoints": 36
+            },
+            {
+              "optionIndex": 2,
+              "cards": [
+                "K♥",
+                "3♣"
+              ],
+              "moveKey": "24,40",
+              "ownPointSum": 120,
+              "opponentPointSum": 1080,
+              "expectedOwnPoints": 4,
+              "expectedOpponentPoints": 36
+            },
+            {
+              "optionIndex": 3,
+              "cards": [
+                "A♥",
+                "A♦"
+              ],
+              "moveKey": "25,38",
+              "ownPointSum": 240,
+              "opponentPointSum": 840,
+              "expectedOwnPoints": 8,
+              "expectedOpponentPoints": 28
+            },
+            {
+              "optionIndex": 4,
+              "cards": [
+                "A♥",
+                "3♣"
+              ],
+              "moveKey": "25,40",
+              "ownPointSum": 240,
+              "opponentPointSum": 840,
+              "expectedOwnPoints": 8,
+              "expectedOpponentPoints": 28
+            },
+            {
+              "optionIndex": 5,
+              "cards": [
+                "A♦",
+                "3♣"
+              ],
+              "moveKey": "38,40",
+              "ownPointSum": 240,
+              "opponentPointSum": 780,
+              "expectedOwnPoints": 8,
+              "expectedOpponentPoints": 26
+            }
+          ],
+          "elapsedMs": 202.67249999999967
+        }
+      ],
+      "searchStats": {
+        "informationSets": 1915,
+        "physicalDeals": 13370,
+        "simulatedStates": 23336,
+        "forcedDecisions": 1701
+      }
+    },
+    {
+      "position": "P05",
+      "policies": [
+        {
+          "horizonTricks": 1,
+          "optionIndex": 0,
+          "optionLabel": "A",
+          "physicalCards": [
+            16
+          ],
+          "cards": [
+            "10♠"
+          ],
+          "tiedOptions": [
+            0
+          ],
+          "consistentPhysicalDeals": 30,
+          "scores": [
+            {
+              "optionIndex": 0,
+              "cards": [
+                "10♠"
+              ],
+              "moveKey": "8",
+              "ownPointSum": 290,
+              "opponentPointSum": 445,
+              "expectedOwnPoints": 9.666666666666666,
+              "expectedOpponentPoints": 14.833333333333334
+            },
+            {
+              "optionIndex": 1,
+              "cards": [
+                "3♣"
+              ],
+              "moveKey": "40",
+              "ownPointSum": 70,
+              "opponentPointSum": 140,
+              "expectedOwnPoints": 2.3333333333333335,
+              "expectedOpponentPoints": 4.666666666666667
+            }
+          ],
+          "elapsedMs": 7.62395799999922
+        },
+        {
+          "horizonTricks": 2,
+          "optionIndex": 1,
+          "optionLabel": "B",
+          "physicalCards": [
+            80
+          ],
+          "cards": [
+            "3♣"
+          ],
+          "tiedOptions": [
+            1
+          ],
+          "consistentPhysicalDeals": 30,
+          "scores": [
+            {
+              "optionIndex": 0,
+              "cards": [
+                "10♠"
+              ],
+              "moveKey": "8",
+              "ownPointSum": 380,
+              "opponentPointSum": 520,
+              "expectedOwnPoints": 12.666666666666666,
+              "expectedOpponentPoints": 17.333333333333332
+            },
+            {
+              "optionIndex": 1,
+              "cards": [
+                "3♣"
+              ],
+              "moveKey": "40",
+              "ownPointSum": 520,
+              "opponentPointSum": 380,
+              "expectedOwnPoints": 17.333333333333332,
+              "expectedOpponentPoints": 12.666666666666666
+            }
+          ],
+          "elapsedMs": 14.985499999999774
+        }
+      ],
+      "searchStats": {
+        "informationSets": 162,
+        "physicalDeals": 778,
+        "simulatedStates": 3078,
+        "forcedDecisions": 1452
+      }
+    },
+    {
+      "position": "P06",
+      "policies": [
+        {
+          "horizonTricks": 1,
+          "optionIndex": 3,
+          "optionLabel": "D",
+          "physicalCards": [
+            77,
+            81
+          ],
+          "cards": [
+            "A♦",
+            "3♣"
+          ],
+          "tiedOptions": [
+            3
+          ],
+          "consistentPhysicalDeals": 30,
+          "scores": [
+            {
+              "optionIndex": 0,
+              "cards": [
+                "5♥",
+                "5♥"
+              ],
+              "moveKey": "16,16",
+              "ownPointSum": 0,
+              "opponentPointSum": 750,
+              "expectedOwnPoints": 0,
+              "expectedOpponentPoints": 25
+            },
+            {
+              "optionIndex": 1,
+              "cards": [
+                "5♥",
+                "A♦"
+              ],
+              "moveKey": "16,38",
+              "ownPointSum": 0,
+              "opponentPointSum": 600,
+              "expectedOwnPoints": 0,
+              "expectedOpponentPoints": 20
+            },
+            {
+              "optionIndex": 2,
+              "cards": [
+                "5♥",
+                "3♣"
+              ],
+              "moveKey": "16,40",
+              "ownPointSum": 0,
+              "opponentPointSum": 600,
+              "expectedOwnPoints": 0,
+              "expectedOpponentPoints": 20
+            },
+            {
+              "optionIndex": 3,
+              "cards": [
+                "A♦",
+                "3♣"
+              ],
+              "moveKey": "38,40",
+              "ownPointSum": 0,
+              "opponentPointSum": 450,
+              "expectedOwnPoints": 0,
+              "expectedOpponentPoints": 15
+            }
+          ],
+          "elapsedMs": 0.3732499999996435
+        },
+        {
+          "horizonTricks": 2,
+          "optionIndex": 1,
+          "optionLabel": "B",
+          "physicalCards": [
+            32,
+            77
+          ],
+          "cards": [
+            "5♥",
+            "A♦"
+          ],
+          "tiedOptions": [
+            1
+          ],
+          "consistentPhysicalDeals": 30,
+          "scores": [
+            {
+              "optionIndex": 0,
+              "cards": [
+                "5♥",
+                "5♥"
+              ],
+              "moveKey": "16,16",
+              "ownPointSum": 240,
+              "opponentPointSum": 930,
+              "expectedOwnPoints": 8,
+              "expectedOpponentPoints": 31
+            },
+            {
+              "optionIndex": 1,
+              "cards": [
+                "5♥",
+                "A♦"
+              ],
+              "moveKey": "16,38",
+              "ownPointSum": 285,
+              "opponentPointSum": 805,
+              "expectedOwnPoints": 9.5,
+              "expectedOpponentPoints": 26.833333333333332
+            },
+            {
+              "optionIndex": 2,
+              "cards": [
+                "5♥",
+                "3♣"
+              ],
+              "moveKey": "16,40",
+              "ownPointSum": 165,
+              "opponentPointSum": 945,
+              "expectedOwnPoints": 5.5,
+              "expectedOpponentPoints": 31.5
+            },
+            {
+              "optionIndex": 3,
+              "cards": [
+                "A♦",
+                "3♣"
+              ],
+              "moveKey": "38,40",
+              "ownPointSum": 165,
+              "opponentPointSum": 855,
+              "expectedOwnPoints": 5.5,
+              "expectedOpponentPoints": 28.5
+            }
+          ],
+          "elapsedMs": 196.93575000000055
+        }
+      ],
+      "searchStats": {
+        "informationSets": 2337,
+        "physicalDeals": 14010,
+        "simulatedStates": 26041,
+        "forcedDecisions": 1335
+      }
+    },
+    {
+      "position": "P07",
+      "policies": [
+        {
+          "horizonTricks": 1,
+          "optionIndex": 1,
+          "optionLabel": "B",
+          "physicalCards": [
+            50
+          ],
+          "cards": [
+            "A♥"
+          ],
+          "tiedOptions": [
+            1
+          ],
+          "consistentPhysicalDeals": 4,
+          "scores": [
+            {
+              "optionIndex": 0,
+              "cards": [
+                "5♥"
+              ],
+              "moveKey": "16",
+              "ownPointSum": 0,
+              "opponentPointSum": 50,
+              "expectedOwnPoints": 0,
+              "expectedOpponentPoints": 12.5
+            },
+            {
+              "optionIndex": 1,
+              "cards": [
+                "A♥"
+              ],
+              "moveKey": "25",
+              "ownPointSum": 20,
+              "opponentPointSum": 0,
+              "expectedOwnPoints": 5,
+              "expectedOpponentPoints": 0
+            }
+          ],
+          "elapsedMs": 0.22341700000015408
+        },
+        {
+          "horizonTricks": 2,
+          "optionIndex": 1,
+          "optionLabel": "B",
+          "physicalCards": [
+            50
+          ],
+          "cards": [
+            "A♥"
+          ],
+          "tiedOptions": [
+            1
+          ],
+          "consistentPhysicalDeals": 4,
+          "scores": [
+            {
+              "optionIndex": 0,
+              "cards": [
+                "5♥"
+              ],
+              "moveKey": "16",
+              "ownPointSum": 30,
+              "opponentPointSum": 50,
+              "expectedOwnPoints": 7.5,
+              "expectedOpponentPoints": 12.5
+            },
+            {
+              "optionIndex": 1,
+              "cards": [
+                "A♥"
+              ],
+              "moveKey": "25",
+              "ownPointSum": 35,
+              "opponentPointSum": 45,
+              "expectedOwnPoints": 8.75,
+              "expectedOpponentPoints": 11.25
+            }
+          ],
+          "elapsedMs": 0.4376249999995707
+        }
+      ],
+      "searchStats": {
+        "informationSets": 6,
+        "physicalDeals": 16,
+        "simulatedStates": 100,
+        "forcedDecisions": 57
+      }
+    }
+  ]
+}

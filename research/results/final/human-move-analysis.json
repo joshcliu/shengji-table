@@ -1,0 +1,2640 @@
+{
+  "provenance": {
+    "synthetic": false,
+    "independentHumanParticipants": 6,
+    "humanChoices": 42,
+    "algorithmicParticipants": 0,
+    "sourceCommit": "0b60016e24f5e15276e68084965873dcc6dd9dee",
+    "surveyPacketSha256": "1b5814ce7db24af184124ec1bb19de1f9c1a6ba524e78ca49c228cfbf458671a",
+    "participantFile": "research/data/participants-2026-12-05.json",
+    "participantFileSha256": "e423eb65eb6d33342b60897c72c9ea4c3c2bb6d41ab0ffa8ece673cee5209788",
+    "correction": {
+      "date": "2026-12-05",
+      "basis": "Explicit researcher clarification in this chat",
+      "researcher_statement": "All six are experienced outside Shengji players. S04 and S05 were human-generated choices by two people who usually use the described types of heuristics. Only the seven move choices were collected; use that as the final pilot.",
+      "changes": "Correct participant provenance only; retain every active choice, response timestamp, superseded choice, and administration event. Generated evaluation metadata is archived separately and is not human measurement.",
+      "scope_change": "Final human pilot uses seven diagnostic move choices instead of participant-played short rounds in the updated proposal. The separate 18-item probability form was not administered."
+    },
+    "inference": "Exploratory consistency of six participants on seven fixed diagnostic move items. Participant bootstrap intervals condition on this item set; 42 choices are not 42 independent participants."
+  },
+  "methods": {
+    "ties": "Every tied best move counts as agreement; regret is the model-optimal expected final partnership points minus the chosen move value.",
+    "continuation": "The three belief models use the same deterministic heuristic continuation to the deal end.",
+    "likelihood": "Fixed softmax exp(beta * expected points); beta is not fitted. Sensitivity grid is descriptive.",
+    "betas": [
+      0,
+      0.25,
+      0.5,
+      1,
+      2,
+      4
+    ],
+    "horizonReferences": "Separate information-constrained recursive one-/two-trick algorithm references. Human S04/S05 reported similar usual heuristics; this does not establish that humans execute those algorithms.",
+    "uncertainty": "10,000 whole-participant percentile bootstrap replicates, seed 9661205, fixed seven items. Six participants give coarse uncertainty. Paired sign-flip p-values are exploratory and unadjusted.",
+    "cognitiveScope": "Move choices conflate beliefs with planning and utility. No direct human probability estimates were collected. Agreement cannot identify a cognitive algorithm.",
+    "selection": "P01/P02 are from a stratified 24-deal batch; P03-P07 were screened for model disagreement. All items are diagnostic, not a representative random sample."
+  },
+  "mainBatch": {
+    "deals": 24,
+    "turns": 296,
+    "choices": 154,
+    "pairSupportReductions": 12,
+    "pairChangesMoveValues": 9,
+    "pairDisjointBestMoves": 0,
+    "frequencySuitDisjointBestMoves": 1,
+    "selection": "Half the deals were selected for a broken-pair opening; this is not a natural-play prevalence estimate."
+  },
+  "items": [
+    {
+      "position": "P01",
+      "sourceId": "D08-T03",
+      "condition": "suit",
+      "selection": "24-deal stratified batch",
+      "observer": 2,
+      "trump": {
+        "suit": "C",
+        "rank": 2
+      },
+      "options": [
+        {
+          "index": 0,
+          "letter": "A",
+          "cards": [
+            "5♥",
+            "A♥"
+          ]
+        },
+        {
+          "index": 1,
+          "letter": "B",
+          "cards": [
+            "5♥",
+            "4♦"
+          ]
+        },
+        {
+          "index": 2,
+          "letter": "C",
+          "cards": [
+            "5♥",
+            "3♣"
+          ]
+        },
+        {
+          "index": 3,
+          "letter": "D",
+          "cards": [
+            "A♥",
+            "4♦"
+          ]
+        },
+        {
+          "index": 4,
+          "letter": "E",
+          "cards": [
+            "A♥",
+            "3♣"
+          ]
+        },
+        {
+          "index": 5,
+          "letter": "F",
+          "cards": [
+            "4♦",
+            "3♣"
+          ]
+        }
+      ],
+      "models": {
+        "frequency": {
+          "deals": 420,
+          "values": [
+            31.321428571428573,
+            32.833333333333336,
+            24.88095238095238,
+            27.047619047619047,
+            19.94047619047619,
+            21.702380952380953
+          ],
+          "best": [
+            1
+          ]
+        },
+        "suit": {
+          "deals": 150,
+          "values": [
+            27.2,
+            26.966666666666665,
+            22.5,
+            22.933333333333334,
+            17.533333333333335,
+            20.566666666666666
+          ],
+          "best": [
+            0
+          ]
+        },
+        "suit-pair": {
+          "deals": 150,
+          "values": [
+            27.2,
+            26.966666666666665,
+            22.5,
+            22.933333333333334,
+            17.533333333333335,
+            20.566666666666666
+          ],
+          "best": [
+            0
+          ]
+        }
+      }
+    },
+    {
+      "position": "P02",
+      "sourceId": "D17-T03",
+      "condition": "owner weighting",
+      "selection": "24-deal stratified batch",
+      "observer": 2,
+      "trump": {
+        "suit": "S",
+        "rank": 2
+      },
+      "options": [
+        {
+          "index": 0,
+          "letter": "A",
+          "cards": [
+            "3♠",
+            "A♥"
+          ]
+        },
+        {
+          "index": 1,
+          "letter": "B",
+          "cards": [
+            "3♠",
+            "A♦"
+          ]
+        },
+        {
+          "index": 2,
+          "letter": "C",
+          "cards": [
+            "3♠",
+            "3♣"
+          ]
+        }
+      ],
+      "models": {
+        "frequency": {
+          "deals": 420,
+          "values": [
+            37.964285714285715,
+            41.54761904761905,
+            41.30952380952381
+          ],
+          "best": [
+            1
+          ]
+        },
+        "suit": {
+          "deals": 420,
+          "values": [
+            37.964285714285715,
+            41.54761904761905,
+            41.30952380952381
+          ],
+          "best": [
+            1
+          ]
+        },
+        "suit-pair": {
+          "deals": 420,
+          "values": [
+            37.964285714285715,
+            41.54761904761905,
+            41.30952380952381
+          ],
+          "best": [
+            1
+          ]
+        }
+      },
+      "equalOwner": {
+        "card": "A♥",
+        "dealsBySeat": [
+          105,
+          105,
+          0,
+          210
+        ],
+        "values": [
+          38.11904761904762,
+          41.12698412698413,
+          41.19047619047619
+        ],
+        "best": [
+          2
+        ]
+      }
+    },
+    {
+      "position": "P03",
+      "sourceId": "R-S-T06",
+      "condition": "pair",
+      "selection": "separately screened diagnostic example",
+      "observer": 1,
+      "trump": {
+        "suit": "S",
+        "rank": 2
+      },
+      "options": [
+        {
+          "index": 0,
+          "letter": "A",
+          "cards": [
+            "5♥"
+          ]
+        },
+        {
+          "index": 1,
+          "letter": "B",
+          "cards": [
+            "K♥"
+          ]
+        }
+      ],
+      "models": {
+        "frequency": {
+          "deals": 30,
+          "values": [
+            9.5,
+            9
+          ],
+          "best": [
+            0
+          ]
+        },
+        "suit": {
+          "deals": 18,
+          "values": [
+            15.833333333333334,
+            15
+          ],
+          "best": [
+            0
+          ]
+        },
+        "suit-pair": {
+          "deals": 6,
+          "values": [
+            0.8333333333333334,
+            1.6666666666666667
+          ],
+          "best": [
+            1
+          ]
+        }
+      }
+    },
+    {
+      "position": "P04",
+      "sourceId": "R-H-T04",
+      "condition": "pair",
+      "selection": "separately screened diagnostic example",
+      "observer": 3,
+      "trump": {
+        "suit": "H",
+        "rank": 2
+      },
+      "options": [
+        {
+          "index": 0,
+          "letter": "A",
+          "cards": [
+            "K♥",
+            "A♥"
+          ]
+        },
+        {
+          "index": 1,
+          "letter": "B",
+          "cards": [
+            "K♥",
+            "A♦"
+          ]
+        },
+        {
+          "index": 2,
+          "letter": "C",
+          "cards": [
+            "K♥",
+            "3♣"
+          ]
+        },
+        {
+          "index": 3,
+          "letter": "D",
+          "cards": [
+            "A♥",
+            "A♦"
+          ]
+        },
+        {
+          "index": 4,
+          "letter": "E",
+          "cards": [
+            "A♥",
+            "3♣"
+          ]
+        },
+        {
+          "index": 5,
+          "letter": "F",
+          "cards": [
+            "A♦",
+            "3♣"
+          ]
+        }
+      ],
+      "models": {
+        "frequency": {
+          "deals": 90,
+          "values": [
+            4.388888888888889,
+            9.277777777777779,
+            9.833333333333334,
+            16.5,
+            13,
+            15.61111111111111
+          ],
+          "best": [
+            3
+          ]
+        },
+        "suit": {
+          "deals": 60,
+          "values": [
+            3.75,
+            8.833333333333334,
+            9.166666666666666,
+            15.666666666666666,
+            12.916666666666666,
+            16
+          ],
+          "best": [
+            5
+          ]
+        },
+        "suit-pair": {
+          "deals": 30,
+          "values": [
+            6.666666666666667,
+            11.5,
+            11.5,
+            20.666666666666668,
+            19.333333333333332,
+            19.5
+          ],
+          "best": [
+            3
+          ]
+        }
+      }
+    },
+    {
+      "position": "P05",
+      "sourceId": "R-D-T05",
+      "condition": "pair",
+      "selection": "separately screened diagnostic example",
+      "observer": 3,
+      "trump": {
+        "suit": "D",
+        "rank": 2
+      },
+      "options": [
+        {
+          "index": 0,
+          "letter": "A",
+          "cards": [
+            "10♠"
+          ]
+        },
+        {
+          "index": 1,
+          "letter": "B",
+          "cards": [
+            "3♣"
+          ]
+        }
+      ],
+      "models": {
+        "frequency": {
+          "deals": 90,
+          "values": [
+            27.555555555555557,
+            26.666666666666668
+          ],
+          "best": [
+            0
+          ]
+        },
+        "suit": {
+          "deals": 60,
+          "values": [
+            27.833333333333332,
+            25.333333333333332
+          ],
+          "best": [
+            0
+          ]
+        },
+        "suit-pair": {
+          "deals": 30,
+          "values": [
+            28,
+            29.666666666666668
+          ],
+          "best": [
+            1
+          ]
+        }
+      }
+    },
+    {
+      "position": "P06",
+      "sourceId": "R-C-T04",
+      "condition": "pair",
+      "selection": "separately screened diagnostic example",
+      "observer": 3,
+      "trump": {
+        "suit": "C",
+        "rank": 2
+      },
+      "options": [
+        {
+          "index": 0,
+          "letter": "A",
+          "cards": [
+            "5♥",
+            "5♥"
+          ]
+        },
+        {
+          "index": 1,
+          "letter": "B",
+          "cards": [
+            "5♥",
+            "A♦"
+          ]
+        },
+        {
+          "index": 2,
+          "letter": "C",
+          "cards": [
+            "5♥",
+            "3♣"
+          ]
+        },
+        {
+          "index": 3,
+          "letter": "D",
+          "cards": [
+            "A♦",
+            "3♣"
+          ]
+        }
+      ],
+      "models": {
+        "frequency": {
+          "deals": 90,
+          "values": [
+            15.222222222222221,
+            13.777777777777779,
+            8.5,
+            9.222222222222221
+          ],
+          "best": [
+            0
+          ]
+        },
+        "suit": {
+          "deals": 60,
+          "values": [
+            16.5,
+            15.833333333333334,
+            9.5,
+            10.5
+          ],
+          "best": [
+            0
+          ]
+        },
+        "suit-pair": {
+          "deals": 30,
+          "values": [
+            16,
+            17.5,
+            9,
+            10
+          ],
+          "best": [
+            1
+          ]
+        }
+      }
+    },
+    {
+      "position": "P07",
+      "sourceId": "R-owner-T11",
+      "condition": "owner weighting",
+      "selection": "separately screened diagnostic example",
+      "observer": 0,
+      "trump": {
+        "suit": "H",
+        "rank": 2
+      },
+      "options": [
+        {
+          "index": 0,
+          "letter": "A",
+          "cards": [
+            "5♥"
+          ]
+        },
+        {
+          "index": 1,
+          "letter": "B",
+          "cards": [
+            "A♥"
+          ]
+        }
+      ],
+      "models": {
+        "frequency": {
+          "deals": 12,
+          "values": [
+            16.666666666666668,
+            18.75
+          ],
+          "best": [
+            1
+          ]
+        },
+        "suit": {
+          "deals": 4,
+          "values": [
+            17.5,
+            18.75
+          ],
+          "best": [
+            1
+          ]
+        },
+        "suit-pair": {
+          "deals": 4,
+          "values": [
+            17.5,
+            18.75
+          ],
+          "best": [
+            1
+          ]
+        }
+      },
+      "equalOwner": {
+        "card": "A♦",
+        "dealsBySeat": [
+          0,
+          0,
+          1,
+          3
+        ],
+        "values": [
+          18.333333333333332,
+          17.5
+        ],
+        "best": [
+          0
+        ]
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "profile": "S01",
+      "source": "independent_human_reviewer",
+      "choices": [
+        {
+          "position": "P01",
+          "index": 0,
+          "letter": "A"
+        },
+        {
+          "position": "P02",
+          "index": 1,
+          "letter": "B"
+        },
+        {
+          "position": "P03",
+          "index": 0,
+          "letter": "A"
+        },
+        {
+          "position": "P04",
+          "index": 5,
+          "letter": "F"
+        },
+        {
+          "position": "P05",
+          "index": 1,
+          "letter": "B"
+        },
+        {
+          "position": "P06",
+          "index": 1,
+          "letter": "B"
+        },
+        {
+          "position": "P07",
+          "index": 1,
+          "letter": "B"
+        }
+      ],
+      "vector": "ABAFBBB",
+      "models": {
+        "frequency": {
+          "decisions": 7,
+          "matches": 3,
+          "matchRate": 0.42857142857142855,
+          "meanRegretPoints": 0.6763038548752834,
+          "logLikelihood": -7.050288212714525,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        },
+        "suit": {
+          "decisions": 7,
+          "matches": 5,
+          "matchRate": 0.7142857142857143,
+          "meanRegretPoints": 0.4523809523809523,
+          "logLikelihood": -6.036110196945758,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        },
+        "suit-pair": {
+          "decisions": 7,
+          "matches": 5,
+          "matchRate": 0.7142857142857143,
+          "meanRegretPoints": 0.2857142857142859,
+          "logLikelihood": -4.635681572652834,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        }
+      },
+      "sensitivity": [
+        {
+          "beta": 0,
+          "logLikelihood": {
+            "frequency": -8.147867129923947,
+            "suit": -8.147867129923947,
+            "suit-pair": -8.147867129923947
+          }
+        },
+        {
+          "beta": 0.25,
+          "logLikelihood": {
+            "frequency": -6.2028308927312565,
+            "suit": -6.10429509874587,
+            "suit-pair": -5.725556665800092
+          }
+        },
+        {
+          "beta": 0.5,
+          "logLikelihood": {
+            "frequency": -5.980802324166237,
+            "suit": -5.593652610284336,
+            "suit-pair": -4.9311690259973435
+          }
+        },
+        {
+          "beta": 1,
+          "logLikelihood": {
+            "frequency": -7.050288212714525,
+            "suit": -6.036110196945758,
+            "suit-pair": -4.635681572652834
+          }
+        },
+        {
+          "beta": 2,
+          "logLikelihood": {
+            "frequency": -10.695243597188592,
+            "suit": -8.212245385833764,
+            "suit-pair": -5.460081672926911
+          }
+        },
+        {
+          "beta": 4,
+          "logLikelihood": {
+            "frequency": -19.451752218907558,
+            "suit": -13.667547530640322,
+            "suit-pair": -8.717572384860976
+          }
+        }
+      ],
+      "horizons": [
+        {
+          "horizonTricks": 1,
+          "decisions": 7,
+          "matches": 5,
+          "matchRate": 0.7142857142857143,
+          "meanRegretPoints": 1.1666666666666665,
+          "logLikelihood": -13.958785768960158,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 5,
+          "exactPolicyMatches": 2
+        },
+        {
+          "horizonTricks": 2,
+          "decisions": 7,
+          "matches": 6,
+          "matchRate": 0.8571428571428571,
+          "meanRegretPoints": 0.11904761904761905,
+          "logLikelihood": -3.455787019769609,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.75,
+          "exactPolicyMatches": 6
+        }
+      ]
+    },
+    {
+      "profile": "S02",
+      "source": "independent_human_reviewer",
+      "choices": [
+        {
+          "position": "P01",
+          "index": 1,
+          "letter": "B"
+        },
+        {
+          "position": "P02",
+          "index": 2,
+          "letter": "C"
+        },
+        {
+          "position": "P03",
+          "index": 0,
+          "letter": "A"
+        },
+        {
+          "position": "P04",
+          "index": 5,
+          "letter": "F"
+        },
+        {
+          "position": "P05",
+          "index": 1,
+          "letter": "B"
+        },
+        {
+          "position": "P06",
+          "index": 3,
+          "letter": "D"
+        },
+        {
+          "position": "P07",
+          "index": 1,
+          "letter": "B"
+        }
+      ],
+      "vector": "BCAFBDB",
+      "models": {
+        "frequency": {
+          "decisions": 7,
+          "matches": 3,
+          "matchRate": 0.42857142857142855,
+          "meanRegretPoints": 1.1451247165532885,
+          "logLikelihood": -10.332034244460562,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        },
+        "suit": {
+          "decisions": 7,
+          "matches": 3,
+          "matchRate": 0.42857142857142855,
+          "meanRegretPoints": 1.281632653061225,
+          "logLikelihood": -11.840872101707667,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        },
+        "suit-pair": {
+          "decisions": 7,
+          "matches": 2,
+          "matchRate": 0.2857142857142857,
+          "meanRegretPoints": 1.4244897959183682,
+          "logLikelihood": -12.60711014408141,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        }
+      },
+      "sensitivity": [
+        {
+          "beta": 0,
+          "logLikelihood": {
+            "frequency": -8.147867129923947,
+            "suit": -8.147867129923947,
+            "suit-pair": -8.147867129923947
+          }
+        },
+        {
+          "beta": 0.25,
+          "logLikelihood": {
+            "frequency": -7.023267400667766,
+            "suit": -7.5554855749363465,
+            "suit-pair": -7.718413808657236
+          }
+        },
+        {
+          "beta": 0.5,
+          "logLikelihood": {
+            "frequency": -7.621675340039254,
+            "suit": -8.496033562665291,
+            "suit-pair": -8.916883311711631
+          }
+        },
+        {
+          "beta": 1,
+          "logLikelihood": {
+            "frequency": -10.332034244460562,
+            "suit": -11.840872101707667,
+            "suit-pair": -12.60711014408141
+          }
+        },
+        {
+          "beta": 2,
+          "logLikelihood": {
+            "frequency": -17.258735660680657,
+            "suit": -19.821769195357582,
+            "suit-pair": -21.40293881578406
+          }
+        },
+        {
+          "beta": 4,
+          "logLikelihood": {
+            "frequency": -32.5787363458917,
+            "suit": -36.886595149687956,
+            "suit-pair": -40.60328667057527
+          }
+        }
+      ],
+      "horizons": [
+        {
+          "horizonTricks": 1,
+          "decisions": 7,
+          "matches": 5,
+          "matchRate": 0.7142857142857143,
+          "meanRegretPoints": 1.1666666666666665,
+          "logLikelihood": -13.958785768960158,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 5,
+          "exactPolicyMatches": 2
+        },
+        {
+          "horizonTricks": 2,
+          "decisions": 7,
+          "matches": 3,
+          "matchRate": 0.42857142857142855,
+          "meanRegretPoints": 1.1244897959183668,
+          "logLikelihood": -10.493882257864843,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.75,
+          "exactPolicyMatches": 3
+        }
+      ]
+    },
+    {
+      "profile": "S03",
+      "source": "independent_human_reviewer",
+      "choices": [
+        {
+          "position": "P01",
+          "index": 1,
+          "letter": "B"
+        },
+        {
+          "position": "P02",
+          "index": 2,
+          "letter": "C"
+        },
+        {
+          "position": "P03",
+          "index": 0,
+          "letter": "A"
+        },
+        {
+          "position": "P04",
+          "index": 5,
+          "letter": "F"
+        },
+        {
+          "position": "P05",
+          "index": 1,
+          "letter": "B"
+        },
+        {
+          "position": "P06",
+          "index": 1,
+          "letter": "B"
+        },
+        {
+          "position": "P07",
+          "index": 1,
+          "letter": "B"
+        }
+      ],
+      "vector": "BCAFBBB",
+      "models": {
+        "frequency": {
+          "decisions": 7,
+          "matches": 3,
+          "matchRate": 0.42857142857142855,
+          "meanRegretPoints": 0.4943310657596375,
+          "logLikelihood": -5.776478688905004,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        },
+        "suit": {
+          "decisions": 7,
+          "matches": 3,
+          "matchRate": 0.42857142857142855,
+          "meanRegretPoints": 0.519727891156463,
+          "logLikelihood": -6.507538768374333,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        },
+        "suit-pair": {
+          "decisions": 7,
+          "matches": 3,
+          "matchRate": 0.42857142857142855,
+          "meanRegretPoints": 0.35306122448979665,
+          "logLikelihood": -5.1071101440814095,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        }
+      },
+      "sensitivity": [
+        {
+          "beta": 0,
+          "logLikelihood": {
+            "frequency": -8.147867129923947,
+            "suit": -8.147867129923947,
+            "suit-pair": -8.147867129923947
+          }
+        },
+        {
+          "beta": 0.25,
+          "logLikelihood": {
+            "frequency": -5.884378511778877,
+            "suit": -6.2221522416030135,
+            "suit-pair": -5.843413808657236
+          }
+        },
+        {
+          "beta": 0.5,
+          "logLikelihood": {
+            "frequency": -5.343897562261476,
+            "suit": -5.829366895998623,
+            "suit-pair": -5.166883311711631
+          }
+        },
+        {
+          "beta": 1,
+          "logLikelihood": {
+            "frequency": -5.776478688905004,
+            "suit": -6.507538768374333,
+            "suit-pair": -5.1071101440814095
+          }
+        },
+        {
+          "beta": 2,
+          "logLikelihood": {
+            "frequency": -8.147624549569546,
+            "suit": -9.155102528690914,
+            "suit-pair": -6.4029388157840605
+          }
+        },
+        {
+          "beta": 4,
+          "logLikelihood": {
+            "frequency": -14.35651412366947,
+            "suit": -15.553261816354622,
+            "suit-pair": -10.603286670575276
+          }
+        }
+      ],
+      "horizons": [
+        {
+          "horizonTricks": 1,
+          "decisions": 7,
+          "matches": 5,
+          "matchRate": 0.7142857142857143,
+          "meanRegretPoints": 1.1666666666666665,
+          "logLikelihood": -13.958785768960158,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 5,
+          "exactPolicyMatches": 1
+        },
+        {
+          "horizonTricks": 2,
+          "decisions": 7,
+          "matches": 4,
+          "matchRate": 0.5714285714285714,
+          "meanRegretPoints": 0.5530612244897954,
+          "logLikelihood": -6.493882257864843,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.75,
+          "exactPolicyMatches": 4
+        }
+      ]
+    },
+    {
+      "profile": "S04",
+      "source": "independent_human_reviewer",
+      "choices": [
+        {
+          "position": "P01",
+          "index": 0,
+          "letter": "A"
+        },
+        {
+          "position": "P02",
+          "index": 1,
+          "letter": "B"
+        },
+        {
+          "position": "P03",
+          "index": 1,
+          "letter": "B"
+        },
+        {
+          "position": "P04",
+          "index": 5,
+          "letter": "F"
+        },
+        {
+          "position": "P05",
+          "index": 1,
+          "letter": "B"
+        },
+        {
+          "position": "P06",
+          "index": 1,
+          "letter": "B"
+        },
+        {
+          "position": "P07",
+          "index": 1,
+          "letter": "B"
+        }
+      ],
+      "vector": "ABBFBBB",
+      "models": {
+        "frequency": {
+          "decisions": 7,
+          "matches": 2,
+          "matchRate": 0.2857142857142857,
+          "meanRegretPoints": 0.7477324263038548,
+          "logLikelihood": -7.550288212714525,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        },
+        "suit": {
+          "decisions": 7,
+          "matches": 4,
+          "matchRate": 0.5714285714285714,
+          "meanRegretPoints": 0.5714285714285714,
+          "logLikelihood": -6.869443530279092,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        },
+        "suit-pair": {
+          "decisions": 7,
+          "matches": 6,
+          "matchRate": 0.8571428571428571,
+          "meanRegretPoints": 0.16666666666666682,
+          "logLikelihood": -3.8023482393195014,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        }
+      },
+      "sensitivity": [
+        {
+          "beta": 0,
+          "logLikelihood": {
+            "frequency": -8.147867129923947,
+            "suit": -8.147867129923947,
+            "suit-pair": -8.147867129923947
+          }
+        },
+        {
+          "beta": 0.25,
+          "logLikelihood": {
+            "frequency": -6.3278308927312565,
+            "suit": -6.312628432079204,
+            "suit-pair": -5.517223332466759
+          }
+        },
+        {
+          "beta": 0.5,
+          "logLikelihood": {
+            "frequency": -6.230802324166237,
+            "suit": -6.0103192769510025,
+            "suit-pair": -4.514502359330677
+          }
+        },
+        {
+          "beta": 1,
+          "logLikelihood": {
+            "frequency": -7.550288212714525,
+            "suit": -6.869443530279092,
+            "suit-pair": -3.8023482393195014
+          }
+        },
+        {
+          "beta": 2,
+          "logLikelihood": {
+            "frequency": -11.69524359718859,
+            "suit": -9.878912052500432,
+            "suit-pair": -3.7934150062602443
+          }
+        },
+        {
+          "beta": 4,
+          "logLikelihood": {
+            "frequency": -21.451752218907558,
+            "suit": -17.000880863973656,
+            "suit-pair": -5.384239051527641
+          }
+        }
+      ],
+      "horizons": [
+        {
+          "horizonTricks": 1,
+          "decisions": 7,
+          "matches": 6,
+          "matchRate": 0.8571428571428571,
+          "meanRegretPoints": 1.0476190476190474,
+          "logLikelihood": -13.125452435626825,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 5,
+          "exactPolicyMatches": 3
+        },
+        {
+          "horizonTricks": 2,
+          "decisions": 7,
+          "matches": 7,
+          "matchRate": 1,
+          "meanRegretPoints": 0,
+          "logLikelihood": -2.622453686436276,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.75,
+          "exactPolicyMatches": 7
+        }
+      ]
+    },
+    {
+      "profile": "S05",
+      "source": "independent_human_reviewer",
+      "choices": [
+        {
+          "position": "P01",
+          "index": 0,
+          "letter": "A"
+        },
+        {
+          "position": "P02",
+          "index": 0,
+          "letter": "A"
+        },
+        {
+          "position": "P03",
+          "index": 1,
+          "letter": "B"
+        },
+        {
+          "position": "P04",
+          "index": 3,
+          "letter": "D"
+        },
+        {
+          "position": "P05",
+          "index": 0,
+          "letter": "A"
+        },
+        {
+          "position": "P06",
+          "index": 3,
+          "letter": "D"
+        },
+        {
+          "position": "P07",
+          "index": 1,
+          "letter": "B"
+        }
+      ],
+      "vector": "AABDADB",
+      "models": {
+        "frequency": {
+          "decisions": 7,
+          "matches": 3,
+          "matchRate": 0.42857142857142855,
+          "meanRegretPoints": 1.656462585034014,
+          "logLikelihood": -13.91139932382564,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        },
+        "suit": {
+          "decisions": 7,
+          "matches": 3,
+          "matchRate": 0.42857142857142855,
+          "meanRegretPoints": 1.5357142857142863,
+          "logLikelihood": -13.619443530279096,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        },
+        "suit-pair": {
+          "decisions": 7,
+          "matches": 4,
+          "matchRate": 0.5714285714285714,
+          "meanRegretPoints": 1.8214285714285718,
+          "logLikelihood": -15.385681572652839,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        }
+      },
+      "sensitivity": [
+        {
+          "beta": 0,
+          "logLikelihood": {
+            "frequency": -8.147867129923947,
+            "suit": -8.147867129923947,
+            "suit-pair": -8.147867129923947
+          }
+        },
+        {
+          "beta": 0.25,
+          "logLikelihood": {
+            "frequency": -7.918108670509035,
+            "suit": -8.000128432079205,
+            "suit-pair": -8.413056665800093
+          }
+        },
+        {
+          "beta": 0.5,
+          "logLikelihood": {
+            "frequency": -9.411357879721793,
+            "suit": -9.385319276951003,
+            "suit-pair": -10.306169025997344
+          }
+        },
+        {
+          "beta": 1,
+          "logLikelihood": {
+            "frequency": -13.91139932382564,
+            "suit": -13.619443530279096,
+            "suit-pair": -15.385681572652839
+          }
+        },
+        {
+          "beta": 2,
+          "logLikelihood": {
+            "frequency": -24.417465819410815,
+            "suit": -23.37891205250044,
+            "suit-pair": -26.960081672926915
+          }
+        },
+        {
+          "beta": 4,
+          "logLikelihood": {
+            "frequency": -46.896196663352015,
+            "suit": -44.00088086397367,
+            "suit-pair": -51.71757238486098
+          }
+        }
+      ],
+      "horizons": [
+        {
+          "horizonTricks": 1,
+          "decisions": 7,
+          "matches": 7,
+          "matchRate": 1,
+          "meanRegretPoints": 0,
+          "logLikelihood": -5.792119102293492,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 5,
+          "exactPolicyMatches": 7
+        },
+        {
+          "horizonTricks": 2,
+          "decisions": 7,
+          "matches": 4,
+          "matchRate": 0.5714285714285714,
+          "meanRegretPoints": 1.9387755102040816,
+          "logLikelihood": -16.19388225786485,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.75,
+          "exactPolicyMatches": 3
+        }
+      ]
+    },
+    {
+      "profile": "S06",
+      "source": "independent_human_reviewer",
+      "choices": [
+        {
+          "position": "P01",
+          "index": 1,
+          "letter": "B"
+        },
+        {
+          "position": "P02",
+          "index": 1,
+          "letter": "B"
+        },
+        {
+          "position": "P03",
+          "index": 0,
+          "letter": "A"
+        },
+        {
+          "position": "P04",
+          "index": 5,
+          "letter": "F"
+        },
+        {
+          "position": "P05",
+          "index": 1,
+          "letter": "B"
+        },
+        {
+          "position": "P06",
+          "index": 3,
+          "letter": "D"
+        },
+        {
+          "position": "P07",
+          "index": 1,
+          "letter": "B"
+        }
+      ],
+      "vector": "BBAFBDB",
+      "models": {
+        "frequency": {
+          "decisions": 7,
+          "matches": 4,
+          "matchRate": 0.5714285714285714,
+          "meanRegretPoints": 1.1111111111111112,
+          "logLikelihood": -10.093939006365321,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        },
+        "suit": {
+          "decisions": 7,
+          "matches": 4,
+          "matchRate": 0.5714285714285714,
+          "meanRegretPoints": 1.2476190476190478,
+          "logLikelihood": -11.602776863612426,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        },
+        "suit-pair": {
+          "decisions": 7,
+          "matches": 3,
+          "matchRate": 0.42857142857142855,
+          "meanRegretPoints": 1.3904761904761909,
+          "logLikelihood": -12.36901490598617,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.416666666666667
+        }
+      },
+      "sensitivity": [
+        {
+          "beta": 0,
+          "logLikelihood": {
+            "frequency": -8.147867129923947,
+            "suit": -8.147867129923947,
+            "suit-pair": -8.147867129923947
+          }
+        },
+        {
+          "beta": 0.25,
+          "logLikelihood": {
+            "frequency": -6.963743591143956,
+            "suit": -7.495961765412536,
+            "suit-pair": -7.658889999133426
+          }
+        },
+        {
+          "beta": 0.5,
+          "logLikelihood": {
+            "frequency": -7.502627720991634,
+            "suit": -8.37698594361767,
+            "suit-pair": -8.79783569266401
+          }
+        },
+        {
+          "beta": 1,
+          "logLikelihood": {
+            "frequency": -10.093939006365321,
+            "suit": -11.602776863612426,
+            "suit-pair": -12.36901490598617
+          }
+        },
+        {
+          "beta": 2,
+          "logLikelihood": {
+            "frequency": -16.782545184490175,
+            "suit": -19.3455787191671,
+            "suit-pair": -20.92674833959358
+          }
+        },
+        {
+          "beta": 4,
+          "logLikelihood": {
+            "frequency": -31.626355393510735,
+            "suit": -35.93421419730699,
+            "suit-pair": -39.65090571819431
+          }
+        }
+      ],
+      "horizons": [
+        {
+          "horizonTricks": 1,
+          "decisions": 7,
+          "matches": 5,
+          "matchRate": 0.7142857142857143,
+          "meanRegretPoints": 1.1666666666666665,
+          "logLikelihood": -13.958785768960158,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 5,
+          "exactPolicyMatches": 2
+        },
+        {
+          "horizonTricks": 2,
+          "decisions": 7,
+          "matches": 4,
+          "matchRate": 0.5714285714285714,
+          "meanRegretPoints": 1.0904761904761906,
+          "logLikelihood": -10.25578701976961,
+          "beta": 1,
+          "randomChoiceExpectedMatches": 2.75,
+          "exactPolicyMatches": 4
+        }
+      ]
+    }
+  ],
+  "contrasts": [
+    {
+      "position": "P01",
+      "condition": "suit",
+      "left": "frequency",
+      "right": "suit-pair",
+      "leftBest": [
+        1
+      ],
+      "rightBest": [
+        0
+      ],
+      "disjointPredictions": true,
+      "participants": [
+        {
+          "profile": "S01",
+          "choice": 0,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S02",
+          "choice": 1,
+          "supportsLeft": true,
+          "supportsRight": false
+        },
+        {
+          "profile": "S03",
+          "choice": 1,
+          "supportsLeft": true,
+          "supportsRight": false
+        },
+        {
+          "profile": "S04",
+          "choice": 0,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S05",
+          "choice": 0,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S06",
+          "choice": 1,
+          "supportsLeft": true,
+          "supportsRight": false
+        }
+      ]
+    },
+    {
+      "position": "P02",
+      "condition": "owner weighting",
+      "left": "equal owner",
+      "right": "suit-pair",
+      "leftBest": [
+        2
+      ],
+      "rightBest": [
+        1
+      ],
+      "disjointPredictions": true,
+      "participants": [
+        {
+          "profile": "S01",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S02",
+          "choice": 2,
+          "supportsLeft": true,
+          "supportsRight": false
+        },
+        {
+          "profile": "S03",
+          "choice": 2,
+          "supportsLeft": true,
+          "supportsRight": false
+        },
+        {
+          "profile": "S04",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S05",
+          "choice": 0,
+          "supportsLeft": false,
+          "supportsRight": false
+        },
+        {
+          "profile": "S06",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        }
+      ]
+    },
+    {
+      "position": "P03",
+      "condition": "pair",
+      "left": "suit",
+      "right": "suit-pair",
+      "leftBest": [
+        0
+      ],
+      "rightBest": [
+        1
+      ],
+      "disjointPredictions": true,
+      "participants": [
+        {
+          "profile": "S01",
+          "choice": 0,
+          "supportsLeft": true,
+          "supportsRight": false
+        },
+        {
+          "profile": "S02",
+          "choice": 0,
+          "supportsLeft": true,
+          "supportsRight": false
+        },
+        {
+          "profile": "S03",
+          "choice": 0,
+          "supportsLeft": true,
+          "supportsRight": false
+        },
+        {
+          "profile": "S04",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S05",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S06",
+          "choice": 0,
+          "supportsLeft": true,
+          "supportsRight": false
+        }
+      ]
+    },
+    {
+      "position": "P04",
+      "condition": "pair",
+      "left": "suit",
+      "right": "suit-pair",
+      "leftBest": [
+        5
+      ],
+      "rightBest": [
+        3
+      ],
+      "disjointPredictions": true,
+      "participants": [
+        {
+          "profile": "S01",
+          "choice": 5,
+          "supportsLeft": true,
+          "supportsRight": false
+        },
+        {
+          "profile": "S02",
+          "choice": 5,
+          "supportsLeft": true,
+          "supportsRight": false
+        },
+        {
+          "profile": "S03",
+          "choice": 5,
+          "supportsLeft": true,
+          "supportsRight": false
+        },
+        {
+          "profile": "S04",
+          "choice": 5,
+          "supportsLeft": true,
+          "supportsRight": false
+        },
+        {
+          "profile": "S05",
+          "choice": 3,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S06",
+          "choice": 5,
+          "supportsLeft": true,
+          "supportsRight": false
+        }
+      ]
+    },
+    {
+      "position": "P05",
+      "condition": "pair",
+      "left": "suit",
+      "right": "suit-pair",
+      "leftBest": [
+        0
+      ],
+      "rightBest": [
+        1
+      ],
+      "disjointPredictions": true,
+      "participants": [
+        {
+          "profile": "S01",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S02",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S03",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S04",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S05",
+          "choice": 0,
+          "supportsLeft": true,
+          "supportsRight": false
+        },
+        {
+          "profile": "S06",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        }
+      ]
+    },
+    {
+      "position": "P06",
+      "condition": "pair",
+      "left": "suit",
+      "right": "suit-pair",
+      "leftBest": [
+        0
+      ],
+      "rightBest": [
+        1
+      ],
+      "disjointPredictions": true,
+      "participants": [
+        {
+          "profile": "S01",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S02",
+          "choice": 3,
+          "supportsLeft": false,
+          "supportsRight": false
+        },
+        {
+          "profile": "S03",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S04",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S05",
+          "choice": 3,
+          "supportsLeft": false,
+          "supportsRight": false
+        },
+        {
+          "profile": "S06",
+          "choice": 3,
+          "supportsLeft": false,
+          "supportsRight": false
+        }
+      ]
+    },
+    {
+      "position": "P07",
+      "condition": "owner weighting",
+      "left": "equal owner",
+      "right": "suit-pair",
+      "leftBest": [
+        0
+      ],
+      "rightBest": [
+        1
+      ],
+      "disjointPredictions": true,
+      "participants": [
+        {
+          "profile": "S01",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S02",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S03",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S04",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S05",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        },
+        {
+          "profile": "S06",
+          "choice": 1,
+          "supportsLeft": false,
+          "supportsRight": true
+        }
+      ]
+    }
+  ],
+  "conditionSummaries": [
+    {
+      "condition": "suit",
+      "items": [
+        "P01"
+      ],
+      "models": {
+        "frequency": {
+          "participants": 6,
+          "decisions": 6,
+          "matches": 3,
+          "matchRate": 0.5,
+          "meanRegretPoints": 0.7559523809523814,
+          "logLikelihoodBeta1": -5.748114795320121
+        },
+        "suit": {
+          "participants": 6,
+          "decisions": 6,
+          "matches": 3,
+          "matchRate": 0.5,
+          "meanRegretPoints": 0.11666666666666714,
+          "logLikelihoodBeta1": -4.28111415180931
+        },
+        "suit-pair": {
+          "participants": 6,
+          "decisions": 6,
+          "matches": 3,
+          "matchRate": 0.5,
+          "meanRegretPoints": 0.11666666666666714,
+          "logLikelihoodBeta1": -4.28111415180931
+        }
+      }
+    },
+    {
+      "condition": "pair",
+      "items": [
+        "P03",
+        "P04",
+        "P05",
+        "P06"
+      ],
+      "models": {
+        "frequency": {
+          "participants": 6,
+          "decisions": 24,
+          "matches": 6,
+          "matchRate": 0.25,
+          "meanRegretPoints": 1.3425925925925926,
+          "logLikelihoodBeta1": -40.62315874197725
+        },
+        "suit": {
+          "participants": 6,
+          "decisions": 24,
+          "matches": 10,
+          "matchRate": 0.4166666666666667,
+          "meanRegretPoints": 1.4375,
+          "logLikelihoodBeta1": -43.044450368988436
+        },
+        "suit-pair": {
+          "participants": 6,
+          "decisions": 24,
+          "matches": 11,
+          "matchRate": 0.4583333333333333,
+          "meanRegretPoints": 1.3888888888888893,
+          "logLikelihoodBeta1": -40.47521195656423
+        }
+      }
+    },
+    {
+      "condition": "owner weighting",
+      "items": [
+        "P02",
+        "P07"
+      ],
+      "models": {
+        "equal-owner": {
+          "participants": 6,
+          "decisions": 12,
+          "matches": 2,
+          "matchRate": 0.16666666666666666,
+          "meanRegretPoints": 0.6884920634920627,
+          "logLikelihoodBeta1": -14.540432775798823
+        },
+        "suit-pair": {
+          "participants": 6,
+          "decisions": 12,
+          "matches": 9,
+          "matchRate": 0.75,
+          "meanRegretPoints": 0.3382936507936514,
+          "logLikelihoodBeta1": -9.150620470400629
+        }
+      }
+    }
+  ],
+  "pairedComparisons": [
+    {
+      "left": "frequency",
+      "right": "suit",
+      "metric": "matchRate",
+      "direction": "right minus left",
+      "units": 6,
+      "mean": 0.09523809523809523,
+      "bootstrap95": [
+        0,
+        0.1904761904761905
+      ],
+      "unitValues": [
+        0.28571428571428575,
+        0,
+        0,
+        0.2857142857142857,
+        0,
+        0
+      ],
+      "bootstrapReplicates": 10000,
+      "seed": 9661205,
+      "twoSidedP": 0.5,
+      "permutations": 64,
+      "assumption": "Exploratory paired sign-symmetry reference; model labels were not randomized. Unadjusted for multiple comparisons."
+    },
+    {
+      "left": "frequency",
+      "right": "suit",
+      "metric": "meanRegretPoints",
+      "direction": "right minus left",
+      "units": 6,
+      "mean": -0.03709372637944061,
+      "bootstrap95": [
+        -0.14930083144368858,
+        0.07511337868480739
+      ],
+      "unitValues": [
+        -0.22392290249433117,
+        0.13650793650793647,
+        0.02539682539682553,
+        -0.17630385487528344,
+        -0.12074829931972775,
+        0.1365079365079367
+      ],
+      "bootstrapReplicates": 10000,
+      "seed": 9661205,
+      "twoSidedP": 0.59375,
+      "permutations": 64,
+      "assumption": "Exploratory paired sign-symmetry reference; model labels were not randomized. Unadjusted for multiple comparisons."
+    },
+    {
+      "left": "frequency",
+      "right": "suit",
+      "metric": "logLikelihood",
+      "direction": "right minus left",
+      "units": 6,
+      "mean": -0.29362621703546593,
+      "bootstrap95": [
+        -1.079075952485201,
+        0.49182351841426913
+      ],
+      "unitValues": [
+        1.014178015768767,
+        -1.508837857247105,
+        -0.7310600794693292,
+        0.6808446824354331,
+        0.2919557935465438,
+        -1.508837857247105
+      ],
+      "bootstrapReplicates": 10000,
+      "seed": 9661205,
+      "twoSidedP": 0.53125,
+      "permutations": 64,
+      "assumption": "Exploratory paired sign-symmetry reference; model labels were not randomized. Unadjusted for multiple comparisons."
+    },
+    {
+      "left": "suit",
+      "right": "suit-pair",
+      "metric": "matchRate",
+      "direction": "right minus left",
+      "units": 6,
+      "mean": 0.023809523809523808,
+      "bootstrap95": [
+        -0.09523809523809523,
+        0.14285714285714285
+      ],
+      "unitValues": [
+        0,
+        -0.14285714285714285,
+        0,
+        0.2857142857142857,
+        0.14285714285714285,
+        -0.14285714285714285
+      ],
+      "bootstrapReplicates": 10000,
+      "seed": 9661205,
+      "twoSidedP": 1,
+      "permutations": 64,
+      "assumption": "Exploratory paired sign-symmetry reference; model labels were not randomized. Unadjusted for multiple comparisons."
+    },
+    {
+      "left": "suit",
+      "right": "suit-pair",
+      "metric": "meanRegretPoints",
+      "direction": "right minus left",
+      "units": 6,
+      "mean": -0.027777777777777568,
+      "bootstrap95": [
+        -0.21031746031746015,
+        0.16269841269841276
+      ],
+      "unitValues": [
+        -0.16666666666666635,
+        0.14285714285714324,
+        -0.16666666666666635,
+        -0.40476190476190455,
+        0.2857142857142856,
+        0.14285714285714302
+      ],
+      "bootstrapReplicates": 10000,
+      "seed": 9661205,
+      "twoSidedP": 0.8125,
+      "permutations": 64,
+      "assumption": "Exploratory paired sign-symmetry reference; model labels were not randomized. Unadjusted for multiple comparisons."
+    },
+    {
+      "left": "suit",
+      "right": "suit-pair",
+      "metric": "logLikelihood",
+      "direction": "right minus left",
+      "units": 6,
+      "mean": 0.4282064020707015,
+      "bootstrap95": [
+        -0.905126931262632,
+        1.7059841798484794
+      ],
+      "unitValues": [
+        1.4004286242929238,
+        -0.7662380423737432,
+        1.4004286242929238,
+        3.0670952909595908,
+        -1.7662380423737432,
+        -0.7662380423737432
+      ],
+      "bootstrapReplicates": 10000,
+      "seed": 9661205,
+      "twoSidedP": 0.625,
+      "permutations": 64,
+      "assumption": "Exploratory paired sign-symmetry reference; model labels were not randomized. Unadjusted for multiple comparisons."
+    },
+    {
+      "left": "frequency",
+      "right": "suit-pair",
+      "metric": "matchRate",
+      "direction": "right minus left",
+      "units": 6,
+      "mean": 0.11904761904761907,
+      "bootstrap95": [
+        -0.07142857142857142,
+        0.3333333333333333
+      ],
+      "unitValues": [
+        0.28571428571428575,
+        -0.14285714285714285,
+        0,
+        0.5714285714285714,
+        0.14285714285714285,
+        -0.14285714285714285
+      ],
+      "bootstrapReplicates": 10000,
+      "seed": 9661205,
+      "twoSidedP": 0.5,
+      "permutations": 64,
+      "assumption": "Exploratory paired sign-symmetry reference; model labels were not randomized. Unadjusted for multiple comparisons."
+    },
+    {
+      "left": "frequency",
+      "right": "suit-pair",
+      "metric": "meanRegretPoints",
+      "direction": "right minus left",
+      "units": 6,
+      "mean": -0.06487150415721817,
+      "bootstrap95": [
+        -0.33922902494331036,
+        0.19019274376417264
+      ],
+      "unitValues": [
+        -0.3905895691609975,
+        0.2793650793650797,
+        -0.14126984126984082,
+        -0.581065759637188,
+        0.16496598639455784,
+        0.2793650793650797
+      ],
+      "bootstrapReplicates": 10000,
+      "seed": 9661205,
+      "twoSidedP": 0.71875,
+      "permutations": 64,
+      "assumption": "Exploratory paired sign-symmetry reference; model labels were not randomized. Unadjusted for multiple comparisons."
+    },
+    {
+      "left": "frequency",
+      "right": "suit-pair",
+      "metric": "logLikelihood",
+      "direction": "right minus left",
+      "units": 6,
+      "mean": 0.13458018503523558,
+      "bootstrap95": [
+        -1.6508695504144997,
+        2.008786534241585
+      ],
+      "unitValues": [
+        2.414606640061691,
+        -2.275075899620848,
+        0.6693685448235946,
+        3.747939973395024,
+        -1.4742822488271994,
+        -2.275075899620848
+      ],
+      "bootstrapReplicates": 10000,
+      "seed": 9661205,
+      "twoSidedP": 0.90625,
+      "permutations": 64,
+      "assumption": "Exploratory paired sign-symmetry reference; model labels were not randomized. Unadjusted for multiple comparisons."
+    }
+  ],
+  "groups": {
+    "independentHumanReviewers": {
+      "frequency": {
+        "profiles": 6,
+        "decisions": 42,
+        "matches": 18,
+        "matchRate": 0.42857142857142855,
+        "meanRegretPoints": 0.9718442932728648,
+        "logLikelihoodBeta1": -54.71442768898558,
+        "randomChoiceExpectedMatches": 14.500000000000004
+      },
+      "suit": {
+        "profiles": 6,
+        "decisions": 42,
+        "matches": 22,
+        "matchRate": 0.5238095238095238,
+        "meanRegretPoints": 0.9347505668934243,
+        "logLikelihoodBeta1": -56.47618499119837,
+        "randomChoiceExpectedMatches": 14.500000000000004
+      },
+      "suit-pair": {
+        "profiles": 6,
+        "decisions": 42,
+        "matches": 23,
+        "matchRate": 0.5476190476190477,
+        "meanRegretPoints": 0.9069727891156467,
+        "logLikelihoodBeta1": -53.90694657877416,
+        "randomChoiceExpectedMatches": 14.500000000000004
+      }
+    }
+  },
+  "participantUncertainty": {
+    "frequency": {
+      "matchRate": {
+        "units": 6,
+        "mean": 0.42857142857142855,
+        "bootstrap95": [
+          0.35714285714285715,
+          0.49999999999999994
+        ],
+        "unitValues": [
+          0.42857142857142855,
+          0.42857142857142855,
+          0.42857142857142855,
+          0.2857142857142857,
+          0.42857142857142855,
+          0.5714285714285714
+        ],
+        "bootstrapReplicates": 10000,
+        "seed": 9661205
+      },
+      "meanRegretPoints": {
+        "units": 6,
+        "mean": 0.9718442932728649,
+        "bootstrap95": [
+          0.6872637944066518,
+          1.3042328042328046
+        ],
+        "unitValues": [
+          0.6763038548752834,
+          1.1451247165532885,
+          0.4943310657596375,
+          0.7477324263038548,
+          1.656462585034014,
+          1.1111111111111112
+        ],
+        "bootstrapReplicates": 10000,
+        "seed": 9661205
+      },
+      "logLikelihood": {
+        "units": 6,
+        "mean": -9.119071281497597,
+        "bootstrap95": [
+          -11.445790858217174,
+          -7.1270077894341055
+        ],
+        "unitValues": [
+          -7.050288212714525,
+          -10.332034244460562,
+          -5.776478688905004,
+          -7.550288212714525,
+          -13.91139932382564,
+          -10.093939006365321
+        ],
+        "bootstrapReplicates": 10000,
+        "seed": 9661205
+      }
+    },
+    "suit": {
+      "matchRate": {
+        "units": 6,
+        "mean": 0.5238095238095237,
+        "bootstrap95": [
+          0.45238095238095233,
+          0.6190476190476191
+        ],
+        "unitValues": [
+          0.7142857142857143,
+          0.42857142857142855,
+          0.42857142857142855,
+          0.5714285714285714,
+          0.42857142857142855,
+          0.5714285714285714
+        ],
+        "bootstrapReplicates": 10000,
+        "seed": 9661205
+      },
+      "meanRegretPoints": {
+        "units": 6,
+        "mean": 0.9347505668934243,
+        "bootstrap95": [
+          0.621655328798186,
+          1.2760204081632658
+        ],
+        "unitValues": [
+          0.4523809523809523,
+          1.281632653061225,
+          0.519727891156463,
+          0.5714285714285714,
+          1.5357142857142863,
+          1.2476190476190478
+        ],
+        "bootstrapReplicates": 10000,
+        "seed": 9661205
+      },
+      "logLikelihood": {
+        "units": 6,
+        "mean": -9.412697498533062,
+        "bootstrap95": [
+          -11.801586387421954,
+          -7.221030831866394
+        ],
+        "unitValues": [
+          -6.036110196945758,
+          -11.840872101707667,
+          -6.507538768374333,
+          -6.869443530279092,
+          -13.619443530279096,
+          -11.602776863612426
+        ],
+        "bootstrapReplicates": 10000,
+        "seed": 9661205
+      }
+    },
+    "suit-pair": {
+      "matchRate": {
+        "units": 6,
+        "mean": 0.5476190476190476,
+        "bootstrap95": [
+          0.4047619047619047,
+          0.7142857142857143
+        ],
+        "unitValues": [
+          0.7142857142857143,
+          0.2857142857142857,
+          0.42857142857142855,
+          0.8571428571428571,
+          0.5714285714285714,
+          0.42857142857142855
+        ],
+        "bootstrapReplicates": 10000,
+        "seed": 9661205
+      },
+      "meanRegretPoints": {
+        "units": 6,
+        "mean": 0.9069727891156467,
+        "bootstrap95": [
+          0.4301587301587304,
+          1.42749433106576
+        ],
+        "unitValues": [
+          0.2857142857142859,
+          1.4244897959183682,
+          0.35306122448979665,
+          0.16666666666666682,
+          1.8214285714285718,
+          1.3904761904761909
+        ],
+        "bootstrapReplicates": 10000,
+        "seed": 9661205
+      },
+      "logLikelihood": {
+        "units": 6,
+        "mean": -8.98449109646236,
+        "bootstrap95": [
+          -12.628141890113156,
+          -5.6467926837639455
+        ],
+        "unitValues": [
+          -4.635681572652834,
+          -12.60711014408141,
+          -5.1071101440814095,
+          -3.8023482393195014,
+          -15.385681572652839,
+          -12.36901490598617
+        ],
+        "bootstrapReplicates": 10000,
+        "seed": 9661205
+      }
+    }
+  },
+  "likelihoodSensitivity": [
+    {
+      "beta": 0,
+      "logLikelihood": {
+        "frequency": -48.88720277954368,
+        "suit": -48.88720277954368,
+        "suit-pair": -48.88720277954368
+      }
+    },
+    {
+      "beta": 0.25,
+      "logLikelihood": {
+        "frequency": -40.32015995956215,
+        "suit": -41.69065154485617,
+        "suit-pair": -40.876554280514846
+      }
+    },
+    {
+      "beta": 0.5,
+      "logLikelihood": {
+        "frequency": -42.09116315134663,
+        "suit": -43.691677566467924,
+        "suit-pair": -42.633442727412636
+      }
+    },
+    {
+      "beta": 1,
+      "logLikelihood": {
+        "frequency": -54.71442768898558,
+        "suit": -56.47618499119837,
+        "suit-pair": -53.90694657877416
+      }
+    },
+    {
+      "beta": 2,
+      "logLikelihood": {
+        "frequency": -88.99685840852837,
+        "suit": -89.79251993405023,
+        "suit-pair": -84.94620432327577
+      }
+    },
+    {
+      "beta": 4,
+      "logLikelihood": {
+        "frequency": -166.36130696423902,
+        "suit": -163.04338042193723,
+        "suit-pair": -156.67686288059446
+      }
+    }
+  ],
+  "leaveOneParticipantOut": [
+    {
+      "excluded": "S01",
+      "models": {
+        "frequency": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 15,
+          "matchRate": 0.42857142857142855,
+          "meanRegretPoints": 1.0309523809523813,
+          "logLikelihoodBeta1": -47.66413947627106,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        },
+        "suit": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 17,
+          "matchRate": 0.4857142857142857,
+          "meanRegretPoints": 1.0312244897959186,
+          "logLikelihoodBeta1": -50.44007479425262,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        },
+        "suit-pair": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 18,
+          "matchRate": 0.5142857142857142,
+          "meanRegretPoints": 1.0312244897959189,
+          "logLikelihoodBeta1": -49.27126500612133,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        }
+      }
+    },
+    {
+      "excluded": "S02",
+      "models": {
+        "frequency": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 15,
+          "matchRate": 0.42857142857142855,
+          "meanRegretPoints": 0.9371882086167801,
+          "logLikelihoodBeta1": -44.38239344452502,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        },
+        "suit": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 19,
+          "matchRate": 0.5428571428571428,
+          "meanRegretPoints": 0.8653741496598641,
+          "logLikelihoodBeta1": -44.635312889490706,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        },
+        "suit-pair": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 21,
+          "matchRate": 0.6,
+          "meanRegretPoints": 0.8034693877551025,
+          "logLikelihoodBeta1": -41.29983643469275,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        }
+      }
+    },
+    {
+      "excluded": "S03",
+      "models": {
+        "frequency": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 15,
+          "matchRate": 0.42857142857142855,
+          "meanRegretPoints": 1.0673469387755103,
+          "logLikelihoodBeta1": -48.93794900008058,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        },
+        "suit": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 19,
+          "matchRate": 0.5428571428571428,
+          "meanRegretPoints": 1.0177551020408167,
+          "logLikelihoodBeta1": -49.96864622282404,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        },
+        "suit-pair": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 20,
+          "matchRate": 0.5714285714285714,
+          "meanRegretPoints": 1.0177551020408169,
+          "logLikelihoodBeta1": -48.79983643469276,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        }
+      }
+    },
+    {
+      "excluded": "S04",
+      "models": {
+        "frequency": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 16,
+          "matchRate": 0.45714285714285713,
+          "meanRegretPoints": 1.0166666666666668,
+          "logLikelihoodBeta1": -47.164139476271046,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        },
+        "suit": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 18,
+          "matchRate": 0.5142857142857142,
+          "meanRegretPoints": 1.007414965986395,
+          "logLikelihoodBeta1": -49.606741460919274,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        },
+        "suit-pair": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 17,
+          "matchRate": 0.4857142857142857,
+          "meanRegretPoints": 1.0550340136054426,
+          "logLikelihoodBeta1": -50.10459833945466,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        }
+      }
+    },
+    {
+      "excluded": "S05",
+      "models": {
+        "frequency": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 15,
+          "matchRate": 0.42857142857142855,
+          "meanRegretPoints": 0.8349206349206351,
+          "logLikelihoodBeta1": -40.80302836515993,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        },
+        "suit": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 19,
+          "matchRate": 0.5428571428571428,
+          "meanRegretPoints": 0.814557823129252,
+          "logLikelihoodBeta1": -42.856741460919274,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        },
+        "suit-pair": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 19,
+          "matchRate": 0.5428571428571428,
+          "meanRegretPoints": 0.7240816326530617,
+          "logLikelihoodBeta1": -38.521265006121325,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        }
+      }
+    },
+    {
+      "excluded": "S06",
+      "models": {
+        "frequency": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 14,
+          "matchRate": 0.4,
+          "meanRegretPoints": 0.9439909297052156,
+          "logLikelihoodBeta1": -44.620488682620255,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        },
+        "suit": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 18,
+          "matchRate": 0.5142857142857142,
+          "meanRegretPoints": 0.8721768707482996,
+          "logLikelihoodBeta1": -44.87340812758595,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        },
+        "suit-pair": {
+          "profiles": 5,
+          "decisions": 35,
+          "matches": 20,
+          "matchRate": 0.5714285714285714,
+          "meanRegretPoints": 0.810272108843538,
+          "logLikelihoodBeta1": -41.53793167278799,
+          "randomChoiceExpectedMatches": 12.083333333333336
+        }
+      }
+    }
+  ],
+  "retakes": {
+    "count": 2,
+    "changedChoices": 0,
+    "positions": [
+      {
+        "profile": "S01",
+        "position": "P02",
+        "original": "B",
+        "confirmed": "B"
+      },
+      {
+        "profile": "S01",
+        "position": "P03",
+        "original": "A",
+        "confirmed": "A"
+      }
+    ],
+    "reason": "S01 reported misunderstanding the changed trump; P02/P03 were re-administered with highlighted trump. Original records remain preserved."
+  }
+}

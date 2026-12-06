@@ -1,0 +1,8 @@
+item,condition,choiceCounts,left,leftBest,rightBest,supportsLeft,supportsRight
+P01,suit,"{""A"": 3, ""B"": 3, ""C"": 0, ""D"": 0, ""E"": 0, ""F"": 0}",frequency,B,A,3,3
+P02,owner weighting,"{""A"": 1, ""B"": 3, ""C"": 2}",equal owner,C,B,2,3
+P03,pair,"{""A"": 4, ""B"": 2}",suit,A,B,4,2
+P04,pair,"{""A"": 0, ""B"": 0, ""C"": 0, ""D"": 1, ""E"": 0, ""F"": 5}",suit,F,D,5,1
+P05,pair,"{""A"": 1, ""B"": 5}",suit,A,B,1,5
+P06,pair,"{""A"": 0, ""B"": 3, ""C"": 0, ""D"": 3}",suit,A,B,0,3
+P07,owner weighting,"{""A"": 0, ""B"": 6}",equal owner,A,B,0,6

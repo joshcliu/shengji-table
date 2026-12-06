@@ -1,5 +1,11 @@
 # Running the Shengji probability pilot
 
+**Final study scope (December 5, 2026):** Six outside experienced players
+completed the seven-item move-choice task. The researcher selected this as
+the final pilot; no responses to the 18-item probability form described below
+were collected. See [FINAL_RESULTS.md](FINAL_RESULTS.md) for the completed
+analysis and the distinction from the separate probability-estimation form.
+
 Give the [participant link](https://shengji-table-jl.joshcliu.chatgpt.site/hidden-hand-pilot.html) to 3–6 experienced Shengji players who have not seen the answer key. The same [self-contained HTML file](../public/hidden-hand-pilot.html) also works offline. Each person sees all 18 histories in a random order. They can pause and resume in the same browser. At the end, they download a file and give it privately to the researchers. The site does not collect responses. A local walkthrough or a model-generated answer is test data and must be excluded from the human analysis.
 
 ## Administration and analysis

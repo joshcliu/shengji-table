@@ -1,0 +1,30 @@
+{
+  "turns": 296,
+  "choices": 154,
+  "distinctPositions": 2,
+  "contrasts": {
+    "frequency/suit": {
+      "turns": 1,
+      "deals": 1
+    },
+    "suit/suit-pair": {
+      "turns": 0,
+      "deals": 0
+    },
+    "frequency/suit-pair": {
+      "turns": 1,
+      "deals": 1
+    },
+    "equal-owner/suit-pair": {
+      "turns": 1,
+      "deals": 1
+    }
+  }
+}
+P01 D08-T03 frequency = 5♥ 4♦ (32.83) | suit = 5♥ A♥ (27.20) | suit-pair = 5♥ A♥ (27.20)
+P02 D17-T03 frequency = 3♠ A♦ (41.55) | suit = 3♠ A♦ (41.55) | suit-pair = 3♠ A♦ (41.55) | equal owner of A♥ = 3♠ 3♣ (41.19)
+P03 R-S-T06 frequency = 5♥ (9.50) | suit = 5♥ (15.83) | suit-pair = K♥ (1.67)
+P04 R-H-T04 frequency = A♥ A♦ (16.50) | suit = A♦ 3♣ (16.00) | suit-pair = A♥ A♦ (20.67)
+P05 R-D-T05 frequency = 10♠ (27.56) | suit = 10♠ (27.83) | suit-pair = 3♣ (29.67)
+P06 R-C-T04 frequency = 5♥ 5♥ (15.22) | suit = 5♥ 5♥ (16.50) | suit-pair = 5♥ A♦ (17.50)
+P07 R-owner-T11 frequency = A♥ (18.75) | suit = A♥ (18.75) | suit-pair = A♥ (18.75) | equal owner of A♦ = 5♥ (18.33)

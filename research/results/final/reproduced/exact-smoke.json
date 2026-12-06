@@ -1,0 +1,673 @@
+{
+  "profile": "fixed-trump-singles-pairs-no-bottom-v1",
+  "results": [
+    {
+      "name": "No history: symmetric prior",
+      "candidateDeals": 6,
+      "models": {
+        "frequency": {
+          "consistentDeals": 6,
+          "queries": 9,
+          "presenceBrier": 0.22222222222222227,
+          "countBrier": 0.44444444444444453
+        },
+        "suit": {
+          "consistentDeals": 6,
+          "queries": 9,
+          "presenceBrier": 0.22222222222222227,
+          "countBrier": 0.44444444444444453
+        },
+        "suit-pair": {
+          "consistentDeals": 6,
+          "queries": 9,
+          "presenceBrier": 0.22222222222222227,
+          "countBrier": 0.44444444444444453
+        }
+      }
+    },
+    {
+      "name": "Off-suit follow reveals a void",
+      "candidateDeals": 30,
+      "models": {
+        "frequency": {
+          "consistentDeals": 30,
+          "queries": 15,
+          "presenceBrier": 0.21333333333333337,
+          "countBrier": 0.42666666666666675
+        },
+        "suit": {
+          "consistentDeals": 24,
+          "queries": 15,
+          "presenceBrier": 0.20833333333333334,
+          "countBrier": 0.4166666666666667
+        },
+        "suit-pair": {
+          "consistentDeals": 24,
+          "queries": 15,
+          "presenceBrier": 0.20833333333333334,
+          "countBrier": 0.4166666666666667
+        }
+      }
+    },
+    {
+      "name": "Broken pair follow rules out matching copies",
+      "candidateDeals": 140,
+      "models": {
+        "frequency": {
+          "consistentDeals": 140,
+          "queries": 21,
+          "presenceBrier": 0.20408163265306117,
+          "countBrier": 0.40816326530612235
+        },
+        "suit": {
+          "consistentDeals": 140,
+          "queries": 21,
+          "presenceBrier": 0.20408163265306117,
+          "countBrier": 0.40816326530612235
+        },
+        "suit-pair": {
+          "consistentDeals": 100,
+          "queries": 21,
+          "presenceBrier": 0.20000000000000004,
+          "countBrier": 0.4000000000000001
+        }
+      }
+    },
+    {
+      "name": "Seed 966, 4 public plays, observer 0, uniform leads",
+      "candidateDeals": 1680,
+      "models": {
+        "frequency": {
+          "consistentDeals": 1680,
+          "queries": 21,
+          "presenceBrier": 0.2242063492063492,
+          "countBrier": 0.4563492063492064
+        },
+        "suit": {
+          "consistentDeals": 1680,
+          "queries": 21,
+          "presenceBrier": 0.2242063492063492,
+          "countBrier": 0.4563492063492064
+        },
+        "suit-pair": {
+          "consistentDeals": 1680,
+          "queries": 21,
+          "presenceBrier": 0.2242063492063492,
+          "countBrier": 0.4563492063492064
+        }
+      }
+    },
+    {
+      "name": "Seed 967, 5 public plays, observer 1, uniform leads",
+      "candidateDeals": 560,
+      "models": {
+        "frequency": {
+          "consistentDeals": 560,
+          "queries": 15,
+          "presenceBrier": 0.20663265306122447,
+          "countBrier": 0.4469387755102041
+        },
+        "suit": {
+          "consistentDeals": 560,
+          "queries": 15,
+          "presenceBrier": 0.20663265306122447,
+          "countBrier": 0.4469387755102041
+        },
+        "suit-pair": {
+          "consistentDeals": 560,
+          "queries": 15,
+          "presenceBrier": 0.20663265306122447,
+          "countBrier": 0.4469387755102041
+        }
+      }
+    },
+    {
+      "name": "Seed 968, 6 public plays, observer 2, uniform leads",
+      "candidateDeals": 210,
+      "models": {
+        "frequency": {
+          "consistentDeals": 210,
+          "queries": 15,
+          "presenceBrier": 0.22645502645502644,
+          "countBrier": 0.44444444444444453
+        },
+        "suit": {
+          "consistentDeals": 210,
+          "queries": 15,
+          "presenceBrier": 0.22645502645502644,
+          "countBrier": 0.44444444444444453
+        },
+        "suit-pair": {
+          "consistentDeals": 210,
+          "queries": 15,
+          "presenceBrier": 0.22645502645502644,
+          "countBrier": 0.44444444444444453
+        }
+      }
+    },
+    {
+      "name": "Seed 969, 4 public plays, observer 3, uniform leads",
+      "candidateDeals": 1680,
+      "models": {
+        "frequency": {
+          "consistentDeals": 1680,
+          "queries": 18,
+          "presenceBrier": 0.244212962962963,
+          "countBrier": 0.5763888888888888
+        },
+        "suit": {
+          "consistentDeals": 700,
+          "queries": 18,
+          "presenceBrier": 0.23328798185941046,
+          "countBrier": 0.5625396825396826
+        },
+        "suit-pair": {
+          "consistentDeals": 700,
+          "queries": 18,
+          "presenceBrier": 0.23328798185941046,
+          "countBrier": 0.5625396825396826
+        }
+      }
+    },
+    {
+      "name": "Seed 970, 5 public plays, observer 0, uniform leads",
+      "candidateDeals": 1680,
+      "models": {
+        "frequency": {
+          "consistentDeals": 1680,
+          "queries": 18,
+          "presenceBrier": 0.2256944444444445,
+          "countBrier": 0.4652777777777778
+        },
+        "suit": {
+          "consistentDeals": 1680,
+          "queries": 18,
+          "presenceBrier": 0.2256944444444445,
+          "countBrier": 0.4652777777777778
+        },
+        "suit-pair": {
+          "consistentDeals": 1680,
+          "queries": 18,
+          "presenceBrier": 0.2256944444444445,
+          "countBrier": 0.4652777777777778
+        }
+      }
+    },
+    {
+      "name": "Seed 971, 6 public plays, observer 1, uniform leads",
+      "candidateDeals": 560,
+      "models": {
+        "frequency": {
+          "consistentDeals": 560,
+          "queries": 15,
+          "presenceBrier": 0.21377551020408161,
+          "countBrier": 0.4517006802721089
+        },
+        "suit": {
+          "consistentDeals": 560,
+          "queries": 15,
+          "presenceBrier": 0.21377551020408161,
+          "countBrier": 0.4517006802721089
+        },
+        "suit-pair": {
+          "consistentDeals": 560,
+          "queries": 15,
+          "presenceBrier": 0.21377551020408161,
+          "countBrier": 0.4517006802721089
+        }
+      }
+    },
+    {
+      "name": "Seed 972, 4 public plays, observer 2, uniform leads",
+      "candidateDeals": 1680,
+      "models": {
+        "frequency": {
+          "consistentDeals": 1680,
+          "queries": 21,
+          "presenceBrier": 0.2321428571428571,
+          "countBrier": 0.503968253968254
+        },
+        "suit": {
+          "consistentDeals": 560,
+          "queries": 21,
+          "presenceBrier": 0.20043731778425652,
+          "countBrier": 0.4407191448007774
+        },
+        "suit-pair": {
+          "consistentDeals": 560,
+          "queries": 21,
+          "presenceBrier": 0.20043731778425652,
+          "countBrier": 0.4407191448007774
+        }
+      }
+    },
+    {
+      "name": "Seed 973, 5 public plays, observer 3, uniform leads",
+      "candidateDeals": 560,
+      "models": {
+        "frequency": {
+          "consistentDeals": 560,
+          "queries": 15,
+          "presenceBrier": 0.20663265306122444,
+          "countBrier": 0.44693877551020406
+        },
+        "suit": {
+          "consistentDeals": 560,
+          "queries": 15,
+          "presenceBrier": 0.20663265306122444,
+          "countBrier": 0.44693877551020406
+        },
+        "suit-pair": {
+          "consistentDeals": 560,
+          "queries": 15,
+          "presenceBrier": 0.20663265306122444,
+          "countBrier": 0.44693877551020406
+        }
+      }
+    },
+    {
+      "name": "Seed 974, 6 public plays, observer 0, uniform leads",
+      "candidateDeals": 560,
+      "models": {
+        "frequency": {
+          "consistentDeals": 560,
+          "queries": 15,
+          "presenceBrier": 0.2209183673469388,
+          "countBrier": 0.45646258503401355
+        },
+        "suit": {
+          "consistentDeals": 420,
+          "queries": 15,
+          "presenceBrier": 0.21315192743764166,
+          "countBrier": 0.4408163265306123
+        },
+        "suit-pair": {
+          "consistentDeals": 420,
+          "queries": 15,
+          "presenceBrier": 0.21315192743764166,
+          "countBrier": 0.4408163265306123
+        }
+      }
+    },
+    {
+      "name": "Seed 975, 4 public plays, observer 1, uniform leads",
+      "candidateDeals": 90,
+      "models": {
+        "frequency": {
+          "consistentDeals": 90,
+          "queries": 15,
+          "presenceBrier": 0.22311111111111118,
+          "countBrier": 0.4497777777777779
+        },
+        "suit": {
+          "consistentDeals": 90,
+          "queries": 15,
+          "presenceBrier": 0.22311111111111118,
+          "countBrier": 0.4497777777777779
+        },
+        "suit-pair": {
+          "consistentDeals": 90,
+          "queries": 15,
+          "presenceBrier": 0.22311111111111118,
+          "countBrier": 0.4497777777777779
+        }
+      }
+    },
+    {
+      "name": "Seed 976, 5 public plays, observer 2, uniform leads",
+      "candidateDeals": 560,
+      "models": {
+        "frequency": {
+          "consistentDeals": 560,
+          "queries": 18,
+          "presenceBrier": 0.2179705215419501,
+          "countBrier": 0.44671201814058953
+        },
+        "suit": {
+          "consistentDeals": 560,
+          "queries": 18,
+          "presenceBrier": 0.2179705215419501,
+          "countBrier": 0.44671201814058953
+        },
+        "suit-pair": {
+          "consistentDeals": 560,
+          "queries": 18,
+          "presenceBrier": 0.2179705215419501,
+          "countBrier": 0.44671201814058953
+        }
+      }
+    },
+    {
+      "name": "Seed 977, 6 public plays, observer 3, uniform leads",
+      "candidateDeals": 560,
+      "models": {
+        "frequency": {
+          "consistentDeals": 560,
+          "queries": 18,
+          "presenceBrier": 0.21201814058956917,
+          "countBrier": 0.4427437641723356
+        },
+        "suit": {
+          "consistentDeals": 560,
+          "queries": 18,
+          "presenceBrier": 0.21201814058956917,
+          "countBrier": 0.4427437641723356
+        },
+        "suit-pair": {
+          "consistentDeals": 560,
+          "queries": 18,
+          "presenceBrier": 0.21201814058956917,
+          "countBrier": 0.4427437641723356
+        }
+      }
+    },
+    {
+      "name": "Seed 978, 4 public plays, observer 0, pairs-first leads",
+      "candidateDeals": 1680,
+      "models": {
+        "frequency": {
+          "consistentDeals": 1680,
+          "queries": 21,
+          "presenceBrier": 0.2242063492063492,
+          "countBrier": 0.4563492063492063
+        },
+        "suit": {
+          "consistentDeals": 1120,
+          "queries": 21,
+          "presenceBrier": 0.21613824101068999,
+          "countBrier": 0.43883624878522826
+        },
+        "suit-pair": {
+          "consistentDeals": 1120,
+          "queries": 21,
+          "presenceBrier": 0.21613824101068999,
+          "countBrier": 0.43883624878522826
+        }
+      }
+    },
+    {
+      "name": "Seed 979, 5 public plays, observer 1, pairs-first leads",
+      "candidateDeals": 30,
+      "models": {
+        "frequency": {
+          "consistentDeals": 30,
+          "queries": 12,
+          "presenceBrier": 0.2016666666666667,
+          "countBrier": 0.41666666666666674
+        },
+        "suit": {
+          "consistentDeals": 30,
+          "queries": 12,
+          "presenceBrier": 0.2016666666666667,
+          "countBrier": 0.41666666666666674
+        },
+        "suit-pair": {
+          "consistentDeals": 30,
+          "queries": 12,
+          "presenceBrier": 0.2016666666666667,
+          "countBrier": 0.41666666666666674
+        }
+      }
+    },
+    {
+      "name": "Seed 980, 6 public plays, observer 2, pairs-first leads",
+      "candidateDeals": 210,
+      "models": {
+        "frequency": {
+          "consistentDeals": 210,
+          "queries": 15,
+          "presenceBrier": 0.22010582010582008,
+          "countBrier": 0.44444444444444453
+        },
+        "suit": {
+          "consistentDeals": 150,
+          "queries": 15,
+          "presenceBrier": 0.21262222222222224,
+          "countBrier": 0.43211851851851857
+        },
+        "suit-pair": {
+          "consistentDeals": 150,
+          "queries": 15,
+          "presenceBrier": 0.21262222222222224,
+          "countBrier": 0.43211851851851857
+        }
+      }
+    },
+    {
+      "name": "Seed 981, 4 public plays, observer 3, pairs-first leads",
+      "candidateDeals": 1680,
+      "models": {
+        "frequency": {
+          "consistentDeals": 1680,
+          "queries": 18,
+          "presenceBrier": 0.23495370370370372,
+          "countBrier": 0.5208333333333334
+        },
+        "suit": {
+          "consistentDeals": 1680,
+          "queries": 18,
+          "presenceBrier": 0.23495370370370372,
+          "countBrier": 0.5208333333333334
+        },
+        "suit-pair": {
+          "consistentDeals": 1680,
+          "queries": 18,
+          "presenceBrier": 0.23495370370370372,
+          "countBrier": 0.5208333333333334
+        }
+      }
+    },
+    {
+      "name": "Seed 982, 5 public plays, observer 0, pairs-first leads",
+      "candidateDeals": 1680,
+      "models": {
+        "frequency": {
+          "consistentDeals": 1680,
+          "queries": 18,
+          "presenceBrier": 0.2256944444444445,
+          "countBrier": 0.4652777777777777
+        },
+        "suit": {
+          "consistentDeals": 1680,
+          "queries": 18,
+          "presenceBrier": 0.2256944444444445,
+          "countBrier": 0.4652777777777777
+        },
+        "suit-pair": {
+          "consistentDeals": 1680,
+          "queries": 18,
+          "presenceBrier": 0.2256944444444445,
+          "countBrier": 0.4652777777777777
+        }
+      }
+    },
+    {
+      "name": "Seed 983, 6 public plays, observer 1, pairs-first leads",
+      "candidateDeals": 30,
+      "models": {
+        "frequency": {
+          "consistentDeals": 30,
+          "queries": 12,
+          "presenceBrier": 0.21833333333333335,
+          "countBrier": 0.43333333333333335
+        },
+        "suit": {
+          "consistentDeals": 18,
+          "queries": 12,
+          "presenceBrier": 0.19187242798353912,
+          "countBrier": 0.38271604938271614
+        },
+        "suit-pair": {
+          "consistentDeals": 18,
+          "queries": 12,
+          "presenceBrier": 0.19187242798353912,
+          "countBrier": 0.38271604938271614
+        }
+      }
+    },
+    {
+      "name": "Seed 984, 4 public plays, observer 2, pairs-first leads",
+      "candidateDeals": 1680,
+      "models": {
+        "frequency": {
+          "consistentDeals": 1680,
+          "queries": 21,
+          "presenceBrier": 0.22420634920634924,
+          "countBrier": 0.4563492063492064
+        },
+        "suit": {
+          "consistentDeals": 700,
+          "queries": 21,
+          "presenceBrier": 0.20023323615160352,
+          "countBrier": 0.413061224489796
+        },
+        "suit-pair": {
+          "consistentDeals": 700,
+          "queries": 21,
+          "presenceBrier": 0.20023323615160352,
+          "countBrier": 0.413061224489796
+        }
+      }
+    },
+    {
+      "name": "Seed 985, 5 public plays, observer 3, pairs-first leads",
+      "candidateDeals": 560,
+      "models": {
+        "frequency": {
+          "consistentDeals": 560,
+          "queries": 15,
+          "presenceBrier": 0.23282312925170068,
+          "countBrier": 0.5326530612244899
+        },
+        "suit": {
+          "consistentDeals": 560,
+          "queries": 15,
+          "presenceBrier": 0.23282312925170068,
+          "countBrier": 0.5326530612244899
+        },
+        "suit-pair": {
+          "consistentDeals": 560,
+          "queries": 15,
+          "presenceBrier": 0.23282312925170068,
+          "countBrier": 0.5326530612244899
+        }
+      }
+    },
+    {
+      "name": "Seed 986, 6 public plays, observer 0, pairs-first leads",
+      "candidateDeals": 560,
+      "models": {
+        "frequency": {
+          "consistentDeals": 560,
+          "queries": 21,
+          "presenceBrier": 0.21586491739552963,
+          "countBrier": 0.43974732750242956
+        },
+        "suit": {
+          "consistentDeals": 140,
+          "queries": 21,
+          "presenceBrier": 0.18003887269193386,
+          "countBrier": 0.375315840621963
+        },
+        "suit-pair": {
+          "consistentDeals": 140,
+          "queries": 21,
+          "presenceBrier": 0.18003887269193386,
+          "countBrier": 0.375315840621963
+        }
+      }
+    },
+    {
+      "name": "Seed 987, 4 public plays, observer 1, pairs-first leads",
+      "candidateDeals": 90,
+      "models": {
+        "frequency": {
+          "consistentDeals": 90,
+          "queries": 15,
+          "presenceBrier": 0.23644444444444448,
+          "countBrier": 0.5297777777777779
+        },
+        "suit": {
+          "consistentDeals": 30,
+          "queries": 15,
+          "presenceBrier": 0.18800000000000003,
+          "countBrier": 0.44000000000000006
+        },
+        "suit-pair": {
+          "consistentDeals": 30,
+          "queries": 15,
+          "presenceBrier": 0.18800000000000003,
+          "countBrier": 0.44000000000000006
+        }
+      }
+    },
+    {
+      "name": "Seed 988, 5 public plays, observer 2, pairs-first leads",
+      "candidateDeals": 140,
+      "models": {
+        "frequency": {
+          "consistentDeals": 140,
+          "queries": 15,
+          "presenceBrier": 0.1959183673469388,
+          "countBrier": 0.40544217687074824
+        },
+        "suit": {
+          "consistentDeals": 140,
+          "queries": 15,
+          "presenceBrier": 0.1959183673469388,
+          "countBrier": 0.40544217687074824
+        },
+        "suit-pair": {
+          "consistentDeals": 140,
+          "queries": 15,
+          "presenceBrier": 0.1959183673469388,
+          "countBrier": 0.40544217687074824
+        }
+      }
+    },
+    {
+      "name": "Seed 989, 6 public plays, observer 3, pairs-first leads",
+      "candidateDeals": 210,
+      "models": {
+        "frequency": {
+          "consistentDeals": 210,
+          "queries": 18,
+          "presenceBrier": 0.21604938271604937,
+          "countBrier": 0.4391534391534392
+        },
+        "suit": {
+          "consistentDeals": 210,
+          "queries": 18,
+          "presenceBrier": 0.21604938271604937,
+          "countBrier": 0.4391534391534392
+        },
+        "suit-pair": {
+          "consistentDeals": 210,
+          "queries": 18,
+          "presenceBrier": 0.21604938271604937,
+          "countBrier": 0.4391534391534392
+        }
+      }
+    }
+  ],
+  "summary": {
+    "frequency": {
+      "scenarios": 24,
+      "queries": 405,
+      "presenceBrier": 0.22146692421824699,
+      "countBrier": 0.46496716217351136
+    },
+    "suit": {
+      "scenarios": 24,
+      "queries": 405,
+      "presenceBrier": 0.2126752534301329,
+      "countBrier": 0.4487176441495665
+    },
+    "suit-pair": {
+      "scenarios": 24,
+      "queries": 405,
+      "presenceBrier": 0.2126752534301329,
+      "countBrier": 0.4487176441495665
+    }
+  }
+}
