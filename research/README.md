@@ -31,6 +31,8 @@ For cases where pair evidence changes the prediction, see [PAIR_COMPARISON.md](P
 
 ## Move comparison and pilot positions
 
+The [historical move comparison](ARCHIVED_MOVE_MODELS.md) scores the same three models against 685 recorded decisions from 35 full-table rounds.
+
 Run `npm run research:moves -- --out research/results` to regenerate the [player packet](results/move-pilot.md), [public observations and legal moves](results/move-pilot-positions.json), and [researcher key](results/move-comparison.json). Give players the packet. The key includes the full deals, actual continuations, scores for **every** legal move, and the mapping from packet IDs to deals and turns.
 
 The main batch uses 24 complete deals of four cards per seat, six deals per trump suit, level 2 and a public 45-point deck. For each suit, three deals are unrestricted and three are sampled until the opening pair is followed by a split in the led suit. This selection happens before scoring. The same heuristic generates the actual trajectory and plays out every candidate move using only each acting seat's information. Each root model sees the same hand and public history. It averages final partnership points over its own exact distribution on the remaining physical deals. Interchangeable copies count separately as deals and once as a move. All ties are retained.

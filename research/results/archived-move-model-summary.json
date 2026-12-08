@@ -1,0 +1,136 @@
+{
+  "samples_per_model": 2048,
+  "counts": {
+    "all": {
+      "decisions": 685,
+      "rounds": 35,
+      "matches": {
+        "frequency": 335,
+        "suit": 328,
+        "suit-pair": 316
+      }
+    },
+    "disagree": {
+      "decisions": 188,
+      "rounds": 33,
+      "matches": {
+        "frequency": 59,
+        "suit": 49,
+        "suit-pair": 35
+      }
+    },
+    "exhaustive_disagree": {
+      "decisions": 117,
+      "rounds": 32,
+      "matches": {
+        "frequency": 46,
+        "suit": 39,
+        "suit-pair": 32
+      }
+    },
+    "unique_disagree": {
+      "decisions": 118,
+      "rounds": 32,
+      "matches": {
+        "frequency": 44,
+        "suit": 37,
+        "suit-pair": 23
+      }
+    },
+    "frequency vs suit-pair": {
+      "decisions": 163,
+      "rounds": 33,
+      "matches": {
+        "frequency": 52,
+        "suit": 41,
+        "suit-pair": 27
+      }
+    },
+    "suit vs suit-pair": {
+      "decisions": 102,
+      "rounds": 30,
+      "matches": {
+        "frequency": 31,
+        "suit": 30,
+        "suit-pair": 14
+      }
+    },
+    "stable_disagree": {
+      "decisions": 60,
+      "rounds": 26,
+      "matches": {
+        "frequency": 30,
+        "suit": 20,
+        "suit-pair": 14
+      }
+    },
+    "frequency vs suit-pair (stable)": {
+      "decisions": 71,
+      "rounds": 27,
+      "matches": {
+        "frequency": 30,
+        "suit": 22,
+        "suit-pair": 14
+      }
+    },
+    "suit vs suit-pair (stable)": {
+      "decisions": 30,
+      "rounds": 19,
+      "matches": {
+        "frequency": 15,
+        "suit": 13,
+        "suit-pair": 5
+      }
+    },
+    "frequency vs suit": {
+      "decisions": 128,
+      "rounds": 32,
+      "matches": {
+        "frequency": 38,
+        "suit": 28,
+        "suit-pair": 28
+      }
+    },
+    "all_three_different": {
+      "decisions": 21,
+      "rounds": 14,
+      "matches": {
+        "frequency": 5,
+        "suit": 2,
+        "suit-pair": 2
+      }
+    },
+    "frequency vs suit (stable)": {
+      "decisions": 48,
+      "rounds": 24,
+      "matches": {
+        "frequency": 22,
+        "suit": 13,
+        "suit-pair": 15
+      }
+    }
+  },
+  "paired_round_bootstrap_difference_pp_on_disagreements": {
+    "suit minus frequency": [
+      -17.34,
+      7.62
+    ],
+    "suit-pair minus frequency": [
+      -23.12,
+      -2.75
+    ],
+    "suit-pair minus suit": [
+      -16.29,
+      0.52
+    ]
+  },
+  "matches_with_uniform_tiebreak_on_disagreements": {
+    "frequency": 54.365,
+    "suit": 44.611,
+    "suit-pair": 29.743
+  },
+  "exhaustive_candidate_lists": 493,
+  "missing_recorded_moves": 2,
+  "no_model_matches_among_disagreements": 92,
+  "ties_among_disagreements": 70
+}

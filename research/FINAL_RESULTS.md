@@ -7,6 +7,8 @@ human collection is required for the agreed exploratory move-choice scope.
 
 ## Files to use
 
+- The [archived-game analysis](ARCHIVED_MOVE_MODELS.md) includes the input observations, per-move estimates at three sampling budgets, and instructions for the 685-decision analysis.
+- Figures as printed in the paper: [1. Pilot interface](figures/paper/figure-1.png), [2. Human choices and model fit](figures/paper/figure-2.png), [3. Ace ownership and the recommended move on P07](figures/paper/figure-3.png).
 - Canonical responses and provenance correction: [data/participants-2026-12-05.json](data/participants-2026-12-05.json).
 - Complete human analysis: [human-move-analysis.json](results/final/human-move-analysis.json).
 - Paper tables: [human model summary](results/final/human-model-summary.tex), [held-out prediction](results/final/heldout-model-summary.tex), [LLM comparison](results/final/llm-model-summary.tex), and [move-batch counts](results/final/move-batch-summary.tex). These are plain LaTeX tabular environments, with matching CSV files.

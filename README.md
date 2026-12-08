@@ -2,6 +2,10 @@
 
 A hosted four-player Shengji game for humans and bots, designed as the shared gameplay foundation for Joshua Liu and Jiarui Peng's 9.66 project.
 
+## 9.66 paper and data
+
+For *Hidden Hand Inference in ShengJi (Tractor)*, the [research results index](research/FINAL_RESULTS.md) links the held-out simulations, seven-position human pilot, Qwen comparison, and paper figures. The [archived-game analysis](research/ARCHIVED_MOVE_MODELS.md) includes the 685 anonymized decisions from 35 rounds, the saved predictions, and commands to reproduce the paper’s counts.
+
 ## Run locally
 
 Requires Node 22.13+ (Node 22.16+ for the test command).
