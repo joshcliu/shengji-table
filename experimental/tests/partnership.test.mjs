@@ -13,6 +13,7 @@ import {
   publicCounts,
   topThrows,
 } from "../../lib/inference/partnership-play.ts";
+import { preferSafeThrow } from "../lib/inference/safe-throw.ts";
 import { partnershipBury } from "../lib/inference/partnership-bury.ts";
 import { searchCardPlay } from "../../lib/inference/card-search.ts";
 import { dealRound, seededPosition } from "../scripts/card-play-demo.mjs";
@@ -66,6 +67,28 @@ test("public throws can combine a master single with an independently safe lower
   assert.deepEqual(topThrows(hand, seen, [], trump), [hand]);
   seen[8] = 2;
   assert.deepEqual(topThrows(hand, seen, [], trump), []);
+});
+
+test("safe throws judge pairs as played and use only publicly accounted-for cards plus the dealer's bury", () => {
+  // Both spade aces and queens are in hand. One spade king is in the known bottom.
+  const hand = [24, 25, 20, 21, 2, 4];
+  const o = {
+    hand,
+    trump: { suit: "D", rank: 2 },
+    trick: [],
+    tricks: [],
+    knownBottom: [22],
+  };
+  assert.deepEqual(preferSafeThrow(o, [24, 25, 20, 21, 2]), [24, 25, 20, 21]);
+  // A lone queen in the lead can still be challenged by the outstanding king.
+  assert.deepEqual(preferSafeThrow(o, [24, 25, 20, 2]), [24, 25]);
+  assert.deepEqual(
+    preferSafeThrow({ ...o, knownBottom: null }, [24, 25, 20, 21, 2]),
+    [24, 25],
+  );
+  assert.deepEqual(preferSafeThrow(o, [2, 4]), [2, 4]);
+  const following = { ...o, trick: [{ seat: 0, cards: [8, 9, 10] }] };
+  assert.deepEqual(preferSafeThrow(following, [24, 25, 2]), [24, 25, 2]);
 });
 
 test("concealed hands and the private bottom cannot change a V2 nondealer decision", () => {
