@@ -10,6 +10,7 @@ import hashlib
 import json
 import math
 import subprocess
+from datetime import date
 from collections import defaultdict
 from pathlib import Path
 from random import Random
@@ -123,27 +124,6 @@ def llm_summary(data):
             "limitation": "12 paired deals; intervals use deals, not 24 independent rounds. Timing is from the saved local run, not rerun now."}
 
 
-def full_table_summary():
-    results = []
-    for path in sorted(RESULTS.glob("*.csv")):
-        if path.name.startswith("pilot-"):
-            continue
-        by_budget = defaultdict(dict)
-        for row in csv.DictReader(path.open()):
-            budget, deal = int(row["samples"]), int(row["deal_id"])
-            assert deal not in by_budget[budget]
-            by_budget[budget][deal] = row
-        for budget, deals in sorted(by_budget.items()):
-            assert len({r["deck_seed"] for r in deals.values()}) == len(deals)
-            wins = [mean(int(r[f"team{t}_win"]) for t in (0, 1)) for r in deals.values()]
-            levels = [mean(int(r[f"team{t}_net_levels"]) for t in (0, 1)) for r in deals.values()]
-            lo, hi = bootstrap(wins)
-            results.append({"source": path.name, "samples": budget, "deals": len(deals), "rounds": 2 * len(deals),
-                            "wins": round(2 * sum(wins)), "winRate": mean(wins), "ciLow": lo, "ciHigh": hi,
-                            "meanNetLevels": mean(levels)})
-    return results
-
-
 def saved_sol_summary(human):
     # These three saved model sessions answer the same packet, but are not humans.
     packet = {p["position"]: p for p in human["items"]}
@@ -187,7 +167,7 @@ def saved_sol_summary(human):
             "interpretation": "Three simulated sessions of one named model on the human packet; not humans or three independently trained models. Descriptive only, with no human sampling intervals."}
 
 
-def tables(human, heldout, llm, full):
+def tables(human, heldout, llm):
     group = human["groups"]["independentHumanReviewers"]
     rows = []
     for model, label in zip(MODELS, LABELS):
@@ -242,7 +222,6 @@ def tables(human, heldout, llm, full):
     tex_table("llm-model-summary", ["Policy", "Wins / 24", "Points / 45", "ms / choice", "Tokens / choice"],
               [[c, f"{s['wins']} / {s['rounds']}", f"{s['meanPoints']:.2f}", f"{s['meanMsPerChoice']:.0f}",
                 f"{s['meanInputTokensPerChoice']:.0f}" if c != "rollout" else "--"] for c, s in llm["conditions"].items()])
-    csv_table("full-table-policy-summary", full)
     tex_table("move-batch-summary", ["Quantity", "Count"], [[key, value] for key, value in human["mainBatch"].items() if isinstance(value, int)])
     pairs = read(RESULTS / "pair-evidence.json")
     csv_table("designed-pair-scenario-summary", [dict(group=group, model=m, **scores)
@@ -350,10 +329,9 @@ def main():
     assert human["provenance"]["humanChoices"] == 42
     heldout = heldout_summary(read(RESULTS / "heldout-inference.json"))
     llm = llm_summary(read(RESULTS / "llm-paired-rounds.json"))
-    full = full_table_summary()
     sol = saved_sol_summary(human)
-    tables(human, heldout, llm, full)
-    summary = {"heldout": heldout, "llm": llm, "savedSolSessions": sol, "fullTable": full,
+    tables(human, heldout, llm)
+    summary = {"heldout": heldout, "llm": llm, "savedSolSessions": sol,
                "uncertainty": {"replicates": REPLICATES, "seed": SEED,
                                "units": "Participants for humans, histories for hidden-card prediction, deals for paired playing policies.",
                                "scope": "Exploratory percentile intervals, conditional on fixed items/generation policies. No claim of population representativeness."}}
@@ -361,20 +339,23 @@ def main():
     if opts.plots:
         figures(human, heldout, llm)
     inputs = [REPO / human["provenance"]["participantFile"], *RESULTS.glob("*.json"), *RESULTS.glob("*.csv"),
-              *(REPO / "lib/inference").glob("*.ts"), REPO / "lib/game/engine.ts", REPO / "lib/game/room.ts",
+              *(REPO / "lib/inference").glob("*.ts"), REPO / "lib/game/engine.ts", REPO / "lib/game/friends.ts",
               REPO / "research/data/synthetic-lookahead-evaluation-2026-12-05.json",
               REPO / "scripts/analyze-final-results.mjs", REPO / "scripts/reproduce-final-results.mjs", Path(__file__),
               REPO / "research/requirements-analysis.txt"]
     outputs = [p for p in OUT.iterdir() if p.suffix in (".json", ".csv", ".tex", ".png", ".svg")
                and p.name != "manifest.json" and not p.name.startswith("synthetic-")]
     hashes = lambda paths: {str(p.relative_to(REPO)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
-    manifest = {"date": "2026-12-05", "sourceCommit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip(),
-                "workingTreeContainsUncommittedAnalysis": True, "inputs": hashes(inputs), "outputs": hashes(outputs),
+    manifest = {"date": date.today().isoformat(), "sourceCommit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip(),
+                "workingTreeContainsUncommittedAnalysis": bool(subprocess.check_output(
+                    ["git", "status", "--porcelain", "--", "scripts", "lib", "research/data"], cwd=REPO)), "inputs": hashes(inputs), "outputs": hashes(outputs),
                 "commands": ["npm run research:final", "python3 scripts/prepare-paper-results.py --plots"],
                 "llmStatus": "Saved matched-deal run summarized; model inference was not rerun.",
                 "figureStatus": "regenerated" if opts.plots else "not regenerated by this invocation; use --plots after changing data",
-                "reproductionVerification": "research/results/final/reproduced/verification.json"}
-    (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+                "reproductionVerification": "outputs/reproduced/verification.json"}
+    manifest_dir = REPO / "outputs"
+    manifest_dir.mkdir(exist_ok=True)
+    (manifest_dir / "paper-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(f"Wrote {len(outputs)} result artifacts to {OUT}")
     print(json.dumps({"humanParticipants": 6, "humanChoices": 42, "llm": llm["conditions"],
                       "assistanceEffect": llm["assistedMinusUnassisted"]}, indent=2))

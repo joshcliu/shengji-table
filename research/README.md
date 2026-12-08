@@ -1,12 +1,6 @@
 # Exact hidden-hand inference
 
-The completed six-person move-choice pilot and paper-ready tables/figures are
-documented in [FINAL_RESULTS.md](FINAL_RESULTS.md). Its corrected participant
-dataset is [data/participants-2026-12-05.json](data/participants-2026-12-05.json).
-This is the final human task; the separate 18-item probability form below was
-not administered.
-
-This library compares the three hidden-hand models on reduced Shengji hands. The full table uses levels-first V1 by default. See the [pilot and experiment instructions](PILOT.md) for the participant form, response scoring, held-out evaluations, and local LLM comparison.
+The frequency, suit, and suit-plus-pair models use the same deterministic continuation policy. This guide describes their inputs, what each constraint rules out, and how the study scores predictions. See the [results index](FINAL_RESULTS.md) for the human choices and simulation outputs.
 
 ## Run
 
@@ -138,13 +132,3 @@ Aggregate scores are weighted by the number of queries. Completed games with no 
 The current 24 generated cases contain five pair-lead histories, but the pair constraints do not further reduce their suit-consistent supports; the explicit broken-pair fixture does distinguish those models. These are correctness and smoke tests, not evidence about human cognition or comparative strength. Moreover, the scenario generator has an action policy while the inference models deliberately ignore action-choice likelihoods. Do not interpret this batch as a calibration guarantee or tune the model on these fixtures.
 
 The deliberately designed [pair comparison](PAIR_COMPARISON.md) supplements this random batch. Independent evaluation and sampler checks are recorded in [the held-out results](results/heldout-inference.json).
-
-For sampled deals, expected move values, and paired flipping experiments, see [Inference and search for the full table](SEARCH.md).
-
-### Hosted play and response log
-
-Share the site's `/pilot` route to play P01–P07. A participant selects cards and confirms one move per position. The pilot keeps progress in the database and uses a random browser-local token to resume it. Use separate browser profiles for different participants on a shared device.
-
-The Sites database table `pilot_moves` contains one row for each confirmed move, including partial sessions. Use Site database access to read the rows. Filter `study = 'short-moves-v1'`, group by `participant`, and join `position` to the packet ID. The zero-based `option_index` indexes that position's canonical legal moves, `cards` gives the same choice by face, and `played_at` is Unix time in milliseconds. Seven distinct positions indicate a completed session. The participant route uses only the public packet.
-
-Simulated Sol sessions opt in with `/api/pilot?study=short-moves-v1-sol` and the matching `study` in each submission. Filter `pilot_moves.study = 'short-moves-v1-sol'` for those responses. The regular participant link uses `short-moves-v1`.

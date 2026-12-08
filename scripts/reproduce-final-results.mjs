@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
-const output = join(repo, 'research/results/final/reproduced');
+const output = join(repo, 'outputs/reproduced');
 mkdirSync(output, { recursive: true });
 const checks = [];
 const json = path => JSON.parse(readFileSync(path, 'utf8'));
@@ -49,10 +49,10 @@ assert.deepEqual(reproduced, saved);
 checks.push({ experiment: 'lookahead-evaluation.json', status: 'all 14 policies/scores reproduced; timings and source revision excluded',
   sha256: hash(join(output, 'lookahead-evaluation.json')) });
 
-run('analyze-final-results.mjs', [], '../human-analysis-run.txt');
+run('analyze-final-results.mjs', [], 'human-analysis-run.txt');
 checks.push({ experiment: 'human-move-analysis.json', status: 'six human participants, 42 legal choices scored against recomputed utilities',
-  sha256: hash(join(output, '../human-move-analysis.json')) });
-writeFileSync(join(output, 'verification.json'), JSON.stringify({ date: '2026-12-05',
+  sha256: hash(join(repo, 'research/results/final/human-move-analysis.json')) });
+writeFileSync(join(output, 'verification.json'), JSON.stringify({ date: new Date().toISOString().slice(0, 10),
   command: 'npm run research:reproduce', checks,
   llm: 'Saved frozen-model run summarized separately. No new LLM inference or human responses generated.' }, null, 2) + '\n');
 console.log(JSON.stringify(checks, null, 2));
